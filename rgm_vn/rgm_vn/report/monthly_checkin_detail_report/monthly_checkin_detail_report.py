@@ -45,46 +45,6 @@ def get_result_as_list(data, filters):
 			settings_shift = settings_weekday
 		else:
 			settings_shift = settings_weekend
-		
-		# if not settings_shift.morning_duty_in_enable:
-		# 	settings_shift.morning_duty_in = "00:00:01"
-		# 	settings_shift.morning_duty_in_from = "00:00:01"
-		# 	settings_shift.morning_duty_in_to = "00:00:02"
-		# 	settings_shift.morning_duty_in_round_from = "00:00:01"
-		# 	settings_shift.morning_duty_in_round_to = "00:00:02"
-		# 	settings_shift.morning_duty_in_display = "00:00:01"
-		# 	settings_shift.morning_duty_in_display_from = "00:00:01"
-		# 	settings_shift.morning_duty_in_display_to = "00:00:02"
-		
-		# if not settings_shift.lunch_out_enable:
-		# 	settings_shift.lunch_out = "11:45:00"
-		# 	settings_shift.lunch_out_from = "00:00:01"
-		# 	settings_shift.lunch_out_to = "00:00:02"
-		# 	settings_shift.lunch_out_round_from = "00:00:01"
-		# 	settings_shift.lunch_out_round_to = "00:00:02"
-		# 	settings_shift.lunch_out_display = "00:00:01"
-		# 	settings_shift.lunch_out_display_from = "00:00:01"
-		# 	settings_shift.lunch_out_display_to = "00:00:02"
-		
-		# if not settings_shift.lunch_in_enable:
-		# 	settings_shift.lunch_in = "12:30:00"
-		# 	settings_shift.lunch_in_from = "00:00:01"
-		# 	settings_shift.lunch_in_to = "00:00:02"
-		# 	settings_shift.lunch_in_round_from = "00:00:01"
-		# 	settings_shift.lunch_in_round_to = "00:00:02"
-		# 	settings_shift.lunch_in_display = "00:00:01"
-		# 	settings_shift.lunch_in_display_from = "00:00:01"
-		# 	settings_shift.lunch_in_display_to = "00:00:02"
-		
-		# if not settings_shift.evening_duty_out_enable:
-		# 	settings_shift.evening_duty_out = "23:00:04"
-		# 	settings_shift.evening_duty_out_from = "00:00:01"
-		# 	settings_shift.evening_duty_out_to = "00:00:02"
-		# 	settings_shift.evening_duty_out_round_from = "00:00:01"
-		# 	settings_shift.evening_duty_out_round_to = "00:00:02"
-		# 	settings_shift.evening_duty_out_display = "00:00:01"
-		# 	settings_shift.evening_duty_out_display_from = "00:00:01"
-		# 	settings_shift.evening_duty_out_display_to = "00:00:02"
 
 		settings[shift]["morning_duty_in"] = to_timedelta(settings_shift.morning_duty_in)
 
