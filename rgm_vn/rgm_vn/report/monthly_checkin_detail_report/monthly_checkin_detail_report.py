@@ -264,11 +264,11 @@ def get_result_as_list(data, filters):
 						c_time = to_timedelta(c_time)
 
 						if c_time >= morning_duty_in_from and c_time <= morning_duty_in_to:
-							if not key_data[key].get("lunch_out") and d.c_name != key_data[key]["duty_in_name"] and (d.checkin_type == None or d.checkin_type == ""):
+							if not key_data[key].get("lunch_out") and d.c_name != key_data[key]["duty_in_name"] and (d.checkin_type == None or d.checkin_type == "") and c_time > key_data[key].get("duty_in"):
 								key_data[key]["lunch_out_name"] = d.c_name
 								key_data[key]["lunch_out"] = d.c_time
 
-							if key_data[key].get("lunch_out") and c_time > key_data[key].get("lunch_out") and d.c_name != key_data[key]["duty_in_name"] and (d.checkin_type == None or d.checkin_type == ""):
+							if key_data[key].get("lunch_out") and c_time > key_data[key].get("lunch_out") and d.c_name != key_data[key]["duty_in_name"] and (d.checkin_type == None or d.checkin_type == "") and c_time > key_data[key].get("duty_in"):
 								key_data[key]["lunch_out_name"] = d.c_name
 								key_data[key]["lunch_out"] = d.c_time
 
@@ -470,7 +470,7 @@ def get_result_as_list(data, filters):
 					if key_data[key].get("duty_in"):
 						if key_data[key]["duty_in"] >= morning_duty_in_round_from and key_data[key]["duty_in"] <= morning_duty_in_round_to:
 							key_data[key]["duty_in"] = morning_duty_in
-					
+
 					if key_data[key].get("lunch_out"):
 						if key_data[key]["lunch_out"] >= lunch_out_round_from and key_data[key]["lunch_out"] <= lunch_out_round_to:
 							key_data[key]["lunch_out"] = lunch_out
@@ -484,17 +484,29 @@ def get_result_as_list(data, filters):
 					if key_data[key].get("duty_out"):
 						if key_data[key]["duty_out"] >= evening_duty_out_round_from and key_data[key]["duty_out"] <= evening_duty_out_round_to:
 							key_data[key]["duty_out"] = evening_duty_out
+					
+					# Validate lunch_out. lunch_out > duty_in
+					if key_data[key].get("duty_in") and key_data[key].get("lunch_out") and key_data[key].get("lunch_out") < key_data[key].get("duty_in"):
+						key_data[key]["lunch_out"] = None
 
-					if key_data[key].get("lunch_out") and key_data[key].get("duty_in"):
+					# Validate lunch_in. lunch_in > lunch_out
+					if key_data[key].get("lunch_out") and key_data[key].get("lunch_in") and key_data[key].get("lunch_in") < key_data[key].get("lunch_out"):
+						key_data[key]["lunch_in"] = None
+
+					# Validate duty_out. duty_out > lunch_in
+					if key_data[key].get("lunch_in") and key_data[key].get("duty_out") and key_data[key].get("duty_out") < key_data[key].get("lunch_in"):
+						key_data[key]["duty_out"] = None
+
+					if key_data[key].get("lunch_out") and key_data[key].get("duty_in") and key_data[key].get("lunch_out") > key_data[key].get("duty_in"):
 						key_data[key]["morning"] = time_diff(key_data[key].get("lunch_out"), key_data[key].get("duty_in"))
 
-					if key_data[key].get("lunch_in") and key_data[key].get("lunch_out"):
+					if key_data[key].get("lunch_in") and key_data[key].get("lunch_out") and key_data[key].get("lunch_in") > key_data[key].get("lunch_out"):
 						key_data[key]["lunch"] = time_diff(key_data[key].get("lunch_in"), key_data[key].get("lunch_out"))
 					
-					if key_data[key].get("break_out_1") and key_data[key].get("break_in_1"):
+					if key_data[key].get("break_out_1") and key_data[key].get("break_in_1") and key_data[key].get("break_in_1") > key_data[key].get("break_out_1"):
 						key_data[key]["break_1"] = time_diff(key_data[key].get("break_in_1"), key_data[key].get("break_out_1"))
 					
-					if key_data[key].get("break_out_2") and key_data[key].get("break_in_2"):
+					if key_data[key].get("break_out_2") and key_data[key].get("break_in_2") and key_data[key].get("break_in_2") > key_data[key].get("break_out_2"):
 						key_data[key]["break_2"] = time_diff(key_data[key].get("break_in_2"), key_data[key].get("break_out_2"))
 
 					if key_data[key].get("duty_out") and key_data[key].get("lunch_in"):
@@ -505,6 +517,9 @@ def get_result_as_list(data, filters):
 						else:
 							key_data[key]["evening"] = time_diff(key_data[key].get("duty_out"), key_data[key].get("lunch_in"))
 
+					if shift == "weekday" and not (key_data[key]["morning"] and key_data[key]["evening"]):
+						key_data[key]["error"] = "Missing Punches"
+						
 					if key_data[key].get("duty_in") and not key_data[key].get("lunch_out"):
 						key_data[key]["error"] = "@"
 					elif key_data[key].get("lunch_out") and not key_data[key].get("duty_in"):
@@ -522,8 +537,7 @@ def get_result_as_list(data, filters):
 					elif key_data[key].get("break_in_2") and not key_data[key].get("break_out_2"):
 						key_data[key]["error"] = "@"
 					
-					if shift == "weekday" and not (key_data[key]["morning"] and key_data[key]["evening"]):
-						key_data[key]["error"] = "Missing Punches"
+					
 
 					if key_data[key].get("morning") and key_data[key].get("evening"):
 						key_data[key]["full_duty"] = 1
