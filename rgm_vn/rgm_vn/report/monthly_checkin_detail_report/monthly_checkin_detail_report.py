@@ -258,7 +258,7 @@ def get_result_as_list(data, filters):
 			lunch_in = settings[shift]["lunch_in"]			
 
 			if key_data.get(key):
-				if key_data[key].get("duty_in") or not key_data[key].get("lunch_out"):
+				if key_data[key].get("duty_in") and not key_data[key].get("lunch_out"):
 					for c_time in key_data[key]["all_checkin_data"]:
 						d = key_data[key]["all_checkin_data"][c_time]
 						c_time = to_timedelta(c_time)
@@ -272,7 +272,7 @@ def get_result_as_list(data, filters):
 								key_data[key]["lunch_out_name"] = d.c_name
 								key_data[key]["lunch_out"] = d.c_time
 
-				if key_data[key].get("duty_out") or not key_data[key].get("lunch_in"):
+				if key_data[key].get("duty_out") and not key_data[key].get("lunch_in"):
 					for c_time in key_data[key]["all_checkin_data"]:
 						d = key_data[key]["all_checkin_data"][c_time]
 						c_time = to_timedelta(c_time)
@@ -286,9 +286,10 @@ def get_result_as_list(data, filters):
 								key_data[key]["lunch_in_name"] = d.c_name
 								key_data[key]["lunch_in"] = d.c_time
 				
-				if key_data[key].get("duty_in") and key_data[key].get("duty_out") and not key_data[key].get("lunch_out") and not key_data[key].get("lunch_in"):
-					key_data[key]["lunch_out"] = lunch_out
-					key_data[key]["lunch_in"] = lunch_in
+				# Disable auto input if not same range
+				# if key_data[key].get("duty_in") and key_data[key].get("duty_out") and not key_data[key].get("lunch_out") and not key_data[key].get("lunch_in"):
+				# 	key_data[key]["lunch_out"] = lunch_out
+				# 	key_data[key]["lunch_in"] = lunch_in
 				
 				len_checkin_duty_in = 0
 				len_checkin_duty_out = 0
