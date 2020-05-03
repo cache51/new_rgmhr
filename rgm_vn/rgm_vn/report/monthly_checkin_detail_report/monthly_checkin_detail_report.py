@@ -237,6 +237,9 @@ def get_result_as_list(data, filters):
 			key_data[key]["break_in_2_name"] = d.c_name
 			key_data[key]["break_in_2"] = d.c_time
 	
+	# sort date
+	dates.sort()
+	
 	#check case have only 2 punch
 	for employee in employees:
 		for c_date in dates:
