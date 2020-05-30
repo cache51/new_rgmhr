@@ -106,7 +106,21 @@ def get_result_as_list(data, filters):
 
 		settings[shift]["ot_from"] = to_timedelta(settings_shift.ot_from)
 
+		settings_ot2_from = "22:00:00"
+		settings_ot2_to = "06:00:00"
+		ot2_from = to_timedelta(settings_ot2_from)
+		ot2_to = to_timedelta(settings_ot2_to)
+		settings[shift]["ot2_from"] = ot2_from
+		settings[shift]["ot2_to"] = ot2_to
+
 	for d in data:
+
+		#Overwrite date OT2
+		if (d.c_time <= ot2_to):
+			d.c_date = add_days(d.c_date, -1)
+		if (d.c_date < filters.get("first_day")):
+			continue
+		
 		key = (d.employee, d.c_date)
 
 		if d.employee not in employees:
@@ -859,8 +873,14 @@ def get_conditions(filters):
 
 	filters["month"] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
 		"Dec"].index(filters.month) + 1
+	
+	filters["first_day"] = get_first_day(cstr(filters["month"]) + '-' + cstr(filters["year"]))
+	filters["last_day"] = get_last_day(cstr(filters["month"]) + '-' + cstr(filters["year"]))
 
-	conditions = " and month(date(c.time)) = %(month)s and year(date(c.time)) = %(year)s"
+	filters["from_date"] = add_days(filters["first_day"], -1)
+	filters["to_date"] = add_days(filters["last_day"], 1)
+
+	conditions = " and date(c.time) >= %(from_date)s and date(c.time) <= %(to_date)s"
 
 	if filters.get("company"): conditions += " and e.company = %(company)s"
 	if filters.get("employee"): conditions += " and c.employee = %(employee)s"
