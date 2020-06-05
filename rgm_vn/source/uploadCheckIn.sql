@@ -13,8 +13,10 @@ import pandas as pd
 from pandas import DataFrame
 #For ERPNext login
 url = "https://erp.ncsystemconsulting.com"
+#username = "erpnext_api@ncsystemconsulting.com"
 username = "erpnext_api@ncsystemconsulting.com"
-password =  "nnNLMiJoAg4ojB8RvxdXYnzFPdKWM5ds"
+password = "rgmDaNang12345"
+conn = FrappeClient(url, username, password)
 new_client =frappeclient_post.FrappeClient(url,username,password)
 get_client =frappeclient_get.FrappeClient(url,username,password)
 frappeClient = FrappeClient(url, username, password)
@@ -35,22 +37,30 @@ for ind in df.index:
 		"log_type":df["inout"][ind],"time_only":df["ptime"][ind],}
 	  #print(df.index)
 	  #print(ind)
-		print("Trying to added: ", data)
+		#print("Trying to added: ", data)
 		try:
 			new_client.insert(data)
 		except Exception as e:
 			print("Something wrong inserting: ", e, " data: ", data)
 	  #else:
-	  print("Record added: ", data)
+	  #print("Record added: ", data)
 ',
 @input_data_1 =  N'SELECT DISTINCT MaNhanVien as empid, 
 case when
-(CONVERT(TIME, GioCham) < ''7:15'' and CONVERT(TIME, GioCham) > ''6:31'')
+(CONVERT(TIME, GioCham) < ''7:15'' and CONVERT(TIME, GioCham) > ''6:45'')
 then convert(varchar(20), convert(date, GioCham)) +'' 07:16:'' 
 + convert(varchar(3), datepart(second, GioCham))
 when
-(CONVERT(TIME, GioCham) > ''17:15'' and CONVERT(TIME, GioCham) < ''17:41'')
+(CONVERT(TIME, GioCham) > ''17:15'' and CONVERT(TIME, GioCham) < ''17:30'')
 then convert(varchar(20), convert(date, GioCham)) +'' 17:14:'' 
++ convert(varchar(3), datepart(second, GioCham)) 
+when
+(CONVERT(TIME, GioCham) > ''12:00'' and CONVERT(TIME, GioCham) < ''12:11'')
+then convert(varchar(20), convert(date, GioCham)) +'' 12:00:'' 
++ convert(varchar(3), datepart(second, GioCham)) 
+when
+(CONVERT(TIME, GioCham) > ''12:11'' and CONVERT(TIME, GioCham) < ''12:15'')
+then convert(varchar(20), convert(date, GioCham)) +'' 12:15:'' 
 + convert(varchar(3), datepart(second, GioCham)) 
 else
 convert(varchar(20),GioCham,120) end as ctime, 
@@ -68,9 +78,8 @@ then''OUT''
 else ''UNKNOWN'' end as inout  
 from CheckInOut inner join NHANVIEN 
 on CheckInOut.MaChamCong=NHANVIEN.MaChamCong
--- order by ctime DESC
-where convert(date, GioCham) > ''3-20-2020''
- and convert(date, GioCham) < ''4-1-2020''
--- where flag=0
--- and convert(varchar(10), GioCham, 102) > getdate() -1
+where convert(date, GioCham) >= ''2020-06-01''
+and convert(date, GioCham) <= ''2020-06-01''
+-- and MaNhanVien = ''R00058''
+order by ctime DESC
 '
