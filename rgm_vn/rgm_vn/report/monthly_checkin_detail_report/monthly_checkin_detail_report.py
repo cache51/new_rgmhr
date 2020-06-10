@@ -140,6 +140,7 @@ def get_result_as_list(data, filters):
 		settings[shift]["max_day_float"] = settings[shift]["max_morning_float"] + settings[shift]["max_evening_float"]
 
 		settings[shift]["morning_duty_in_late"] = settings[shift]["morning_duty_in"]
+		settings[shift]["morning_duty_in_late_float"] = settings[shift]["morning_duty_in_float"]
 		
 		if settings[shift]["lunch_in"]:
 			settings[shift]["lunch_in_late"] = settings[shift]["lunch_in"] + to_timedelta("00:00:30")
@@ -427,7 +428,7 @@ def get_result_as_list(data, filters):
 						d = key_data[key]["all_checkin_data"][c_time]
 						c_time_float = d.c_time_float
 
-						if c_time_float >= evening_duty_out_from and c_time_float <= evening_duty_out_to:
+						if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float:
 							if not key_data[key].get("lunch_in_float") and d.c_name != key_data[key]["duty_out_name"]  and not d.checkin_type:
 								key_data[key]["lunch_in_name"] = d.c_name
 								key_data[key]["lunch_in"] = d.c_time
@@ -628,7 +629,13 @@ def get_result_as_list(data, filters):
 				lunch_out_early = settings[shift]["lunch_out_early"]
 				evening_duty_out_early = settings[shift]["evening_duty_out_early"]
 
+				morning_duty_in_late_float = settings[shift]["morning_duty_in_late_float"]
+				lunch_in_late_float = settings[shift]["lunch_in_late_float"]
+				lunch_out_early_float = settings[shift]["lunch_out_early_float"]
+				evening_duty_out_early_float = settings[shift]["evening_duty_out_early_float"]
+
 				ot_from = settings[shift]["ot_from"]
+				ot_from_float = settings[shift]["ot_from_float"]
 				
 				key_data[key]["morning"] = 0
 				key_data[key]["lunch"] = 0
@@ -645,20 +652,20 @@ def get_result_as_list(data, filters):
 				key_data[key]["error"] = ""
 
 				#Set error
-				if key_data[key].get("duty_in"):
-					if key_data[key].get("duty_in") > morning_duty_in_late:
+				if key_data[key].get("duty_in_float"):
+					if key_data[key].get("duty_in_float") > morning_duty_in_late_float:
 						key_data[key]["late_in"] = "Late In"
 				
-				if key_data[key].get("lunch_in"):
-					if key_data[key].get("lunch_in") > lunch_in_late:
+				if key_data[key].get("lunch_in_float"):
+					if key_data[key].get("lunch_in_float") > lunch_in_late_float:
 						key_data[key]["late_in"] = "Late In"
 				
-				if key_data[key].get("duty_out"):
-					if key_data[key].get("duty_out") < evening_duty_out_early:
+				if key_data[key].get("duty_out_float"):
+					if key_data[key].get("duty_out_float") < evening_duty_out_early_float:
 						key_data[key]["early_out"] = "Early Out"
 				
-				if key_data[key].get("lunch_out"):
-					if key_data[key].get("lunch_out") < lunch_out_early:
+				if key_data[key].get("lunch_out_float"):
+					if key_data[key].get("lunch_out_float") < lunch_out_early_float:
 						key_data[key]["early_out"] = "Early Out"
 
 				
@@ -678,8 +685,9 @@ def get_result_as_list(data, filters):
 				if row_show == True:
 					# Round time
 					if key_data[key].get("duty_in"):
-						if key_data[key]["duty_in"] >= morning_duty_in_round_from and key_data[key]["duty_in"] <= morning_duty_in_round_to:
+						if key_data[key]["duty_in_float"] >= morning_duty_in_round_from_float and key_data[key]["duty_in_float"] <= morning_duty_in_round_to_float:
 							key_data[key]["duty_in"] = morning_duty_in
+							key_data[key]["duty_in_float"] = morning_duty_in_float
 
 					if key_data[key].get("lunch_out_float"):
 						if key_data[key]["lunch_out_float"] >= lunch_out_round_from_float and key_data[key]["lunch_out_float"] <= lunch_out_round_to_float:
@@ -687,10 +695,12 @@ def get_result_as_list(data, filters):
 							key_data[key]["lunch_out_float"] = lunch_out_float
 
 					if key_data[key].get("lunch_in"):
-						if key_data[key]["lunch_in"] <= lunch_in_round_from:
+						if key_data[key]["lunch_in_float"] <= lunch_in_round_from_float:
 							key_data[key]["lunch_in"] = lunch_in_round_from
-						elif key_data[key]["lunch_in"] <= lunch_in_round_to:
+							key_data[key]["lunch_in_float"] = lunch_in_round_from_float
+						elif key_data[key]["lunch_in_float"] <= lunch_in_round_to_float:
 							key_data[key]["lunch_in"] = lunch_in
+							key_data[key]["lunch_in_float"] = lunch_in_float
 
 					if key_data[key].get("duty_out_float"):
 						if key_data[key]["duty_out_float"] >= evening_duty_out_round_from_float and key_data[key]["duty_out_float"] <= evening_duty_out_round_to_float:
@@ -698,49 +708,52 @@ def get_result_as_list(data, filters):
 							key_data[key]["duty_out_float"] = evening_duty_out_float
 					
 					# Validate lunch_out. lunch_out > duty_in
-					if key_data[key].get("duty_in") and key_data[key].get("lunch_out") and key_data[key].get("lunch_out") < key_data[key].get("duty_in"):
+					if key_data[key].get("duty_in") and key_data[key].get("lunch_out") and key_data[key].get("lunch_out_float") < key_data[key].get("duty_in_float"):
 						key_data[key]["lunch_out"] = None
+						key_data[key]["lunch_out_float"] = None
 
 					# Validate lunch_in. lunch_in > lunch_out
-					if key_data[key].get("lunch_out") and key_data[key].get("lunch_in") and key_data[key].get("lunch_in") < key_data[key].get("lunch_out"):
+					if key_data[key].get("lunch_out") and key_data[key].get("lunch_in") and key_data[key].get("lunch_in_float") < key_data[key].get("lunch_out_float"):
 						key_data[key]["lunch_in"] = None
+						key_data[key]["lunch_in_float"] = None
 
 					# Validate duty_out. duty_out_float > lunch_in_float
 					if key_data[key].get("lunch_in_float") and key_data[key].get("duty_out_float") and key_data[key].get("duty_out_float") < key_data[key].get("lunch_in_float"):
 						key_data[key]["duty_out"] = None
+						key_data[key]["duty_out_float"] = None
 
 					# count hour morning, break_1, lunch, evening, ot_evening
-					if key_data[key].get("lunch_out") and key_data[key].get("duty_in") and key_data[key].get("lunch_out") > key_data[key].get("duty_in"):
-						key_data[key]["morning"] = time_diff(key_data[key].get("lunch_out"), key_data[key].get("duty_in"))
+					if key_data[key].get("lunch_out") and key_data[key].get("duty_in") and key_data[key].get("lunch_out_float") > key_data[key].get("duty_in_float"):
+						key_data[key]["morning"] = key_data[key].get("lunch_out_float") - key_data[key].get("duty_in_float")
 
-					if key_data[key].get("break_out_1") and key_data[key].get("break_in_1") and key_data[key].get("break_in_1") > key_data[key].get("break_out_1"):
-						key_data[key]["break_1"] = time_diff(key_data[key].get("break_in_1"), key_data[key].get("break_out_1"))
+					if key_data[key].get("break_out_1") and key_data[key].get("break_in_1") and key_data[key].get("break_in_1_float") > key_data[key].get("break_out_1_float"):
+						key_data[key]["break_1"] = key_data[key].get("break_in_1_float") - key_data[key].get("break_out_1_float")
 
-					if key_data[key].get("lunch_in") and key_data[key].get("lunch_out") and key_data[key].get("lunch_in") > key_data[key].get("lunch_out"):
-						key_data[key]["lunch"] = time_diff(key_data[key].get("lunch_in"), key_data[key].get("lunch_out"))
+					if key_data[key].get("lunch_in") and key_data[key].get("lunch_out") and key_data[key].get("lunch_in_float") > key_data[key].get("lunch_out_float"):
+						key_data[key]["lunch"] = key_data[key].get("lunch_in_float") - key_data[key].get("lunch_out_float")
 					
 					#Count evening, ot_evening
 					if key_data[key].get("duty_out") and key_data[key].get("lunch_in"):
-						if key_data[key].get("duty_out") > ot_from:
-							if ot_from > key_data[key].get("lunch_in"):
-								key_data[key]["evening"] = time_diff(ot_from, key_data[key].get("lunch_in"))
-							key_data[key]["ot_evening"] = time_diff(key_data[key].get("duty_out"), ot_from)
+						if key_data[key].get("duty_out_float") > ot_from_float:
+							if ot_from_float > key_data[key].get("lunch_in_float"):
+								key_data[key]["evening"] = ot_from_float - key_data[key].get("lunch_in_float")
+							key_data[key]["ot_evening"] = key_data[key].get("duty_out_float") - ot_from_float
 						else:
-							key_data[key]["evening"] = time_diff(key_data[key].get("duty_out"), key_data[key].get("lunch_in"))
+							key_data[key]["evening"] = key_data[key].get("duty_out_float") - key_data[key].get("lunch_in_float")
 					
 					#Count break_2, break_ot1
 					if key_data[key].get("break_out_2") and key_data[key].get("break_in_2") \
-						and key_data[key].get("break_in_2") > key_data[key].get("break_out_2"):
+						and key_data[key].get("break_in_2_float") > key_data[key].get("break_out_2_float"):
 
-						if key_data[key].get("break_in_2") <= ot_from: # break in evening
-							key_data[key]["break_2"] = time_diff(key_data[key].get("break_in_2"), key_data[key].get("break_out_2"))
+						if key_data[key].get("break_in_2_float") <= ot_from_float: # break in evening
+							key_data[key]["break_2"] = key_data[key].get("break_in_2_float") - key_data[key].get("break_out_2_float")
 
 						else:
-							if key_data[key].get("break_out_2") <= ot_from:  # break in evening and ot_evening
-								key_data[key]["break_2"] = time_diff(ot_from, key_data[key].get("break_out_2"))
-								key_data[key]["break_ot1"] = time_diff(key_data[key].get("break_in_2"), ot_from)
+							if key_data[key].get("break_out_2_float") <= ot_from_float:  # break in evening and ot_evening
+								key_data[key]["break_2"] = ot_from_float - key_data[key].get("break_out_2_float")
+								key_data[key]["break_ot1"] = key_data[key].get("break_in_2_float") - ot_from_float
 							else: # break in ot_evening
-								key_data[key]["break_ot1"] = time_diff(key_data[key].get("break_in_2"), key_data[key].get("break_out_2"))
+								key_data[key]["break_ot1"] = key_data[key].get("break_in_2_float"), key_data[key].get("break_out_2_float")
 
 					#Set error
 					if shift == "weekday" and not (key_data[key]["morning"] and key_data[key]["evening"]):
@@ -784,31 +797,31 @@ def get_result_as_list(data, filters):
 					key_data[key]["normal_hours_float"] = 0
 
 					if key_data[key].get("break_1") != 0:
-						key_data[key]["break_1_float"] = key_data[key].get("break_1").seconds/(60*60)
+						key_data[key]["break_1_float"] = key_data[key].get("break_1")
 					
 					if key_data[key].get("break_2") != 0:
-						key_data[key]["break_2_float"] = key_data[key].get("break_2").seconds/(60*60)
+						key_data[key]["break_2_float"] = key_data[key].get("break_2")
 					
 					if key_data[key].get("break_ot1") != 0:
-						key_data[key]["break_ot1_float"] = key_data[key].get("break_ot1").seconds/(60*60)
+						key_data[key]["break_ot1_float"] = key_data[key].get("break_ot1")
 					
 					key_data[key]["breaks_float"] = key_data[key]["break_1_float"] + key_data[key]["break_2_float"] +  key_data[key]["break_ot1_float"]
 
 					if key_data[key].get("morning") != 0:
-						key_data[key]["morning_float"] = key_data[key].get("morning").seconds/(60*60) - key_data[key]["break_1_float"]
+						key_data[key]["morning_float"] = key_data[key].get("morning") - key_data[key]["break_1_float"]
 
 						if key_data[key]["morning_float"] > max_morning_float:
 							key_data[key]["ot_morning_float"] = key_data[key]["morning_float"] - max_morning_float
 							key_data[key]["morning_float"] = max_morning_float
 					
 					if key_data[key].get("lunch") != 0:
-						key_data[key]["lunch_float"] = key_data[key].get("lunch").seconds/(60*60)					
+						key_data[key]["lunch_float"] = key_data[key].get("lunch")
 					
 					if key_data[key].get("evening") != 0:
-						key_data[key]["evening_float"] = key_data[key].get("evening").seconds/(60*60) - key_data[key]["break_2_float"]
+						key_data[key]["evening_float"] = key_data[key].get("evening") - key_data[key]["break_2_float"]
 					
 					if key_data[key].get("ot_evening") != 0:
-						key_data[key]["ot_evening_float"] = key_data[key].get("ot_evening").seconds/(60*60) - key_data[key]["break_ot1_float"]
+						key_data[key]["ot_evening_float"] = key_data[key].get("ot_evening") - key_data[key]["break_ot1_float"]
 
 						if key_data[key]["evening_float"] > max_evening_float:
 							key_data[key]["ot_evening_float"] += (key_data[key]["evening_float"] - max_evening_float)
@@ -1051,7 +1064,7 @@ def get_checkins(conditions, filters):
 	c.log_type,	date(c.time) as c_date, time(c.time) as c_time, c.checkin_type
 	FROM `tabEmployee Checkin` c
 	LEFT JOIN `tabEmployee` e ON  e.name = c.employee
-	WHERE date(c.time) <= "2020-04-03" %s
+	WHERE date(c.time) <= "2020-04-30" %s
 	ORDER BY c.employee, c.time asc
 	""" %(conditions)
 
