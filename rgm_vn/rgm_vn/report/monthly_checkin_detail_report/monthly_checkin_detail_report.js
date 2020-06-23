@@ -171,6 +171,10 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 
 			me.check_in.hide();
 			me.data.c_time = data_form.c_time;
+			
+			if(me.data.c_time<="06:00:00"){
+				me.data.c_date = frappe.datetime.add_days(me.data.c_date, 1);
+			}
 
 			frappe.db.insert({
 				doctype: "Employee Checkin", 
