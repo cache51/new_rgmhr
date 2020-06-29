@@ -7,7 +7,8 @@
  "field_order": [
   "company",
   "weekday",
-  "weekend"
+  "saturday",
+  "sunday"
  ],
  "fields": [
   {
@@ -27,15 +28,23 @@
    "reqd": 1
   },
   {
-   "fieldname": "weekend",
+   "fieldname": "saturday",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Weekend",
+   "label": "Saturday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sunday",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sunday",
    "options": "Checkin Shift Type",
    "reqd": 1
   }
  ],
- "modified": "2020-01-11 17:00:19.226094",
+ "modified": "2020-06-27 22:55:23.894354",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Settings",

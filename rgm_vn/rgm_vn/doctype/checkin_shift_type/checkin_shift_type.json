@@ -64,7 +64,10 @@
   "evening_duty_out_display_to",
   "evening_duty_out_display",
   "section_ot",
-  "ot_from"
+  "ot_from",
+  "col_5_1",
+  "ot2_from",
+  "ot2_to"
  ],
  "fields": [
   {
@@ -357,10 +360,26 @@
    "fieldtype": "Time",
    "label": "OT From",
    "reqd": 1
+  },
+  {
+   "fieldname": "ot2_from",
+   "fieldtype": "Time",
+   "label": "OT2 From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ot2_to",
+   "fieldtype": "Time",
+   "label": "OT2 To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_5_1",
+   "fieldtype": "Column Break"
   }
  ],
  "icon": "fa fa-cog",
- "modified": "2020-01-18 01:01:23.142175",
+ "modified": "2020-06-27 22:54:45.272350",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Shift Type",

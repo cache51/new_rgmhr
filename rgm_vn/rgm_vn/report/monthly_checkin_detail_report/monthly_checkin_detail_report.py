@@ -34,17 +34,20 @@ def get_result_as_list(data, filters):
 	checkin_settings = frappe.get_doc("Checkin Settings", company)
 
 	settings_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.weekday)
-	settings_weekend = frappe.get_doc("Checkin Shift Type", checkin_settings.weekend)
+	settings_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.saturday)
+	settings_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.sunday)
 
 	settings = frappe._dict()
 
-	for shift in ["weekday", "weekend"]:
+	for shift in ["weekday", "saturday", "sunday"]:
 		settings[shift] = frappe._dict()
 
 		if shift == "weekday":
 			settings_shift = settings_weekday
-		else:
-			settings_shift = settings_weekend
+		elif shift == "saturday":
+			settings_shift = settings_saturday
+		elif shift == "sunday":
+			settings_shift = settings_sunday
 		
 		#morning_duty_in
 		settings[shift]["morning_duty_in"] = to_timedelta(settings_shift.morning_duty_in)
@@ -134,9 +137,24 @@ def get_result_as_list(data, filters):
 		settings[shift]["evening_duty_out_display_from_float"] = settings[shift]["evening_duty_out_display_from"].seconds/(60*60)
 		settings[shift]["evening_duty_out_display_to_float"] = settings[shift]["evening_duty_out_display_to"].seconds/(60*60)
 
+		settings[shift]["ot_from"] = to_timedelta(settings_shift.ot_from)
+		settings[shift]["ot_from_float"] = settings[shift]["ot_from"].seconds/(60*60)
+
+		settings[shift]["ot2_from"] = to_timedelta(settings_shift.ot2_from)
+		settings[shift]["ot2_to"] = to_timedelta(settings_shift.ot2_to)
+		settings[shift]["ot2_from_float"] = settings[shift]["ot2_from"].seconds/(60*60)
+		settings[shift]["ot2_to_float"] = 24 + settings[shift]["ot2_to"].seconds/(60*60)
+
+
 		#max float
-		settings[shift]["max_morning_float"] = settings[shift]["lunch_out_float"] - settings[shift]["morning_duty_in_float"]
-		settings[shift]["max_evening_float"] = settings[shift]["evening_duty_out_float"] - settings[shift]["lunch_in_float"]
+		settings[shift]["max_morning_float"] = 0
+		settings[shift]["max_evening_float"] = 0
+		if settings[shift]["morning_duty_in_float"] < settings[shift]["ot_from_float"]:
+			settings[shift]["max_morning_float"] = settings[shift]["lunch_out_float"] - settings[shift]["morning_duty_in_float"]
+
+		if settings[shift]["lunch_in_float"] < settings[shift]["ot_from_float"]:
+			settings[shift]["max_evening_float"] = settings[shift]["evening_duty_out_float"] - settings[shift]["lunch_in_float"]
+
 		settings[shift]["max_day_float"] = settings[shift]["max_morning_float"] + settings[shift]["max_evening_float"]
 
 		settings[shift]["morning_duty_in_late"] = settings[shift]["morning_duty_in"]
@@ -155,21 +173,8 @@ def get_result_as_list(data, filters):
 		settings[shift]["lunch_out_early_float"] = settings[shift]["lunch_out_early"].seconds/(60*60)
 		settings[shift]["evening_duty_out_early_float"] = settings[shift]["evening_duty_out_early"].seconds/(60*60)
 
-		settings[shift]["ot_from"] = to_timedelta(settings_shift.ot_from)
-		settings[shift]["ot_from_float"] = settings[shift]["ot_from"].seconds/(60*60)
-
-		settings_ot2_from = "22:00:00"
-		settings_ot2_to = "06:00:00"
-
-		ot2_from = to_timedelta(settings_ot2_from)
-		ot2_to = to_timedelta(settings_ot2_to)
-		ot2_from_float = ot2_from.seconds/(60*60)
-		ot2_to_float = ot2_to.seconds/(60*60)
-
-		settings[shift]["ot2_from"] = ot2_from
-		settings[shift]["ot2_to"] = ot2_to
-		settings[shift]["ot2_from_float"] = settings[shift]["ot2_from"].seconds/(60*60)
-		settings[shift]["ot2_to_float"] = 24 + settings[shift]["ot2_to"].seconds/(60*60)
+		
+		
 
 	for d in data:
 		c_name = d.c_name
@@ -179,6 +184,16 @@ def get_result_as_list(data, filters):
 		employee = d.employee
 
 		c_time_float = c_time.seconds/(60*60)
+
+		c_day =  c_date.strftime("%a")
+		if c_day == "Sat":
+			shift = "saturday"
+		elif c_day == "Sun":
+			shift = "sunday"
+		else:
+			shift = "weekday"
+
+		ot2_to = settings[shift]["ot2_to"]
 
 		#Overwrite date OT2
 		if (c_time <= ot2_to):
@@ -197,8 +212,10 @@ def get_result_as_list(data, filters):
 		
 		c_day =  c_date.strftime("%a")
 
-		if c_day == "Sat" or c_day == "Sun":
-			shift = "weekend"
+		if c_day == "Sat":
+			shift = "saturday"
+		elif c_day == "Sun":
+			shift = "sunday"
 		else:
 			shift = "weekday"
 
@@ -300,7 +317,9 @@ def get_result_as_list(data, filters):
 		lunch_out_early = settings[shift]["lunch_out_early"]
 		evening_duty_out_early = settings[shift]["evening_duty_out_early"]
 
-		ot_from = settings[shift]["ot_from"]		
+		ot_from = settings[shift]["ot_from"]
+		ot2_to_float = settings[shift]["ot2_to_float"]
+		ot2_from_float = settings[shift]["ot2_to_float"]			
 
 		if not key_data.get(key):
 			
@@ -385,8 +404,10 @@ def get_result_as_list(data, filters):
 			key = (employee, c_date)
 
 			c_day =  c_date.strftime("%a")
-			if c_day == "Sat" or c_day == "Sun":
-				shift = "weekend"
+			if c_day == "Sat":
+				shift = "saturday"
+			elif c_day == "Sun":
+				shift = "sunday"
 			else:
 				shift = "weekday"
 
@@ -526,8 +547,10 @@ def get_result_as_list(data, filters):
 
 				key_data[key]["c_day"] =  c_date.strftime("%a")
 
-				if key_data[key]["c_day"] == "Sat" or key_data[key]["c_day"] == "Sun":
-					shift = "weekend"
+				if key_data[key]["c_day"] == "Sat":
+					shift = "saturday"
+				elif key_data[key]["c_day"] == "Sun":
+					shift = "sunday"
 				else:
 					shift = "weekday"
 
@@ -636,6 +659,8 @@ def get_result_as_list(data, filters):
 
 				ot_from = settings[shift]["ot_from"]
 				ot_from_float = settings[shift]["ot_from_float"]
+				ot2_to_float = settings[shift]["ot2_to_float"]
+				ot2_from_float = settings[shift]["ot2_to_float"]
 				
 				key_data[key]["morning"] = 0
 				key_data[key]["lunch"] = 0
@@ -736,19 +761,32 @@ def get_result_as_list(data, filters):
 					
 					#Count evening, ot1
 					if key_data[key].get("duty_out") and key_data[key].get("lunch_in"):
-						if key_data[key].get("duty_out_float") > ot_from_float:
-							if ot_from_float > key_data[key].get("lunch_in_float"):
-								key_data[key]["evening"] = ot_from_float - key_data[key].get("lunch_in_float")
-							
-							if key_data[key].get("duty_out_float") <= ot2_from_float:
-								key_data[key]["ot1"] = key_data[key].get("duty_out_float") - ot_from_float
-							else:
-								key_data[key]["ot1"] = ot2_from_float - ot_from_float
-								key_data[key]["ot2"] = key_data[key].get("duty_out_float") - ot2_from_float
+						if ot_from_float > lunch_in_float:
+							if key_data[key].get("duty_out_float") > ot_from_float:
+								if ot_from_float > key_data[key].get("lunch_in_float"):
+									key_data[key]["evening"] = ot_from_float - key_data[key].get("lunch_in_float")
 								
+								if key_data[key].get("duty_out_float") <= ot2_from_float:
+									key_data[key]["ot1"] = key_data[key].get("duty_out_float") - ot_from_float
+								
+								if key_data[key].get("duty_out_float") > ot2_from_float:
+									key_data[key]["ot1"] = ot2_from_float - ot_from_float
+									key_data[key]["ot2"] = key_data[key].get("duty_out_float") - ot2_from_float
+									
+							else:
+								key_data[key]["evening"] = key_data[key].get("duty_out_float") - key_data[key].get("lunch_in_float")
 						else:
-							key_data[key]["evening"] = key_data[key].get("duty_out_float") - key_data[key].get("lunch_in_float")
-					
+							_lunch_in_float = lunch_in_float
+							if key_data[key].get("lunch_in_float") > lunch_in_float:
+								_lunch_in_float = key_data[key].get("lunch_in_float")
+
+							if key_data[key].get("duty_out_float") <= ot2_from_float:
+								key_data[key]["ot1"] = key_data[key].get("duty_out_float") - _lunch_in_float
+							
+							if key_data[key].get("duty_out_float") > ot2_from_float:
+								key_data[key]["ot1"] = ot2_from_float - _lunch_in_float
+								key_data[key]["ot2"] = key_data[key].get("duty_out_float") - ot2_from_float
+				
 					#Count break_2, break_ot1, break_ot2
 					if key_data[key].get("break_out_2") and key_data[key].get("break_in_2") \
 						and key_data[key].get("break_in_2_float") > key_data[key].get("break_out_2_float"):
@@ -821,6 +859,7 @@ def get_result_as_list(data, filters):
 					key_data[key]["ot1_hours_float"] = 0
 					key_data[key]["ot2_hours_float"] = 0
 					key_data[key]["ot_morning_float"] = 0
+					key_data[key]["ot_evening_float"] = 0					
 					key_data[key]["ot1_float"] = 0
 					key_data[key]["ot2_float"] = 0
 					key_data[key]["normal_hours_float"] = 0
@@ -851,6 +890,9 @@ def get_result_as_list(data, filters):
 					
 					if key_data[key].get("evening") != 0:
 						key_data[key]["evening_float"] = key_data[key].get("evening") - key_data[key]["break_2_float"]
+						if key_data[key]["evening_float"] > max_evening_float:
+							key_data[key]["ot_evening_float"] = key_data[key]["evening_float"] - max_evening_float
+							key_data[key]["evening_float"] = max_evening_float
 					
 					if key_data[key].get("ot1") != 0:
 						key_data[key]["ot1_float"] = key_data[key].get("ot1") - key_data[key]["break_ot1_float"]
@@ -862,7 +904,7 @@ def get_result_as_list(data, filters):
 					if key_data[key].get("ot2") != 0:
 						key_data[key]["ot2_float"] = key_data[key].get("ot2") - key_data[key]["break_ot2_float"]
 					
-					key_data[key]["ot1_hours_float"] = key_data[key]["ot_morning_float"] + key_data[key]["ot1_float"]
+					key_data[key]["ot1_hours_float"] = key_data[key]["ot_morning_float"] + key_data[key]["ot_evening_float"] + key_data[key]["ot1_float"]
 					key_data[key]["ot2_hours_float"] = key_data[key]["ot2_float"]
 					key_data[key]["normal_hours_float"] = key_data[key]["morning_float"] + key_data[key]["evening_float"]
 					
