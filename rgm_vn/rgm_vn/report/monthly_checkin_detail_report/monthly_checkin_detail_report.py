@@ -199,7 +199,10 @@ def get_result_as_list(data, filters):
 		if (c_time <= ot2_to):
 			c_date = add_days(c_date, -1)
 			c_time_float = 24 + c_time_float
+
 		if (c_date < filters.get("first_day")):
+			continue
+		if (c_date > filters.get("last_day")):
 			continue
 
 		key = (employee, c_date)
@@ -1169,7 +1172,7 @@ def get_conditions(filters):
 	filters["first_day"] = get_first_day(cstr(filters["month"]) + '-' + cstr(filters["year"]))
 	filters["last_day"] = get_last_day(cstr(filters["month"]) + '-' + cstr(filters["year"]))
 
-	filters["from_date"] = add_days(filters["first_day"], -1)
+	filters["from_date"] = filters["first_day"]
 	filters["to_date"] = add_days(filters["last_day"], 1)
 
 	conditions = " and date(c.time) >= %(from_date)s and date(c.time) <= %(to_date)s"
