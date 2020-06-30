@@ -372,7 +372,7 @@ def get_result_as_list(data, filters):
 			key_data[key]["lunch_in"] = c_time
 			key_data[key]["lunch_in_float"] = c_time_float
 		
-		if  checkin_type == "Duty Out" or (c_time_float >= evening_duty_out_from_float or c_time_float <= ot2_to_float and not checkin_type):
+		if  checkin_type == "Duty Out" or (c_time_float >= evening_duty_out_from_float and c_time_float <= ot2_to_float and not key_data[key].get("duty_out") and not checkin_type):
 			key_data[key]["duty_out_name"] = c_name
 			key_data[key]["duty_out"] = c_time
 			key_data[key]["duty_out_float"] = c_time_float
