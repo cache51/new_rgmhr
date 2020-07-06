@@ -664,7 +664,7 @@ def get_result_as_list(data, filters):
 				ot_from = settings[shift]["ot_from"]
 				ot_from_float = settings[shift]["ot_from_float"]
 				ot2_to_float = settings[shift]["ot2_to_float"]
-				ot2_from_float = settings[shift]["ot2_to_float"]
+				ot2_from_float = settings[shift]["ot2_from_float"]
 				
 				key_data[key]["morning"] = 0
 				key_data[key]["lunch"] = 0
@@ -862,6 +862,8 @@ def get_result_as_list(data, filters):
 					key_data[key]["evening_float"] = 0
 					key_data[key]["ot1_hours_float"] = 0
 					key_data[key]["ot2_hours_float"] = 0
+					key_data[key]["sun_ot1_hours_float"] = 0
+					key_data[key]["sun_ot2_hours_float"] = 0
 					key_data[key]["ot_morning_float"] = 0
 					key_data[key]["ot_evening_float"] = 0					
 					key_data[key]["ot1_float"] = 0
@@ -913,6 +915,12 @@ def get_result_as_list(data, filters):
 					key_data[key]["normal_hours_float"] = key_data[key]["morning_float"] + key_data[key]["evening_float"]
 					
 					key_data[key]["total_hours_float"] = key_data[key]["normal_hours_float"] + key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"]
+
+					if shift == "sunday":
+						key_data[key]["sun_ot1_hours_float"] = key_data[key]["ot1_hours_float"]
+						key_data[key]["sun_ot2_hours_float"] = key_data[key]["ot2_hours_float"]
+						key_data[key]["ot1_hours_float"] = 0
+						key_data[key]["ot2_hours_float"] = 0
 
 					
 					key_data[key]["all_checkin"] = " || ".join(key_data[key]["all_checkin"])
@@ -1123,6 +1131,20 @@ def get_columns():
 		{
 			"fieldname": "ot2_hours_float",
 			"label": _("OT2 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 80
+		},
+		{
+			"fieldname": "sun_ot1_hours_float",
+			"label": _("Sun OT1 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 80
+		},
+		{
+			"fieldname": "sun_ot2_hours_float",
+			"label": _("Sun OT2 Hours"),
 			"fieldtype": "Float",
 			"precision": 2,
 			"width": 80
