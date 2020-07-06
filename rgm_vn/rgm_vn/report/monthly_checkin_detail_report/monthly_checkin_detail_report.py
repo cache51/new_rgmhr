@@ -437,7 +437,7 @@ def get_result_as_list(data, filters):
 						c_time_float = d.c_time_float
 
 						if c_time_float >= morning_duty_in_from_float and c_time_float <= morning_duty_in_to_float:
-							if not key_data[key].get("lunch_out_float") and d.c_name != key_data[key]["duty_in_name"] and not d.checkin_type and c_time_float > key_data[key].get("duty_in_float"):
+							if not key_data[key].get("lunch_out_float") and d.c_name != key_data[key]["duty_in_name"] and not d.checkin_type and (c_time_float - key_data[key].get("duty_in_float") > 0.083):
 								key_data[key]["lunch_out_name"] = d.c_name
 								key_data[key]["lunch_out"] = d.c_time
 								key_data[key]["lunch_out_float"] = d.c_time_float
@@ -454,7 +454,7 @@ def get_result_as_list(data, filters):
 						c_time_float = d.c_time_float
 
 						if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float:
-							if not key_data[key].get("lunch_in_float") and d.c_name != key_data[key]["duty_out_name"]  and not d.checkin_type:
+							if not key_data[key].get("lunch_in_float") and d.c_name != key_data[key]["duty_out_name"]  and not d.checkin_type and (key_data[key].get("duty_out_float") - c_time_float > 0.083):
 								key_data[key]["lunch_in_name"] = d.c_name
 								key_data[key]["lunch_in"] = d.c_time
 								key_data[key]["lunch_in_float"] = d.c_time_float
@@ -475,9 +475,9 @@ def get_result_as_list(data, filters):
 				for c_time in key_data[key]["all_checkin_data"]:
 					d = key_data[key]["all_checkin_data"][c_time]
 					c_time_float = d.c_time_float
-					if c_time_float >= morning_duty_in_from_float and c_time_float <= morning_duty_in_to_float:
+					if c_time_float >= morning_duty_in_from_float and c_time_float <= morning_duty_in_to_float and d.c_name != key_data[key]["lunch_out_name"]:
 						len_checkin_duty_in += 1
-					if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float:
+					if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float and d.c_name != key_data[key]["duty_out_name"]:
 						len_checkin_duty_out += 1
 				
 				#auto set break1
