@@ -464,6 +464,23 @@ def get_result_as_list(data, filters):
 								key_data[key]["lunch_in"] = d.c_time
 								key_data[key]["lunch_in_float"] = d.c_time_float
 				
+				#check case have only 2 punch c2
+				if key_data[key].get("lunch_in") and not key_data[key].get("duty_out"):
+					for c_time in key_data[key]["all_checkin_data"]:
+						d = key_data[key]["all_checkin_data"][c_time]
+						c_time_float = d.c_time_float
+
+						if c_time_float >= lunch_in_from_float and c_time_float <= lunch_in_to_float:
+							if not key_data[key].get("duty_out_float") and d.c_name != key_data[key]["lunch_in_name"]  and not d.checkin_type and (c_time_float - key_data[key].get("lunch_in_float") > 0.083):
+								key_data[key]["duty_out_name"] = d.c_name
+								key_data[key]["duty_out"] = d.c_time
+								key_data[key]["duty_out_float"] = d.c_time_float
+							
+							if key_data[key].get("duty_out_float") and c_time_float > key_data[key].get("lunch_in_float") and d.c_name != key_data[key]["lunch_in_name"]  and not d.checkin_type:
+								key_data[key]["duty_out_name"] = d.c_name
+								key_data[key]["duty_out"] = d.c_time
+								key_data[key]["duty_out_float"] = d.c_time_float
+				
 				# Disable auto input if not same range
 				# if key_data[key].get("duty_in") and key_data[key].get("duty_out") and not key_data[key].get("lunch_out") and not key_data[key].get("lunch_in"):
 				# 	key_data[key]["lunch_out"] = lunch_out
