@@ -784,15 +784,23 @@ def get_result_as_list(data, filters):
 					if key_data[key].get("duty_out") and key_data[key].get("lunch_in"):
 						if ot_from_float > lunch_in_float:
 							if key_data[key].get("duty_out_float") > ot_from_float:
+								_ot_from_float = ot_from_float
+								if key_data[key].get("lunch_in_float") > ot_from_float:
+									_ot_from_float = key_data[key].get("lunch_in_float")
+								
+								_ot2_from_float = ot2_from_float
+								if key_data[key].get("lunch_in_float") > ot2_from_float:
+									_ot2_from_float = key_data[key].get("lunch_in_float")
+
 								if ot_from_float > key_data[key].get("lunch_in_float"):
 									key_data[key]["evening"] = ot_from_float - key_data[key].get("lunch_in_float")
 								
 								if key_data[key].get("duty_out_float") <= ot2_from_float:
-									key_data[key]["ot1"] = key_data[key].get("duty_out_float") - ot_from_float
+									key_data[key]["ot1"] = key_data[key].get("duty_out_float") - _ot_from_float
 								
 								if key_data[key].get("duty_out_float") > ot2_from_float:
-									key_data[key]["ot1"] = ot2_from_float - ot_from_float
-									key_data[key]["ot2"] = key_data[key].get("duty_out_float") - ot2_from_float
+									key_data[key]["ot1"] = _ot2_from_float - _ot_from_float
+									key_data[key]["ot2"] = key_data[key].get("duty_out_float") - _ot2_from_float
 									
 							else:
 								key_data[key]["evening"] = key_data[key].get("duty_out_float") - key_data[key].get("lunch_in_float")
