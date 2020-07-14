@@ -984,6 +984,18 @@ def get_result_as_list(data, filters):
 					key_data[key]["break_out_2"] = key_data[key].get("break_out_2") or "--------"
 					key_data[key]["break_in_2"] = key_data[key].get("break_in_2") or "--------"
 
+					#Round hour
+					key_data[key]["morning_float"] = truncate(key_data[key]["morning_float"], 2)
+					key_data[key]["lunch_float"] = truncate(key_data[key]["lunch_float"], 2)
+					key_data[key]["breaks_float"] = truncate(key_data[key]["breaks_float"], 2)
+					key_data[key]["evening_float"] = truncate(key_data[key]["evening_float"], 2)
+					key_data[key]["total_hours_float"] = truncate(key_data[key]["total_hours_float"], 2)
+					key_data[key]["normal_hours_float"] = truncate(key_data[key]["normal_hours_float"], 2)
+					key_data[key]["ot1_hours_float"] = truncate(key_data[key]["ot1_hours_float"], 2)
+					key_data[key]["ot2_hours_float"] = truncate(key_data[key]["ot2_hours_float"], 2)
+					key_data[key]["sun_ot1_hours_float"] = truncate(key_data[key]["sun_ot1_hours_float"], 2)
+					key_data[key]["sun_ot2_hours_float"] = truncate(key_data[key]["sun_ot2_hours_float"], 2)
+
 					row = None
 					if filters.get("error"):
 						if key_data[key]["error"] == filters.get("error"):
@@ -1238,3 +1250,10 @@ def round_time_up(hour):
 		return math.floor(hour) + 0.5
 	elif remain <= 1:
 		return math.floor(hour) + 1
+
+def truncate(n, decimals=0):
+	n = flt(n)
+	if n <= 0:
+		return n
+	multiplier = 10 ** decimals
+	return int(n * multiplier) / multiplier
