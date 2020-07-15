@@ -1253,7 +1253,7 @@ def round_time_up(hour):
 
 def truncate(n, decimals=0):
 	n = flt(n)
-	return round(n,1)
+	return round(n,decimals)
 	n = flt(n)
 	if n <= 0:
 		return n
