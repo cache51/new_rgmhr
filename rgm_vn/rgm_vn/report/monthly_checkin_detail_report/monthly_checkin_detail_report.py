@@ -5,7 +5,8 @@ from __future__ import unicode_literals
 import frappe
 from frappe.utils import flt
 from frappe import msgprint, _
-from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months, formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours
+from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months,\
+	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded
 import math
 
 def execute(filters=None):
@@ -1250,10 +1251,10 @@ def round_time_up(hour):
 		return math.floor(hour) + 0.5
 	elif remain <= 1:
 		return math.floor(hour) + 1
-
+		
 def truncate(n, decimals=0):
 	n = flt(n)
-	return round(n,decimals)
+	return rounded(n,decimals)
 	n = flt(n)
 	if n <= 0:
 		return n
