@@ -13,6 +13,12 @@ def get_data():
 					"name": "Monthly Checkin Detail Report",
 					"doctype": "Employee Checkin"
 				},
+				{
+					"type": "report",
+					"is_query_report": True,
+					"name": "Monthly Checkin Summary Report",
+					"doctype": "Employee Checkin"
+				},
 			]
 		},
 		{
