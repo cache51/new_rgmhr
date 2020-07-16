@@ -3,26 +3,74 @@
 
 from __future__ import unicode_literals
 import frappe
-from frappe.utils import flt
+from frappe.utils import flt, cint
 from frappe import msgprint, _
 from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months,\
 	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded
 import math
 from rgm_vn.rgm_vn.report.monthly_checkin_detail_report.monthly_checkin_detail_report import get_result_as_list, get_checkins, get_conditions
+from calendar import monthrange
 
 def execute(filters=None):
 	if not filters: filters = {}
 	
 	conditions, filters = get_conditions(filters)
-	columns = get_columns()
+
+	filters["total_days_in_month"] = monthrange(cint(filters.year), filters.month)[1]
+	
+	columns = get_columns(filters)
 
 	data = get_checkins(conditions, filters)
 	data = get_result_as_list(data, filters)
 
-	return columns, data
+	result = []
+	data_sum = frappe._dict()
+	for d in data:
+		c_day =  d["c_date"].strftime("%a")
+		c_d = d["c_date"].strftime("%d")
+		c_d_nc = c_d + "_" + "NC"
+		c_d_tc = c_d + "_" + "TC"
+		c_d_ca3 = c_d + "_" + "CA3"
+		key =  d["employee"]
+		if not data_sum.get(key):
+			data_sum[key] = frappe._dict()
+		
+			data_sum[key]["employee"] = d.employee
+			data_sum[key]["employee_name"] = d.employee_name
+			data_sum[key]["department"] = d.department
+			data_sum[key]["employee_number"] = d.employee_number
+			data_sum[key]["total_normal_hours_float"] = 0
+			data_sum[key]["total_ot1_hours_float"] = 0
+			data_sum[key]["total_ot2_hours_float"] = 0
+			data_sum[key]["total_sun_ot1_hours_float"] = 0
+			data_sum[key]["total_sun_ot2_hours_float"] = 0
+			data_sum[key]["total_total_hours_float"] = 0
+		
+		if c_day != "Sun":
+			data_sum[key][c_d_nc] = d.normal_hours_float
+			data_sum[key][c_d_tc] = d.ot1_hours_float
+			data_sum[key][c_d_ca3] = d.ot2_hours_float
+		else:
+			data_sum[key][c_d_nc] = d.normal_hours_float
+			data_sum[key][c_d_tc] = d.sun_ot1_hours_float
+			data_sum[key][c_d_ca3] = d.sun_ot2_hours_float
+		
+		data_sum[key]["total_normal_hours_float"] += d.normal_hours_float
+		data_sum[key]["total_ot1_hours_float"] += d.ot1_hours_float
+		data_sum[key]["total_ot2_hours_float"] += d.ot2_hours_float
+		data_sum[key]["total_sun_ot1_hours_float"] += d.sun_ot1_hours_float
+		data_sum[key]["total_sun_ot2_hours_float"] += d.sun_ot2_hours_float
+		data_sum[key]["total_total_hours_float"] += d.total_hours_float
 
-def get_columns():
-	return [
+
+	for employee in data_sum:
+		result.append(data_sum[employee])
+
+	return columns, result
+
+def get_columns(filters):
+
+	columns = [
 		{
 			"fieldname": "employee",
 			"label": _("Id"),
@@ -47,174 +95,63 @@ def get_columns():
 			"label": _("Emp No"),
 			"fieldtype": "Data",
 			"width": 100
-		},
-		{
-			"fieldname": "c_day",
-			"label": _("Day"),
-			"fieldtype": "Data",
-			"width": 40
-		},
-		{
-			"fieldname": "c_date",
-			"label": _("Date"),
-			"fieldtype": "Date",
-			"width": 80
-		},	
-		{
-			"fieldname": "all_checkin",
-			"label": _("All Checkin"),
-			"fieldtype": "Data",
-			"width": 230
-		},	
-		{
-			"fieldname": "duty_in",
-			"label": _("Duty In"),
-			"fieldtype": "Link",
-			"options": "Employee Checkin",
-			"width": 80
-		},
-		{
-			"fieldname": "break_out_1",
-			"label": _("Break Out 1"),
-			"fieldtype": "Link",
-			"options": "Employee Checkin",
-			"width": 80
-		},
-		{
-			"fieldname": "break_in_1",
-			"label": _("Break In 1"),
-			"fieldtype": "Link",
-			"options": "Employee Checkin",
-			"width": 80
-		},
-		{
-			"fieldname": "lunch_out",
-			"label": _("Lunch Out"),
-			"fieldtype": "Link",
-			"options": "Employee Checkin",
-			"width": 80
-		},
-		{
-			"fieldname": "lunch_in",
-			"label": _("Lunch In"),
-			"fieldtype": "Link",
-			"options": "Employee Checkin",
-			"width": 80
-		},
-		{
-			"fieldname": "break_out_2",
-			"label": _("Break Out 2"),
-			"fieldtype": "Link",
-			"options": "Employee Checkin",
-			"width": 80
-		},
-		{
-			"fieldname": "break_in_2",
-			"label": _("Break In 2"),
-			"fieldtype": "Link",
-			"options": "Employee Checkin",
-			"width": 80
-		},
-		{
-			"fieldname": "duty_out",
-			"label": _("Duty Out"),
-			"fieldtype": "Link",
-			"options": "Employee Checkin",
-			"width": 80
-		},
-		{
-			"fieldname": "morning_float",
-			"label": _("Morning"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "lunch_float",
-			"label": _("Lunch"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "breaks_float",
-			"label": _("Breaks"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "evening_float",
-			"label": _("Evening"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "total_hours_float",
-			"label": _("Total Hours"),
-			"precision": 2,
-			"fieldtype": "Float",
-			"width": 80
-		},
-		{
-			"fieldname": "full_duty",
-			"label": _("Full Duty"),
-			"precision": 1,
-			"fieldtype": "Float",
-			"width": 80
-		},
-		{
-			"fieldname": "normal_hours_float",
-			"label": _("Normal Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "ot1_hours_float",
-			"label": _("OT1 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "ot2_hours_float",
-			"label": _("OT2 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "sun_ot1_hours_float",
-			"label": _("Sun OT1 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "sun_ot2_hours_float",
-			"label": _("Sun OT2 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 80
-		},
-		{
-			"fieldname": "late_in",
-			"label": _("Late In"),
-			"fieldtype": "Data",
-			"width": 80
-		},
-		{
-			"fieldname": "early_out",
-			"label": _("Early Out"),
-			"fieldtype": "Data",
-			"width": 80
-		},
-		{
-			"fieldname": "error",
-			"label": _("Error"),
-			"fieldtype": "Data",
-			"width": 80
 		}
 	]
+	
+	for day in range(filters["total_days_in_month"]):
+		col_day = '{:02d}'.format(day+1)
+		for total in ["NC","TC","CA3"]:
+			col = {
+				"fieldname": col_day+"_"+total,
+				"label": col_day+" "+total,
+				"fieldtype": "Data",
+				"width": 70
+			}
+			columns.append(col)
+	
+	columns += [
+		{
+			"fieldname": "total_normal_hours_float",
+			"label": _("Total Normal Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_ot1_hours_float",
+			"label": _("Total OT1 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_ot2_hours_float",
+			"label": _("Total OT2 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_sun_ot1_hours_float",
+			"label": _("Total Sun OT1 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_sun_ot2_hours_float",
+			"label": _("Total Sun OT2 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_total_hours_float",
+			"label": _("Total Working Hours"),
+			"precision": 2,
+			"fieldtype": "Float",
+			"width": 140
+		}
+	]
+	
+	return columns
