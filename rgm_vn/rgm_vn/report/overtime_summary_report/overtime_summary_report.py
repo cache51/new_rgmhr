@@ -83,7 +83,14 @@ def execute(filters=None):
 
 
 	for employee in data_sum:
-		result.append(data_sum[employee])
+		if(
+			(filters.period=="Week" and data_sum[employee]["total_ot_hours_float"] >= filters.over_week)
+			or (filters.period=="Month" and data_sum[employee]["total_ot_hours_float"] >= filters.over_month) 
+			or (filters.period=="Year" and data_sum[employee]["total_ot_hours_float"] >= filters.over_year) 
+		):
+			result.append(data_sum[employee])
+		
+
 
 	return columns, result
 
