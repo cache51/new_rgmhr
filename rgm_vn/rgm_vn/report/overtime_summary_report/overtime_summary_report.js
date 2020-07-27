@@ -20,21 +20,21 @@ frappe.query_reports["Overtime Summary Report"] = {
 			"label": __("Over Week"),
 			"fieldtype": "Int",
 			"default": "12",
-			"reqd": 1
+			"reqd": 0
 		},
 		{
 			"fieldname":"over_month",
 			"label": __("Over Month"),
 			"fieldtype": "Int",
 			"default": "30",
-			"reqd": 1
+			"reqd": 0
 		},
 		{
 			"fieldname":"over_year",
 			"label": __("Over Year"),
 			"fieldtype": "Int",
 			"default": "300",
-			"reqd": 1
+			"reqd": 0
 		},
 		{
 			"fieldname":"report_date",

@@ -81,6 +81,14 @@ def execute(filters=None):
 		data_sum[key]["total_ot_hours_float"] += d.ot1_hours_float + d.ot2_hours_float + d.sun_ot1_hours_float + d.sun_ot2_hours_float
 		data_sum[key]["total_total_hours_float"] += d.total_hours_float
 
+	if not filters.over_week:
+		filters.over_week = 0
+	
+	if not filters.over_month:
+		filters.over_month = 0
+	
+	if not filters.over_year:
+		filters.over_year = 0
 
 	for employee in data_sum:
 		if(
