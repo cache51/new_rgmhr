@@ -19,21 +19,28 @@ def execute(filters=None):
 	year = cstr(filters.report_date.year)
 
 	# get range date
-	if(filters.period=="Week"):
-		filters["first_day"] = get_first_day_of_week(filters.report_date)
-		filters["last_day"] = add_days(filters["first_day"], 6)
-		
-	if(filters.period=="Month"):
-		filters["first_day"] = get_first_day(filters.report_date)
-		filters["last_day"] = get_last_day(filters.report_date)
-	
-	if(filters.period=="Year"):
-		filters["first_day"] = getdate('{0}-01-01'.format(year))
-		filters["last_day"] =  getdate('{0}-12-31'.format(year))
-
+	filters["first_day"] = getdate('{0}-01-01'.format(year))
+	filters["last_day"] =  filters.report_date	
 	
 	conditions, filters = get_conditions(filters)
 
+	#get range week
+	filters["month_first_day"] = getdate('{0}-{1}-01'.format(year, month))
+	filters["month_last_day"] = filters.report_date
+
+	week_no = 0
+	first_day_of_week = get_first_day_of_week(filters["month_first_day"])
+
+	filters["week"] = {}
+	while first_day_of_week <= filters.report_date:
+		filters["week"][week_no] = {}
+		filters["week"][week_no]["week_first_day"] = first_day_of_week
+		filters["week"][week_no]["week_last_day"] = add_days(filters["week"][week_no]["week_first_day"], 6)
+		if filters["week"][week_no]["week_last_day"] > filters.report_date:
+			filters["week"][week_no]["week_last_day"] = filters.report_date
+		first_day_of_week = add_days(filters["week"][week_no]["week_last_day"], 1)
+		week_no += 1
+		
 	columns = get_columns(filters)
 	data = get_checkins(conditions, filters)
 	data = get_result_as_list(data, filters)
@@ -41,11 +48,9 @@ def execute(filters=None):
 	result = []
 	data_sum = frappe._dict()
 	for d in data:
+		c_date = d["c_date"].strftime("%y-%m-%d")
 		c_day =  d["c_date"].strftime("%a")
 		c_d = d["c_date"].strftime("%d")
-		c_d_nc = c_d + "_" + "NC"
-		c_d_tc = c_d + "_" + "TC"
-		c_d_ca3 = c_d + "_" + "CA3"
 		key =  d["employee"]
 		if not data_sum.get(key):
 			data_sum[key] = frappe._dict()
@@ -61,15 +66,9 @@ def execute(filters=None):
 			data_sum[key]["total_sun_ot2_hours_float"] = 0
 			data_sum[key]["total_total_hours_float"] = 0
 			data_sum[key]["total_ot_hours_float"] = 0
-		
-		if c_day != "Sun":
-			data_sum[key][c_d_nc] = d.normal_hours_float
-			data_sum[key][c_d_tc] = d.ot1_hours_float
-			data_sum[key][c_d_ca3] = d.ot2_hours_float
-		else:
-			data_sum[key][c_d_nc] = d.normal_hours_float
-			data_sum[key][c_d_tc] = d.sun_ot1_hours_float
-			data_sum[key][c_d_ca3] = d.sun_ot2_hours_float
+			data_sum[key]["total_month_ot_hours_float"] = 0		
+			for i in range(len(filters["week"])):
+				data_sum[key]["week_{0}".format(i)] = 0
 		
 		
 		data_sum[key]["total_ot1_hours_float"] += d.ot1_hours_float
@@ -81,24 +80,17 @@ def execute(filters=None):
 		data_sum[key]["total_ot_hours_float"] += d.ot1_hours_float + d.ot2_hours_float + d.sun_ot1_hours_float + d.sun_ot2_hours_float
 		data_sum[key]["total_total_hours_float"] += d.total_hours_float
 
-	if not filters.over_week:
-		filters.over_week = 0
-	
-	if not filters.over_month:
-		filters.over_month = 0
-	
-	if not filters.over_year:
-		filters.over_year = 0
+		for i in range(len(filters["week"])):
+			_week_first_day = filters["week"][i]["week_first_day"]
+			_week_last_day = filters["week"][i]["week_last_day"]
+			if d["c_date"] >= _week_first_day and d["c_date"] <= _week_last_day:
+				data_sum[key]["week_{0}".format(i)] += d.ot1_hours_float + d.ot2_hours_float + d.sun_ot1_hours_float + d.sun_ot2_hours_float
+		
+		if d["c_date"] >= filters["month_first_day"] and d["c_date"] <= filters["month_last_day"]:
+			data_sum[key]["total_month_ot_hours_float"] += d.ot1_hours_float + d.ot2_hours_float + d.sun_ot1_hours_float + d.sun_ot2_hours_float
 
 	for employee in data_sum:
-		if(
-			(filters.period=="Week" and data_sum[employee]["total_ot_hours_float"] >= filters.over_week)
-			or (filters.period=="Month" and data_sum[employee]["total_ot_hours_float"] >= filters.over_month) 
-			or (filters.period=="Year" and data_sum[employee]["total_ot_hours_float"] >= filters.over_year) 
-		):
-			result.append(data_sum[employee])
-		
-
+		result.append(data_sum[employee])
 
 	return columns, result
 
@@ -142,59 +134,76 @@ def get_columns(filters):
 			"label": _("Emp No"),
 			"fieldtype": "Data",
 			"width": 100
-		}
+		},
 	]
+	for i in range(len(filters["week"])):
+		col_week = '{0}'.format(filters["week"][i]["week_first_day"])
+		col = {
+			"fieldname": 'week_{0}'.format(i),
+			"label": '{0} -> {1}'.format(filters["week"][i]["week_first_day"].strftime("%m-%d"), filters["week"][i]["week_last_day"].strftime("%m-%d")),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		}
+		columns.append(col)
 	
 	columns += [
+		# {
+		# 	"fieldname": "total_normal_hours_float",
+		# 	"label": _("Total Normal Hours"),
+		# 	"fieldtype": "Float",
+		# 	"precision": 2,
+		# 	"width": 140
+		# },
 		{
-			"fieldname": "total_normal_hours_float",
-			"label": _("Total Normal Hours"),
+			"fieldname": "total_month_ot_hours_float",
+			"label": _("Month OT Hours"),
 			"fieldtype": "Float",
 			"precision": 2,
 			"width": 140
 		},
 		{
 			"fieldname": "total_ot_hours_float",
-			"label": _("Total OT Hours"),
+			"label": _("Year OT Hours"),
 			"fieldtype": "Float",
 			"precision": 2,
 			"width": 140
-		},
-		{
-			"fieldname": "total_total_hours_float",
-			"label": _("Total Working Hours"),
-			"precision": 2,
-			"fieldtype": "Float",
-			"width": 140
-		},
-		{
-			"fieldname": "total_ot1_hours_float",
-			"label": _("Total OT1 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_ot2_hours_float",
-			"label": _("Total OT2 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_sun_ot1_hours_float",
-			"label": _("Total Sun OT1 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_sun_ot2_hours_float",
-			"label": _("Total Sun OT2 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		}
+		},		
+		# {
+		# 	"fieldname": "total_total_hours_float",
+		# 	"label": _("Total Working Hours"),
+		# 	"precision": 2,
+		# 	"fieldtype": "Float",
+		# 	"width": 140
+		# },
+		# {
+		# 	"fieldname": "total_ot1_hours_float",
+		# 	"label": _("Total OT1 Hours"),
+		# 	"fieldtype": "Float",
+		# 	"precision": 2,
+		# 	"width": 140
+		# },
+		# {
+		# 	"fieldname": "total_ot2_hours_float",
+		# 	"label": _("Total OT2 Hours"),
+		# 	"fieldtype": "Float",
+		# 	"precision": 2,
+		# 	"width": 140
+		# },
+		# {
+		# 	"fieldname": "total_sun_ot1_hours_float",
+		# 	"label": _("Total Sun OT1 Hours"),
+		# 	"fieldtype": "Float",
+		# 	"precision": 2,
+		# 	"width": 140
+		# },
+		# {
+		# 	"fieldname": "total_sun_ot2_hours_float",
+		# 	"label": _("Total Sun OT2 Hours"),
+		# 	"fieldtype": "Float",
+		# 	"precision": 2,
+		# 	"width": 140
+		# }
 	]
 	
 	return columns

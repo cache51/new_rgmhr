@@ -25,6 +25,12 @@ def get_data():
 					"name": "Overtime Summary Report",
 					"doctype": "Employee Checkin"
 				},
+				{
+					"type": "report",
+					"is_query_report": True,
+					"name": "Weekly Overtime Summary Report",
+					"doctype": "Employee Checkin"
+				},
 			]
 		},
 		{
