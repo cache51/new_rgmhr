@@ -1311,7 +1311,7 @@ def get_checkins(conditions, filters):
 	c.log_type,	date(c.time) as c_date, time(c.time) as c_time, c.checkin_type
 	FROM `tabEmployee Checkin` c
 	LEFT JOIN `tabEmployee` e ON  e.name = c.employee
-	WHERE c.employee IN("HR-EMP-00446aaaa","HR-EMP-00086","HR-EMP-00087aaaa") %s
+	WHERE 1 %s
 	ORDER BY c.employee, c.time asc
 	""" %(conditions)
 
