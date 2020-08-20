@@ -973,6 +973,7 @@ def get_result_as_list(data, filters, pregnants=None):
 					key_data[key]["ot1_float"] = 0
 					key_data[key]["ot2_float"] = 0
 					key_data[key]["normal_hours_float"] = 0
+					key_data[key]["pregnant_hours_float"] = ""
 
 					if key_data[key].get("break_1") != 0:
 						key_data[key]["break_1_float"] = key_data[key].get("break_1")
@@ -1036,6 +1037,12 @@ def get_result_as_list(data, filters, pregnants=None):
 					key_data[key]["full_duty"] = key_data[key].get("full_duty") or ""
 					key_data[key]["ot_hours"] = key_data[key].get("ot_hours") or ""
 
+					# Pregnant
+					if is_pregnant:
+						if key_data[key]["normal_hours_float"] >= 4.26:
+							key_data[key]["pregnant_hours_float"] = 1
+						elif key_data[key]["normal_hours_float"] >= 3:
+							key_data[key]["pregnant_hours_float"] = 0.5
 
 					# Display
 					if key_data[key].get("duty_in"):
@@ -1269,6 +1276,13 @@ def get_columns():
 			"label": _("Sun OT2 Hours"),
 			"fieldtype": "Float",
 			"precision": 2,
+			"width": 80
+		},
+		{
+			"fieldname": "pregnant_hours_float",
+			"label": _("Pregnant Hours"),
+			"fieldtype": "Float",
+			"precision": 1,
 			"width": 80
 		},
 		{
