@@ -4,6 +4,15 @@ from frappe import _
 def get_data():
 	return [
 		{
+			"label": _("Employee"),
+			"items": [
+				{
+					"type": "doctype",
+					"name": "Employee Pregnant"
+				}
+			]
+		},
+		{
 			"label": _("Attendance"),
 			"icon": "fa fa-list",
 			"items": [

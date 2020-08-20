@@ -15,12 +15,31 @@ def execute(filters=None):
 	conditions, filters = get_conditions(filters)
 	columns = get_columns()
 
+	#get list Employee Pregnant
+	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date
+		FROM `tabEmployee Pregnant` p
+		WHERE p.to_date >= %(first_day)s AND p.from_date <= %(last_day)s
+		GROUP BY p.employee
+	""", {
+		"first_day" : filters.first_day,
+		"last_day" : filters.last_day,
+	}, as_dict=1, debug=0)
+
+	pregnants = frappe._dict()
+	for d in list_pregnant:
+		pregnants[d.employee] = frappe._dict({
+			"from_date": d.from_date,
+			"to_date": d.to_date,
+		})
+
 	data = get_checkins(conditions, filters)
-	data = get_result_as_list(data, filters)
+	data = get_result_as_list(data, filters, pregnants)
 
 	return columns, data
 
-def get_result_as_list(data, filters):
+def get_result_as_list(data, filters, pregnants=None):
+
+	if not pregnants: pregnants = {}
 
 	result = []
 
@@ -37,10 +56,13 @@ def get_result_as_list(data, filters):
 	settings_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.weekday)
 	settings_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.saturday)
 	settings_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.sunday)
+	settings_pregnant_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_weekday)
+	settings_pregnant_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_saturday)
+	settings_pregnant_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_sunday)
 
 	settings = frappe._dict()
 
-	for shift in ["weekday", "saturday", "sunday"]:
+	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday"]:
 		settings[shift] = frappe._dict()
 
 		if shift == "weekday":
@@ -49,6 +71,18 @@ def get_result_as_list(data, filters):
 			settings_shift = settings_saturday
 		elif shift == "sunday":
 			settings_shift = settings_sunday
+		elif shift == "pregnant_weekday":
+			settings_shift = settings_pregnant_weekday
+		elif shift == "pregnant_saturday":
+			settings_shift = settings_pregnant_saturday
+		elif shift == "pregnant_sunday":
+			settings_shift = settings_pregnant_sunday
+
+		settings[shift]["morning_duty_in_enable"] = settings_shift.morning_duty_in_enable
+		settings[shift]["lunch_out_enable"] = settings_shift.lunch_out_enable
+		settings[shift]["lunch_in_enable"] = settings_shift.lunch_in_enable
+		settings[shift]["evening_duty_out_enable"] = settings_shift.evening_duty_out_enable
+		settings[shift]["ot_enable"] = settings_shift.ot_enable
 		
 		#morning_duty_in
 		settings[shift]["morning_duty_in"] = to_timedelta(settings_shift.morning_duty_in)
@@ -144,7 +178,16 @@ def get_result_as_list(data, filters):
 		settings[shift]["ot2_from"] = to_timedelta(settings_shift.ot2_from)
 		settings[shift]["ot2_to"] = to_timedelta(settings_shift.ot2_to)
 		settings[shift]["ot2_from_float"] = settings[shift]["ot2_from"].seconds/(60*60)
-		settings[shift]["ot2_to_float"] = 24 + settings[shift]["ot2_to"].seconds/(60*60)
+
+		if settings[shift]["ot_enable"] :
+			settings[shift]["ot2_to_float"] = 24 + settings[shift]["ot2_to"].seconds/(60*60)
+		else:
+			if settings[shift]["evening_duty_out_enable"]:
+				settings[shift]["ot2_to_float"] = settings[shift]["evening_duty_out_to_float"]
+			else:
+				settings[shift]["ot2_to_float"] = settings[shift]["morning_duty_in_to_float"]
+			
+				
 
 
 		#max float
@@ -193,6 +236,15 @@ def get_result_as_list(data, filters):
 			shift = "sunday"
 		else:
 			shift = "weekday"
+		
+		# Check employee type
+		is_pregnant = False
+		if pregnants.get(employee):
+			if c_date >= pregnants[employee]["from_date"] and c_date <= pregnants[employee]["to_date"]:
+				is_pregnant = True
+
+		if is_pregnant:
+			shift = "pregnant_" + shift
 
 		ot2_to = settings[shift]["ot2_to"]
 
@@ -222,6 +274,9 @@ def get_result_as_list(data, filters):
 			shift = "sunday"
 		else:
 			shift = "weekday"
+		
+		if is_pregnant:
+			shift = "pregnant_" + shift
 
 		#morning_duty_in
 		morning_duty_in = settings[shift]["morning_duty_in"]
@@ -333,6 +388,7 @@ def get_result_as_list(data, filters):
 			key_data[key]["employee_name"] = d.employee_name
 			key_data[key]["department"] = d.department
 			key_data[key]["employee_number"] = d.employee_number
+			key_data[key]["employee_type"] = ""
 			key_data[key]["c_date"] = c_date
 			key_data[key]["c_time"] = c_time
 			key_data[key]["c_time_float"] = c_time_float
@@ -345,6 +401,9 @@ def get_result_as_list(data, filters):
 			key_data[key]["break_out_2_name"] = "--------"
 			key_data[key]["break_in_2_name"] = "--------"
 		
+		if is_pregnant:
+			key_data[key]["employee_type"] = "Pregnant"
+
 		# c_time = to_timedelta(d.c_time)
 
 		if not key_data[key].get("all_checkin_data"):
@@ -359,22 +418,22 @@ def get_result_as_list(data, filters):
 
 		key_data[key]["all_checkin"].append(cstr(d.c_time))
 		
-		if checkin_type == "Duty In" or (c_time_float >= morning_duty_in_from_float and c_time_float <= morning_duty_in_to_float and not key_data[key].get("duty_in") and not checkin_type):
+		if settings[shift]["morning_duty_in_enable"] and (checkin_type == "Duty In" or (c_time_float >= morning_duty_in_from_float and c_time_float <= morning_duty_in_to_float and not key_data[key].get("duty_in") and not checkin_type)):
 			key_data[key]["duty_in_name"] = c_name
 			key_data[key]["duty_in"] = c_time
 			key_data[key]["duty_in_float"] = c_time_float
 		
-		if checkin_type == "Lunch Out" or (c_time_float >= lunch_out_from_float and c_time_float <= lunch_out_to_float and not key_data[key].get("lunch_out") and not checkin_type):
+		if settings[shift]["lunch_out_enable"] and (checkin_type == "Lunch Out" or (c_time_float >= lunch_out_from_float and c_time_float <= lunch_out_to_float and not key_data[key].get("lunch_out") and not checkin_type)):
 			key_data[key]["lunch_out_name"] = c_name
 			key_data[key]["lunch_out"] = c_time
 			key_data[key]["lunch_out_float"] = c_time_float
 		
-		if checkin_type == "Lunch In" or (c_time_float >= lunch_in_from_float and c_time_float <= lunch_in_to_float and not key_data[key].get("lunch_in") and not checkin_type):
+		if settings[shift]["lunch_in_enable"] and (checkin_type == "Lunch In" or (c_time_float >= lunch_in_from_float and c_time_float <= lunch_in_to_float and not key_data[key].get("lunch_in") and not checkin_type)):
 			key_data[key]["lunch_in_name"] = c_name
 			key_data[key]["lunch_in"] = c_time
 			key_data[key]["lunch_in_float"] = c_time_float
 
-		if  checkin_type == "Duty Out" or (c_time_float >= evening_duty_out_from_float and c_time_float <= ot2_to_float and not checkin_type):
+		if  settings[shift]["evening_duty_out_enable"] and (checkin_type == "Duty Out" or (c_time_float >= evening_duty_out_from_float and c_time_float <= ot2_to_float and not checkin_type)):
 			key_data[key]["duty_out_name"] = c_name
 			key_data[key]["duty_out"] = c_time
 			key_data[key]["duty_out_float"] = c_time_float
@@ -415,6 +474,15 @@ def get_result_as_list(data, filters):
 				shift = "sunday"
 			else:
 				shift = "weekday"
+			
+			# Check employee type
+			is_pregnant = False
+			if pregnants.get(employee):
+				if c_date >= pregnants[employee]["from_date"] and c_date <= pregnants[employee]["to_date"]:
+					is_pregnant = True
+			
+			if is_pregnant:
+				shift = "pregnant_" + shift
 
 			morning_duty_in_from = settings[shift]["morning_duty_in_from"]
 			morning_duty_in_to = settings[shift]["morning_duty_in_to"]
@@ -576,6 +644,16 @@ def get_result_as_list(data, filters):
 				else:
 					shift = "weekday"
 
+				
+				# Check employee type
+				is_pregnant = False
+				if pregnants.get(employee):
+					if c_date >= pregnants[employee]["from_date"] and c_date <= pregnants[employee]["to_date"]:
+						is_pregnant = True
+				
+				if is_pregnant:
+					shift = "pregnant_" + shift
+
 				#morning_duty_in
 				morning_duty_in = settings[shift]["morning_duty_in"]
 				morning_duty_in_from = settings[shift]["morning_duty_in_from"]
@@ -683,7 +761,7 @@ def get_result_as_list(data, filters):
 				ot_from_float = settings[shift]["ot_from_float"]
 				ot2_to_float = settings[shift]["ot2_to_float"]
 				ot2_from_float = settings[shift]["ot2_from_float"]
-				
+
 				key_data[key]["morning"] = 0
 				key_data[key]["lunch"] = 0
 				key_data[key]["break_1"] = 0
@@ -1037,6 +1115,12 @@ def get_columns():
 			"width": 100
 		},
 		{
+			"fieldname": "employee_type",
+			"label": _("Emp Type"),
+			"fieldtype": "Data",
+			"width": 100
+		},
+		{
 			"fieldname": "c_day",
 			"label": _("Day"),
 			"fieldtype": "Data",
@@ -1213,7 +1297,7 @@ def get_checkins(conditions, filters):
 	c.log_type,	date(c.time) as c_date, time(c.time) as c_time, c.checkin_type
 	FROM `tabEmployee Checkin` c
 	LEFT JOIN `tabEmployee` e ON  e.name = c.employee
-	WHERE 1 %s
+	WHERE c.employee IN("HR-EMP-00446aaaa","HR-EMP-00086","HR-EMP-00087aaaa") %s
 	ORDER BY c.employee, c.time asc
 	""" %(conditions)
 

@@ -8,7 +8,10 @@
   "company",
   "weekday",
   "saturday",
-  "sunday"
+  "sunday",
+  "pregnant_weekday",
+  "pregnant_saturday",
+  "pregnant_sunday"
  ],
  "fields": [
   {
@@ -42,9 +45,30 @@
    "label": "Sunday",
    "options": "Checkin Shift Type",
    "reqd": 1
+  },
+  {
+   "fieldname": "pregnant_weekday",
+   "fieldtype": "Link",
+   "label": "Pregnant Weekday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pregnant_saturday",
+   "fieldtype": "Link",
+   "label": "Pregnant Saturday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pregnant_sunday",
+   "fieldtype": "Link",
+   "label": "Pregnant Sunday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
   }
  ],
- "modified": "2020-06-27 22:55:23.894354",
+ "modified": "2020-08-15 12:43:49.650860",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Settings",

@@ -21,7 +21,7 @@
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
-   "options": "HR-EPN-.YYYY..MM."
+   "options": "HR-EPN-.YYYY..MM.-###"
   },
   {
    "fieldname": "employee",
@@ -35,12 +35,14 @@
    "fetch_from": "employee.employee_name",
    "fieldname": "employee_name",
    "fieldtype": "Read Only",
+   "in_list_view": 1,
    "label": "Employee Name"
   },
   {
    "fetch_from": "employee.department",
    "fieldname": "department",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Department",
    "options": "Department",
    "read_only": 1
@@ -52,12 +54,14 @@
   {
    "fieldname": "from_date",
    "fieldtype": "Date",
+   "in_list_view": 1,
    "label": "From Date",
    "reqd": 1
   },
   {
    "fieldname": "to_date",
    "fieldtype": "Date",
+   "in_list_view": 1,
    "label": "To Date",
    "reqd": 1
   },
@@ -71,7 +75,7 @@
    "label": "Remark"
   }
  ],
- "modified": "2020-08-12 16:00:56.982798",
+ "modified": "2020-08-12 16:15:37.619041",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Employee Pregnant",
@@ -105,5 +109,6 @@
  "search_fields": "employee,employee_name",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "title_field": "employee_name",
  "track_changes": 1
 }
