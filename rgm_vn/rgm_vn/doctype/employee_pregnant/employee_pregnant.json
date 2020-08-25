@@ -13,6 +13,7 @@
   "column_break_4",
   "from_date",
   "to_date",
+  "type",
   "sect_1",
   "remark"
  ],
@@ -73,6 +74,14 @@
    "fieldname": "remark",
    "fieldtype": "Small Text",
    "label": "Remark"
+  },
+  {
+   "default": "Pregnant",
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Type",
+   "options": "Pregnant\nBaby"
   }
  ],
  "modified": "2020-08-12 16:15:37.619041",

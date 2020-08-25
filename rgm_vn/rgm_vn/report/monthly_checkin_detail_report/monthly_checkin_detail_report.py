@@ -16,7 +16,7 @@ def execute(filters=None):
 	columns = get_columns()
 
 	#get list Employee Pregnant
-	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date
+	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date, p.type
 		FROM `tabEmployee Pregnant` p
 		WHERE p.to_date >= %(first_day)s AND p.from_date <= %(last_day)s
 		GROUP BY p.employee
@@ -30,6 +30,7 @@ def execute(filters=None):
 		pregnants[d.employee] = frappe._dict({
 			"from_date": d.from_date,
 			"to_date": d.to_date,
+			"type": d.type,
 		})
 
 	data = get_checkins(conditions, filters)
@@ -402,7 +403,7 @@ def get_result_as_list(data, filters, pregnants=None):
 			key_data[key]["break_in_2_name"] = "--------"
 		
 		if is_pregnant:
-			key_data[key]["employee_type"] = "Pregnant"
+			key_data[key]["employee_type"] = pregnants[employee]["type"]
 
 		# c_time = to_timedelta(d.c_time)
 
@@ -1043,6 +1044,11 @@ def get_result_as_list(data, filters, pregnants=None):
 							key_data[key]["pregnant_hours_float"] = 1
 						elif key_data[key]["normal_hours_float"] >= 3:
 							key_data[key]["pregnant_hours_float"] = 0.5
+						
+						total_ot_hours = key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"] + key_data[key]["sun_ot1_hours_float"] + key_data[key]["sun_ot2_hours_float"]
+						if total_ot_hours > 0:
+							key_data[key]["error"] = "@"
+
 
 					# Display
 					if key_data[key].get("duty_in"):
