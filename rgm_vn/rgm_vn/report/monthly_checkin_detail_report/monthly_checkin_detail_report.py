@@ -562,13 +562,13 @@ def get_result_as_list(data, filters, pregnants=None):
 				for c_time in key_data[key]["all_checkin_data"]:
 					d = key_data[key]["all_checkin_data"][c_time]
 					c_time_float = d.c_time_float
-					if c_time_float >= morning_duty_in_from_float and c_time_float <= morning_duty_in_to_float and d.c_name != key_data[key]["lunch_out_name"]:
+					if c_time_float >= morning_duty_in_from_float and c_time_float <= morning_duty_in_to_float and d.c_name != key_data[key]["duty_in_name"] and d.c_name != key_data[key]["lunch_out_name"]:
 						len_checkin_duty_in += 1
-					if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float and d.c_name != key_data[key]["duty_out_name"]:
+					if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float and d.c_name != key_data[key]["lunch_in_name"] and d.c_name != key_data[key]["duty_out_name"]:
 						len_checkin_duty_out += 1
 				
 				#auto set break1
-				if len_checkin_duty_in == 3 and key_data[key].get("duty_in"):
+				if len_checkin_duty_in == 2 and key_data[key].get("duty_in"):
 					for c_time in key_data[key]["all_checkin_data"]:
 						d = key_data[key]["all_checkin_data"][c_time]
 						c_time_float = d.c_time_float
@@ -594,7 +594,7 @@ def get_result_as_list(data, filters, pregnants=None):
 								key_data[key]["break_in_1_float"] = d.c_time_float
 				
 				#auto set break2
-				if len_checkin_duty_out == 3 and key_data[key].get("duty_out"):
+				if len_checkin_duty_out == 2 and key_data[key].get("duty_out"):
 					for c_time in key_data[key]["all_checkin_data"]:
 						d = key_data[key]["all_checkin_data"][c_time]
 						c_time_float = d.c_time_float
