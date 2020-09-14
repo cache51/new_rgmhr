@@ -888,12 +888,9 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 						if key_data[key]["lunch_out_float"] >= lunch_out_round_from_float and key_data[key]["lunch_out_float"] <= lunch_out_round_to_float:
 							key_data[key]["lunch_out"] = lunch_out
 							key_data[key]["lunch_out_float"] = lunch_out_float
-
+							
 					if key_data[key].get("lunch_in"):
-						if key_data[key]["lunch_in_float"] <= lunch_in_round_from_float:
-							key_data[key]["lunch_in"] = lunch_in_round_from
-							key_data[key]["lunch_in_float"] = lunch_in_round_from_float
-						elif key_data[key]["lunch_in_float"] <= lunch_in_round_to_float:
+						if key_data[key]["lunch_in_float"] >= lunch_in_round_from_float and key_data[key]["lunch_in_float"] <= lunch_in_round_to_float:
 							key_data[key]["lunch_in"] = lunch_in
 							key_data[key]["lunch_in_float"] = lunch_in_float
 
@@ -952,9 +949,9 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 							else:
 								key_data[key]["evening"] = key_data[key].get("duty_out_float") - key_data[key].get("lunch_in_float")
 						else:
-							_lunch_in_float = lunch_in_float
-							if key_data[key].get("lunch_in_float") > lunch_in_float:
-								_lunch_in_float = key_data[key].get("lunch_in_float")
+							_lunch_in_float = key_data[key].get("lunch_in_float")
+							# if key_data[key].get("lunch_in_float") > lunch_in_float:
+							# 	_lunch_in_float = key_data[key].get("lunch_in_float")
 
 							if key_data[key].get("duty_out_float") <= ot2_from_float:
 								key_data[key]["ot1"] = key_data[key].get("duty_out_float") - _lunch_in_float
