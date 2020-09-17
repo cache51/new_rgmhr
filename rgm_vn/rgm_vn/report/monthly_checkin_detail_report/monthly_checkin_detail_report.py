@@ -1034,6 +1034,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					key_data[key]["sun_ot1_hours_float"] = 0
 					key_data[key]["sun_ot2_hours_float"] = 0
 					key_data[key]["ot_morning_float"] = 0
+					key_data[key]["ot_lunch_float"] = 0
 					key_data[key]["ot_evening_float"] = 0					
 					key_data[key]["ot1_float"] = 0
 					key_data[key]["ot2_float"] = 0
@@ -1066,13 +1067,18 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					
 					if key_data[key].get("evening") != 0:
 						key_data[key]["evening_float"] = key_data[key].get("evening") - key_data[key]["break_2_float"]
+						#ot_lunch_float
+						if key_data[key].get("lunch_in_float") < lunch_in_float:
+							key_data[key]["ot_lunch_float"] = lunch_in_float - key_data[key].get("lunch_in_float")
+							key_data[key]["evening_float"] = key_data[key]["evening_float"] -  key_data[key]["ot_lunch_float"]
+						#ot_evening_float
 						if key_data[key]["evening_float"] > max_evening_float:
 							key_data[key]["ot_evening_float"] = key_data[key]["evening_float"] - max_evening_float
 							key_data[key]["evening_float"] = max_evening_float
 					
 					if key_data[key].get("ot1") != 0:
 						key_data[key]["ot1_float"] = key_data[key].get("ot1") - key_data[key]["break_ot1_float"]
-
+						#ot_evening_float
 						if key_data[key]["evening_float"] > max_evening_float:
 							key_data[key]["ot1_float"] += (key_data[key]["evening_float"] - max_evening_float)
 							key_data[key]["evening_float"] = max_evening_float
@@ -1080,7 +1086,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					if key_data[key].get("ot2") != 0:
 						key_data[key]["ot2_float"] = key_data[key].get("ot2") - key_data[key]["break_ot2_float"]
 					
-					key_data[key]["ot1_hours_float"] = key_data[key]["ot_morning_float"] + key_data[key]["ot_evening_float"] + key_data[key]["ot1_float"]
+					key_data[key]["ot1_hours_float"] = key_data[key]["ot_morning_float"] + key_data[key]["ot_lunch_float"] + key_data[key]["ot_evening_float"] + key_data[key]["ot1_float"]
 					key_data[key]["ot2_hours_float"] = key_data[key]["ot2_float"]
 					key_data[key]["normal_hours_float"] = key_data[key]["morning_float"] + key_data[key]["evening_float"]
 					
