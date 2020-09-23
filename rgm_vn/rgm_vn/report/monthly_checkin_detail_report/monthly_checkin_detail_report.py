@@ -60,6 +60,7 @@ def execute(filters=None):
 def get_result_as_list(data, filters, pregnants=None, olds=None):
 
 	if not pregnants: pregnants = {}
+	if not olds: olds = {}
 
 	result = []
 
