@@ -32,15 +32,35 @@ def execute(filters=None):
 			"to_date": d.to_date,
 			"type": d.type,
 		})
+	
+	#get list Employee Pregnant
+	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
+			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR), DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR)) as from_date
+		FROM `tabEmployee` e
+		WHERE 
+			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR) <= %(last_day)s)
+			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR) <= %(last_day)s)
+	""", {
+		"last_day" : filters.last_day
+	}, as_dict=1, debug=0)
+
+	olds = frappe._dict()
+	for d in list_old:
+		olds[d.employee] = frappe._dict({
+			"gender": d.gender,
+			"date_of_birth": d.date_of_birth,
+			"from_date": getdate(d.from_date)
+		})
 
 	data = get_checkins(conditions, filters)
-	data = get_result_as_list(data, filters, pregnants)
+	data = get_result_as_list(data, filters, pregnants,olds)
 
 	return columns, data
 
-def get_result_as_list(data, filters, pregnants=None):
+def get_result_as_list(data, filters, pregnants=None, olds=None):
 
 	if not pregnants: pregnants = {}
+	if not olds: olds = {}
 
 	result = []
 
@@ -60,10 +80,13 @@ def get_result_as_list(data, filters, pregnants=None):
 	settings_pregnant_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_weekday)
 	settings_pregnant_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_saturday)
 	settings_pregnant_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_sunday)
+	settings_old_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_weekday)
+	settings_old_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_saturday)
+	settings_old_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_sunday)
 
 	settings = frappe._dict()
 
-	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday"]:
+	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday", "old_weekday", "old_saturday", "old_sunday"]:
 		settings[shift] = frappe._dict()
 
 		if shift == "weekday":
@@ -78,6 +101,12 @@ def get_result_as_list(data, filters, pregnants=None):
 			settings_shift = settings_pregnant_saturday
 		elif shift == "pregnant_sunday":
 			settings_shift = settings_pregnant_sunday
+		elif shift == "old_weekday":
+			settings_shift = settings_old_weekday
+		elif shift == "old_saturday":
+			settings_shift = settings_old_saturday
+		elif shift == "old_sunday":
+			settings_shift = settings_old_sunday
 
 		settings[shift]["morning_duty_in_enable"] = settings_shift.morning_duty_in_enable
 		settings[shift]["lunch_out_enable"] = settings_shift.lunch_out_enable
@@ -246,6 +275,15 @@ def get_result_as_list(data, filters, pregnants=None):
 
 		if is_pregnant:
 			shift = "pregnant_" + shift
+		
+		# Check employee type
+		is_old = False
+		if olds.get(employee):
+			if c_date >= olds[employee]["from_date"]:
+				is_old = True
+
+		if is_old:
+			shift = "old_" + shift
 
 		ot2_to = settings[shift]["ot2_to"]
 
@@ -278,6 +316,9 @@ def get_result_as_list(data, filters, pregnants=None):
 		
 		if is_pregnant:
 			shift = "pregnant_" + shift
+		
+		if is_old:
+			shift = "old_" + shift
 
 		#morning_duty_in
 		morning_duty_in = settings[shift]["morning_duty_in"]
@@ -404,6 +445,9 @@ def get_result_as_list(data, filters, pregnants=None):
 		
 		if is_pregnant:
 			key_data[key]["employee_type"] = pregnants[employee]["type"]
+		
+		if is_old:
+			key_data[key]["employee_type"] = "Old"
 
 		# c_time = to_timedelta(d.c_time)
 
@@ -484,6 +528,15 @@ def get_result_as_list(data, filters, pregnants=None):
 			
 			if is_pregnant:
 				shift = "pregnant_" + shift
+			
+			is_old = False
+			if olds.get(employee):
+				if c_date >= olds[employee]["from_date"]:
+					is_old = True
+			
+			if is_old:
+				shift = "old_" + shift
+
 
 			morning_duty_in_from = settings[shift]["morning_duty_in_from"]
 			morning_duty_in_to = settings[shift]["morning_duty_in_to"]
@@ -661,6 +714,14 @@ def get_result_as_list(data, filters, pregnants=None):
 				
 				if is_pregnant:
 					shift = "pregnant_" + shift
+				
+				is_old = False
+				if olds.get(employee):
+					if c_date >= olds[employee]["from_date"]:
+						is_old = True
+				
+				if is_old:
+					shift = "old_" + shift
 
 				#morning_duty_in
 				morning_duty_in = settings[shift]["morning_duty_in"]
@@ -828,12 +889,9 @@ def get_result_as_list(data, filters, pregnants=None):
 						if key_data[key]["lunch_out_float"] >= lunch_out_round_from_float and key_data[key]["lunch_out_float"] <= lunch_out_round_to_float:
 							key_data[key]["lunch_out"] = lunch_out
 							key_data[key]["lunch_out_float"] = lunch_out_float
-
+							
 					if key_data[key].get("lunch_in"):
-						if key_data[key]["lunch_in_float"] <= lunch_in_round_from_float:
-							key_data[key]["lunch_in"] = lunch_in_round_from
-							key_data[key]["lunch_in_float"] = lunch_in_round_from_float
-						elif key_data[key]["lunch_in_float"] <= lunch_in_round_to_float:
+						if key_data[key]["lunch_in_float"] >= lunch_in_round_from_float and key_data[key]["lunch_in_float"] <= lunch_in_round_to_float:
 							key_data[key]["lunch_in"] = lunch_in
 							key_data[key]["lunch_in_float"] = lunch_in_float
 
@@ -892,9 +950,9 @@ def get_result_as_list(data, filters, pregnants=None):
 							else:
 								key_data[key]["evening"] = key_data[key].get("duty_out_float") - key_data[key].get("lunch_in_float")
 						else:
-							_lunch_in_float = lunch_in_float
-							if key_data[key].get("lunch_in_float") > lunch_in_float:
-								_lunch_in_float = key_data[key].get("lunch_in_float")
+							_lunch_in_float = key_data[key].get("lunch_in_float")
+							# if key_data[key].get("lunch_in_float") > lunch_in_float:
+							# 	_lunch_in_float = key_data[key].get("lunch_in_float")
 
 							if key_data[key].get("duty_out_float") <= ot2_from_float:
 								key_data[key]["ot1"] = key_data[key].get("duty_out_float") - _lunch_in_float
@@ -977,6 +1035,7 @@ def get_result_as_list(data, filters, pregnants=None):
 					key_data[key]["sun_ot1_hours_float"] = 0
 					key_data[key]["sun_ot2_hours_float"] = 0
 					key_data[key]["ot_morning_float"] = 0
+					key_data[key]["ot_lunch_float"] = 0
 					key_data[key]["ot_evening_float"] = 0					
 					key_data[key]["ot1_float"] = 0
 					key_data[key]["ot2_float"] = 0
@@ -1009,13 +1068,18 @@ def get_result_as_list(data, filters, pregnants=None):
 					
 					if key_data[key].get("evening") != 0:
 						key_data[key]["evening_float"] = key_data[key].get("evening") - key_data[key]["break_2_float"]
+						#ot_lunch_float
+						if key_data[key].get("lunch_in_float") < lunch_in_float:
+							key_data[key]["ot_lunch_float"] = lunch_in_float - key_data[key].get("lunch_in_float")
+							key_data[key]["evening_float"] = key_data[key]["evening_float"] -  key_data[key]["ot_lunch_float"]
+						#ot_evening_float
 						if key_data[key]["evening_float"] > max_evening_float:
 							key_data[key]["ot_evening_float"] = key_data[key]["evening_float"] - max_evening_float
 							key_data[key]["evening_float"] = max_evening_float
 					
 					if key_data[key].get("ot1") != 0:
 						key_data[key]["ot1_float"] = key_data[key].get("ot1") - key_data[key]["break_ot1_float"]
-
+						#ot_evening_float
 						if key_data[key]["evening_float"] > max_evening_float:
 							key_data[key]["ot1_float"] += (key_data[key]["evening_float"] - max_evening_float)
 							key_data[key]["evening_float"] = max_evening_float
@@ -1023,7 +1087,7 @@ def get_result_as_list(data, filters, pregnants=None):
 					if key_data[key].get("ot2") != 0:
 						key_data[key]["ot2_float"] = key_data[key].get("ot2") - key_data[key]["break_ot2_float"]
 					
-					key_data[key]["ot1_hours_float"] = key_data[key]["ot_morning_float"] + key_data[key]["ot_evening_float"] + key_data[key]["ot1_float"]
+					key_data[key]["ot1_hours_float"] = key_data[key]["ot_morning_float"] + key_data[key]["ot_lunch_float"] + key_data[key]["ot_evening_float"] + key_data[key]["ot1_float"]
 					key_data[key]["ot2_hours_float"] = key_data[key]["ot2_float"]
 					key_data[key]["normal_hours_float"] = key_data[key]["morning_float"] + key_data[key]["evening_float"]
 					
