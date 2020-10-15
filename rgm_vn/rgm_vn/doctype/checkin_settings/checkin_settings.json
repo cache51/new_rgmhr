@@ -1,0 +1,118 @@
+{
+ "autoname": "field:company",
+ "creation": "2020-01-11 16:50:40.189086",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "weekday",
+  "saturday",
+  "sunday",
+  "pregnant_weekday",
+  "pregnant_saturday",
+  "pregnant_sunday",
+  "old_weekday",
+  "old_saturday",
+  "old_sunday"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "weekday",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Weekday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "saturday",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Saturday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sunday",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sunday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pregnant_weekday",
+   "fieldtype": "Link",
+   "label": "Pregnant Weekday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pregnant_saturday",
+   "fieldtype": "Link",
+   "label": "Pregnant Saturday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pregnant_sunday",
+   "fieldtype": "Link",
+   "label": "Pregnant Sunday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "old_weekday",
+   "fieldtype": "Link",
+   "label": "Weekday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "old_saturday",
+   "fieldtype": "Link",
+   "label": "Saturday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "old_sunday",
+   "fieldtype": "Link",
+   "label": "Sunday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  }
+ ],
+ "modified": "2020-09-10 12:05:59.303477",
+ "modified_by": "Administrator",
+ "module": "RGM VN",
+ "name": "Checkin Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

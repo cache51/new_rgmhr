@@ -1,0 +1,415 @@
+{
+ "autoname": "field:title",
+ "creation": "2020-01-11 16:26:46.305955",
+ "doctype": "DocType",
+ "document_type": "Other",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "section_morning_duty_in",
+  "morning_duty_in_enable",
+  "section_morning_duty_in_2",
+  "morning_duty_in",
+  "col_1",
+  "morning_duty_in_from",
+  "morning_duty_in_to",
+  "col_1_2",
+  "morning_duty_in_round_from",
+  "morning_duty_in_round_to",
+  "col_1_3",
+  "morning_duty_in_display_from",
+  "morning_duty_in_display_to",
+  "morning_duty_in_display",
+  "section_lunch_out",
+  "lunch_out_enable",
+  "section_lunch_out_2",
+  "lunch_out",
+  "col_2",
+  "lunch_out_from",
+  "lunch_out_to",
+  "col_2_2",
+  "lunch_out_round_from",
+  "lunch_out_round_to",
+  "col_2_3",
+  "lunch_out_display_from",
+  "lunch_out_display_to",
+  "lunch_out_display",
+  "section_lunch_in",
+  "lunch_in_enable",
+  "section_lunch_in_2",
+  "lunch_in",
+  "col_3",
+  "lunch_in_from",
+  "lunch_in_to",
+  "col_3_2",
+  "lunch_in_round_from",
+  "lunch_in_round_to",
+  "col_3_3",
+  "lunch_in_display_from",
+  "lunch_in_display_to",
+  "lunch_in_display",
+  "section_evening_duty_out",
+  "evening_duty_out_enable",
+  "section_evening_duty_out_2",
+  "evening_duty_out",
+  "col_4",
+  "evening_duty_out_from",
+  "evening_duty_out_to",
+  "col_4_2",
+  "evening_duty_out_round_from",
+  "evening_duty_out_round_to",
+  "col_4_3",
+  "evening_duty_out_display_from",
+  "evening_duty_out_display_to",
+  "evening_duty_out_display",
+  "section_ot",
+  "ot_enable",
+  "section_ot_2",
+  "ot_from",
+  "col_5_1",
+  "ot2_from",
+  "ot2_to"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "section_morning_duty_in",
+   "fieldtype": "Section Break",
+   "label": "Morning Duty In"
+  },
+  {
+   "fieldname": "morning_duty_in",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Actual Time"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "morning_duty_in_from",
+   "fieldtype": "Time",
+   "label": "Get Time From"
+  },
+  {
+   "fieldname": "morning_duty_in_to",
+   "fieldtype": "Time",
+   "label": "Get Time To"
+  },
+  {
+   "fieldname": "col_1_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "morning_duty_in_round_from",
+   "fieldtype": "Time",
+   "label": "Grace Period Start"
+  },
+  {
+   "fieldname": "morning_duty_in_round_to",
+   "fieldtype": "Time",
+   "label": "Grace Period End"
+  },
+  {
+   "fieldname": "section_lunch_out",
+   "fieldtype": "Section Break",
+   "label": "Lunch Check Out"
+  },
+  {
+   "fieldname": "lunch_out",
+   "fieldtype": "Time",
+   "label": "Actual Time"
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lunch_out_from",
+   "fieldtype": "Time",
+   "label": "Get Time From"
+  },
+  {
+   "fieldname": "lunch_out_to",
+   "fieldtype": "Time",
+   "label": "Get Time To"
+  },
+  {
+   "fieldname": "col_2_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lunch_out_round_from",
+   "fieldtype": "Time",
+   "label": "Grace Period Start"
+  },
+  {
+   "fieldname": "lunch_out_round_to",
+   "fieldtype": "Time",
+   "label": "Grace Period End"
+  },
+  {
+   "fieldname": "section_lunch_in",
+   "fieldtype": "Section Break",
+   "label": "Lunch Check In"
+  },
+  {
+   "fieldname": "lunch_in",
+   "fieldtype": "Time",
+   "label": "Actual Time"
+  },
+  {
+   "fieldname": "col_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lunch_in_from",
+   "fieldtype": "Time",
+   "label": "Get Time From"
+  },
+  {
+   "fieldname": "lunch_in_to",
+   "fieldtype": "Time",
+   "label": "Get Time To"
+  },
+  {
+   "fieldname": "col_3_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lunch_in_round_from",
+   "fieldtype": "Time",
+   "label": "Grace Period Start"
+  },
+  {
+   "fieldname": "lunch_in_round_to",
+   "fieldtype": "Time",
+   "label": "Grace Period End"
+  },
+  {
+   "fieldname": "section_evening_duty_out",
+   "fieldtype": "Section Break",
+   "label": "Evening Duty Check Out"
+  },
+  {
+   "fieldname": "evening_duty_out",
+   "fieldtype": "Time",
+   "label": "Actual Time"
+  },
+  {
+   "fieldname": "col_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evening_duty_out_from",
+   "fieldtype": "Time",
+   "label": "Get Time From"
+  },
+  {
+   "fieldname": "evening_duty_out_to",
+   "fieldtype": "Time",
+   "label": "Get Time To"
+  },
+  {
+   "fieldname": "col_4_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evening_duty_out_round_from",
+   "fieldtype": "Time",
+   "label": "Grace Period Start"
+  },
+  {
+   "fieldname": "evening_duty_out_round_to",
+   "fieldtype": "Time",
+   "label": "Grace Period End"
+  },
+  {
+   "fieldname": "col_1_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "morning_duty_in_display",
+   "fieldtype": "Time",
+   "label": "Display Time"
+  },
+  {
+   "fieldname": "morning_duty_in_display_from",
+   "fieldtype": "Time",
+   "label": "Display Period Start"
+  },
+  {
+   "fieldname": "morning_duty_in_display_to",
+   "fieldtype": "Time",
+   "label": "Display Period End"
+  },
+  {
+   "fieldname": "col_2_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lunch_out_display",
+   "fieldtype": "Time",
+   "label": "Display Time"
+  },
+  {
+   "fieldname": "lunch_out_display_from",
+   "fieldtype": "Time",
+   "label": "Display Period Start"
+  },
+  {
+   "fieldname": "lunch_out_display_to",
+   "fieldtype": "Time",
+   "label": "Display Period End"
+  },
+  {
+   "fieldname": "col_3_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lunch_in_display",
+   "fieldtype": "Time",
+   "label": "Display Time"
+  },
+  {
+   "fieldname": "lunch_in_display_from",
+   "fieldtype": "Time",
+   "label": "Display Period Start"
+  },
+  {
+   "fieldname": "lunch_in_display_to",
+   "fieldtype": "Time",
+   "label": "Display Period End"
+  },
+  {
+   "fieldname": "col_4_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evening_duty_out_display",
+   "fieldtype": "Time",
+   "label": "Display Time"
+  },
+  {
+   "fieldname": "evening_duty_out_display_from",
+   "fieldtype": "Time",
+   "label": "Display Period Start"
+  },
+  {
+   "fieldname": "evening_duty_out_display_to",
+   "fieldtype": "Time",
+   "label": "Display Period End"
+  },
+  {
+   "default": "0",
+   "fieldname": "morning_duty_in_enable",
+   "fieldtype": "Check",
+   "label": "Enable"
+  },
+  {
+   "default": "0",
+   "fieldname": "lunch_out_enable",
+   "fieldtype": "Check",
+   "label": "Enable"
+  },
+  {
+   "default": "0",
+   "fieldname": "lunch_in_enable",
+   "fieldtype": "Check",
+   "label": "Enable"
+  },
+  {
+   "default": "0",
+   "fieldname": "evening_duty_out_enable",
+   "fieldtype": "Check",
+   "label": "Enable"
+  },
+  {
+   "depends_on": "eval:doc.morning_duty_in_enable",
+   "fieldname": "section_morning_duty_in_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.lunch_out_enable",
+   "fieldname": "section_lunch_out_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.evening_duty_out_enable",
+   "fieldname": "section_evening_duty_out_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.lunch_in_enable",
+   "fieldname": "section_lunch_in_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_ot",
+   "fieldtype": "Section Break",
+   "label": "Over Time"
+  },
+  {
+   "fieldname": "ot_from",
+   "fieldtype": "Time",
+   "label": "OT From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ot2_from",
+   "fieldtype": "Time",
+   "label": "OT2 From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ot2_to",
+   "fieldtype": "Time",
+   "label": "OT2 To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_5_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "ot_enable",
+   "fieldtype": "Check",
+   "label": "Enable"
+  },
+  {
+   "depends_on": "eval:doc.ot_enable",
+   "fieldname": "section_ot_2",
+   "fieldtype": "Section Break"
+  }
+ ],
+ "icon": "fa fa-cog",
+ "modified": "2020-08-15 17:27:04.045271",
+ "modified_by": "Administrator",
+ "module": "RGM VN",
+ "name": "Checkin Shift Type",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "ASC",
+ "track_changes": 1
+}

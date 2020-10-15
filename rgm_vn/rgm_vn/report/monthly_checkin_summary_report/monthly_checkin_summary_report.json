@@ -1,0 +1,31 @@
+{
+ "add_total_row": 0,
+ "creation": "2020-07-16 10:28:39.141816",
+ "disable_prepared_report": 1,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": "RGM Da Nang",
+ "modified": "2020-07-16 10:30:35.363962",
+ "modified_by": "Administrator",
+ "module": "RGM VN",
+ "name": "Monthly Checkin Summary Report",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Employee Checkin",
+ "report_name": "Monthly Checkin Summary Report",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "HR Manager"
+  }
+ ]
+}

@@ -10,13 +10,13 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 			"fieldtype": "Select",
 			"options": "Jan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec",
 			"default": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
-				"Dec"][frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()-1],
+				"Dec"][frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()?frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()-1:11],
 		},
 		{
 			"fieldname": "year",
 			"label": __("Year"),
 			"fieldtype": "Data",
-			"default": new Date().getFullYear()
+			"default": frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()?new Date().getFullYear():new Date().getFullYear()-1
 		},
 		{
 			"fieldname":"employee",
@@ -32,12 +32,26 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 			"options": ["", "Late In", "Early Out", "Late or Early"],
 		},
 		{
+			"fieldname":"error",
+			"label": __("Error"),
+			"fieldtype": "Select",
+			"options": ["", "@", "Missing Punches"],
+			// "default":"@"
+		},
+		{
 			"fieldname":"company",
 			"label": __("Company"),
 			"fieldtype": "Link",
 			"options": "Company",
 			"default": frappe.defaults.get_user_default("Company"),
 			"reqd": 1
+		},
+		{
+			"fieldname":"auto_refresh",
+			"label": __("Auto Refresh"),
+			"fieldtype": "Check",
+			"default": 0,
+			"change": function() {}
 		}
 	],
 	"formatter": function(value, row, column, data, default_formatter) {
@@ -52,7 +66,15 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 		}	
 		value = default_formatter(value, row, column, data);
 
-		if(column.fieldname == "duty_in" || column.fieldname == "lunch_out" || column.fieldname == "lunch_in" || column.fieldname == "duty_out"){
+		if(column.fieldname == "duty_in" 
+			|| column.fieldname == "lunch_out" 
+			|| column.fieldname == "lunch_in" 
+			|| column.fieldname == "duty_out"
+			|| column.fieldname == "break_out_1"
+			|| column.fieldname == "break_in_1"
+			|| column.fieldname == "break_out_2"
+			|| column.fieldname == "break_in_2"
+		){
 			if (data[column.fieldname+"_name"]!="--------"){
 				value = $(`<span>${value}</span>`);
 				var link = "#"
@@ -67,6 +89,23 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 				value = $value.wrap("<p></p>").parent().html();
 			}	
 		}
+		if (data["c_day"]=="Sat"){
+			value = $(`<span>${value}</span>`);
+			if(value.find("a")[0]!=undefined){
+				value.find("a").css("color", "blue");
+			}else{
+				value.css("color", "blue");
+			}			
+			value = value.wrap("<p></p>").parent().html();
+		}else if (data["c_day"]=="Sun"){
+			value = $(`<span>${value}</span>`);
+			if(value.find("a")[0]!=undefined){
+				value.find("a").css("color", "red");
+			}else{
+				value.css("color", "red");
+			}			
+			value = value.wrap("<p></p>").parent().html();
+		}
 		return value;
 	},
 	"open_checkin": function(data) {
@@ -74,19 +113,40 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 		me.data = data;
 		me.data.log_type = "UNKNOWN"
 		me.data.c_time = "07:30:00";
+		me.data.checkin_type = "";
 
 		if(me.data.fieldname == "duty_in"){
 			me.data.log_type = "IN"
+			me.data.checkin_type = "Duty In";
 			me.data.c_time = "07:30:00";
 		}else if(me.data.fieldname == "lunch_out"){
 			me.data.log_type = "OUT";
+			me.data.checkin_type = "Lunch Out";
 			me.data.c_time = "11:45:00";
 		}else if(me.data.fieldname == "lunch_in"){
 			me.data.log_type = "IN"
+			me.data.checkin_type = "Lunch In";
 			me.data.c_time = "12:30:00";
 		}else if(me.data.fieldname == "duty_out"){
 			me.data.log_type = "OUT";
+			me.data.checkin_type = "Duty Out";
 			me.data.c_time = "17:00:00";
+		}else if(me.data.fieldname == "break_out_1"){
+			me.data.log_type = "OUT";
+			me.data.checkin_type = "Break Out 1";
+			me.data.c_time = "09:00:00";
+		}else if(me.data.fieldname == "break_in_1"){
+			me.data.log_type = "IN";
+			me.data.checkin_type = "Break In 1";
+			me.data.c_time = "10:00:00";
+		}else if(me.data.fieldname == "break_out_2"){
+			me.data.log_type = "OUT";
+			me.data.checkin_type = "Break Out 2";
+			me.data.c_time = "14:00:00";
+		}else if(me.data.fieldname == "break_in_2"){
+			me.data.log_type = "IN";
+			me.data.checkin_type = "Break In 2";
+			me.data.c_time = "15:00:00";
 		}
 
 		if (me.check_in) {
@@ -111,6 +171,10 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 
 			me.check_in.hide();
 			me.data.c_time = data_form.c_time;
+			
+			if(me.data.c_time<="06:00:00"){
+				me.data.c_date = frappe.datetime.add_days(me.data.c_date, 1);
+			}
 
 			frappe.db.insert({
 				doctype: "Employee Checkin", 
@@ -118,10 +182,14 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 				log_type: me.data.log_type,
 				time: me.data.c_date + " " + me.data.c_time,
 				time_only: me.data.c_time,
+				checkin_type: me.data.checkin_type,
 			}).then(() => {
-				frappe.query_report.refresh();
-			})
-			
+				if (frappe.query_report.get_filter_value("auto_refresh")){
+					frappe.query_report.refresh();
+				}else{
+					frappe.msgprint(__("Checkin created successfully.<br>You need to refresh to see new update"));
+				}			
+			})			
 		});
 		me.check_in.show();
 		return false;
