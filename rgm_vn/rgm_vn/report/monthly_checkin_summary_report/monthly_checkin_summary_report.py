@@ -109,13 +109,72 @@ def execute(filters=None):
 	for key_leave in leaves:
 		key =  leaves[key_leave]["employee"]
 		leave_type_short_name = leaves[key_leave]["leave_type_short_name"]
+		c_date = leaves[key_leave]["c_date"]
+		c_day =  c_date.strftime("%a")
+
+		leave_type_short_name_sat = leave_type_short_name + "-"
+		leave_type_short_name_total_days = leave_type_short_name + "_total_days"
+		leave_type_short_name_total_hours = leave_type_short_name + "_total_hours"
 		
 		if not data_sum.get(key):
 			data_sum[key] = frappe._dict()
+
 		if not data_sum.get(key).get(leave_type_short_name):
 			data_sum[key][leave_type_short_name] = 0
+
+		if not data_sum.get(key).get(leave_type_short_name_sat):
+			data_sum[key][leave_type_short_name_sat] = 0
 		
-		data_sum[key][leave_type_short_name] +=1
+		if not data_sum.get(key).get(leave_type_short_name_total_days):
+			data_sum[key][leave_type_short_name_total_days] = 0
+		
+		if not data_sum.get(key).get(leave_type_short_name_total_hours):
+			data_sum[key][leave_type_short_name_total_hours] = 0
+
+		data_sum[key][leave_type_short_name_total_days] +=1
+
+		if c_day == "Sat":
+			data_sum[key][leave_type_short_name_sat] +=1
+			data_sum[key][leave_type_short_name_total_hours] += 4
+		else:
+			data_sum[key][leave_type_short_name] +=1
+			data_sum[key][leave_type_short_name_total_hours] += 8
+	
+	#holidays
+	leave_type_holiday = "L"
+	leave_type_holiday_sat = leave_type_holiday + "-"
+	leave_type_holiday_total_days = leave_type_holiday + "_total_days"
+	leave_type_holiday_total_hours = leave_type_holiday + "_total_hours"
+
+	for c_date in holidays:
+		for employee in data_sum:	
+			
+			key =  employee
+			c_day =  c_date.strftime("%a")
+
+			if c_day != "Sun":
+				if not data_sum.get(key):
+					data_sum[key] = frappe._dict()
+
+				if not data_sum.get(key).get(leave_type_holiday):
+					data_sum[key][leave_type_holiday] = 0
+
+				if not data_sum.get(key).get(leave_type_holiday_sat):
+					data_sum[key][leave_type_holiday_sat] = 0
+				
+				if not data_sum.get(key).get(leave_type_holiday_total_days):
+					data_sum[key][leave_type_holiday_total_days] = 0
+				
+				if not data_sum.get(key).get(leave_type_holiday_total_hours):
+					data_sum[key][leave_type_holiday_total_hours] = 0
+
+				data_sum[key][leave_type_holiday_total_days] +=1
+				if c_day == "Sat":
+					data_sum[key][leave_type_holiday_sat] +=1
+					data_sum[key][leave_type_holiday_total_hours] += 4
+				else:
+					data_sum[key][leave_type_holiday] +=1
+					data_sum[key][leave_type_holiday_total_hours] += 8
 
 	for employee in data_sum:
 		result.append(data_sum[employee])
@@ -152,15 +211,6 @@ def get_columns(filters, list_leave_type):
 		}
 	]
 
-	for leave_type in list_leave_type:
-		col = {
-			"fieldname": leave_type.leave_type_short_name,
-			"label": leave_type.leave_type_short_name,
-			"fieldtype": "Data",
-			"width": 150
-		}
-		columns.append(col)
-	
 	for day in range(filters["total_days_in_month"]):
 		col_day = '{:02d}'.format(day+1)
 		for total in ["NC","TC","CA3"]:
@@ -216,6 +266,34 @@ def get_columns(filters, list_leave_type):
 			"width": 140
 		}
 	]
+
+	for leave_type in list_leave_type:
+		columns += [
+			{
+				"fieldname": leave_type.leave_type_short_name,
+				"label": leave_type.leave_type_short_name,
+				"fieldtype": "Data",
+				"width": 50
+			},
+			{
+				"fieldname": leave_type.leave_type_short_name + "-",
+				"label": leave_type.leave_type_short_name + "-",
+				"fieldtype": "Data",
+				"width": 50
+			},
+			{
+				"fieldname": leave_type.leave_type_short_name + "_total_days",
+				"label": leave_type.leave_type_short_name + " (total days)",
+				"fieldtype": "Data",
+				"width": 100
+			},
+			{
+				"fieldname": leave_type.leave_type_short_name + "_total_hours",
+				"label": leave_type.leave_type_short_name + " (total hours)",
+				"fieldtype": "Data",
+				"width": 100
+			},
+		]
 
 	return columns
 
