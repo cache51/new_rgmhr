@@ -88,6 +88,7 @@
    "default": "0",
    "fieldname": "ot2_hours",
    "fieldtype": "Float",
+   "hidden": 1,
    "label": "OT2 Hours",
    "precision": "2",
    "reqd": 1
@@ -102,7 +103,7 @@
    "label": "Remark"
   }
  ],
- "modified": "2020-10-23 11:32:19.778861",
+ "modified": "2020-10-23 16:22:52.083820",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Employee Support Hours",

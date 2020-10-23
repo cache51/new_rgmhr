@@ -112,6 +112,16 @@ def execute(filters=None):
 			data_sum[key]["total_sun_ot2_hours_float"] = 0
 			data_sum[key]["total_total_hours_float"] = 0
 			data_sum[key]["total_breaks_float"] = 0
+
+			data_sum[key]["total_support_normal_hours"] = 0
+			data_sum[key]["total_support_ot1_hours"] = 0
+			data_sum[key]["total_support_ot2_hours"] = 0
+			
+			data_sum[key]["total_actual_working_days"] = 0
+
+			data_sum[key]["total_create_product_normal_hours"] = 0
+			data_sum[key]["total_create_product_ot1_hours"] = 0
+			data_sum[key]["total_actual_create_product_ot_hours"] = 0
 		
 		if c_day != "Sun":
 			data_sum[key][c_d_nc] = d.normal_hours_float
@@ -129,6 +139,26 @@ def execute(filters=None):
 		data_sum[key]["total_sun_ot2_hours_float"] += d.sun_ot2_hours_float
 		data_sum[key]["total_total_hours_float"] += d.total_hours_float
 		data_sum[key]["total_breaks_float"] += d.breaks_float
+
+		data_sum[key]["total_actual_working_days"] += 1
+
+		#support hours
+		if supports.get(key) and supports.get(key).get("total_support_normal_hours"):
+			data_sum[key]["total_support_normal_hours"] = supports[key]["total_support_normal_hours"]
+		if supports.get(key) and supports.get(key).get("total_support_ot1_hours"):
+			data_sum[key]["total_support_ot1_hours"] = supports[key]["total_support_ot1_hours"]
+		if supports.get(key) and supports.get(key).get("total_support_ot2_hours"):
+			data_sum[key]["total_support_ot2_hours"] = supports[key]["total_support_ot2_hours"]
+		
+		#total actual create product
+		data_sum[key]["total_create_product_normal_hours"] = data_sum[key]["total_normal_hours_float"] - data_sum[key]["total_support_normal_hours"]
+		data_sum[key]["total_create_product_ot1_hours"] = data_sum[key]["total_ot1_hours_float"] - data_sum[key]["total_support_ot1_hours"]
+		data_sum[key]["total_actual_create_product_ot_hours"] = data_sum[key]["total_create_product_normal_hours"] \
+			+ data_sum[key]["total_create_product_ot1_hours"] \
+			+ data_sum[key]["total_ot2_hours_float"] \
+			+ data_sum[key]["total_sun_ot1_hours_float"] \
+			+ data_sum[key]["total_sun_ot2_hours_float"]
+		
 	
 	#count leave
 	for key_leave in leaves:
@@ -141,34 +171,32 @@ def execute(filters=None):
 		leave_type_short_name_total_days = leave_type_short_name + "_total_days"
 		leave_type_short_name_total_hours = leave_type_short_name + "_total_hours"
 		
-		if not data_sum.get(key):
-			data_sum[key] = frappe._dict()
+		if data_sum.get(key):
+			if not data_sum.get(key).get(leave_type_short_name):
+				data_sum[key][leave_type_short_name] = 0
 
-		if not data_sum.get(key).get(leave_type_short_name):
-			data_sum[key][leave_type_short_name] = 0
+			if not data_sum.get(key).get(leave_type_short_name_sat):
+				data_sum[key][leave_type_short_name_sat] = 0
+			
+			if not data_sum.get(key).get(leave_type_short_name_total_days):
+				data_sum[key][leave_type_short_name_total_days] = 0
+			
+			if not data_sum.get(key).get(leave_type_short_name_total_hours):
+				data_sum[key][leave_type_short_name_total_hours] = 0
+			
+			if not data_sum.get(key).get("all_leave_total_hours"):
+				data_sum[key]["all_leave_total_hours"] = 0
 
-		if not data_sum.get(key).get(leave_type_short_name_sat):
-			data_sum[key][leave_type_short_name_sat] = 0
-		
-		if not data_sum.get(key).get(leave_type_short_name_total_days):
-			data_sum[key][leave_type_short_name_total_days] = 0
-		
-		if not data_sum.get(key).get(leave_type_short_name_total_hours):
-			data_sum[key][leave_type_short_name_total_hours] = 0
-		
-		if not data_sum.get(key).get("all_leave_total_hours"):
-			data_sum[key]["all_leave_total_hours"] = 0
+			data_sum[key][leave_type_short_name_total_days] +=1
 
-		data_sum[key][leave_type_short_name_total_days] +=1
-
-		if c_day == "Sat":
-			data_sum[key][leave_type_short_name_sat] +=1
-			data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
-			data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
-		else:
-			data_sum[key][leave_type_short_name] +=1
-			data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours
-			data_sum[key]["all_leave_total_hours"] += one_day_working_hours
+			if c_day == "Sat":
+				data_sum[key][leave_type_short_name_sat] +=1
+				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
+				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
+			else:
+				data_sum[key][leave_type_short_name] +=1
+				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours
+				data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 	
 	#holidays
 	leave_type_holiday = "L"
@@ -212,12 +240,7 @@ def execute(filters=None):
 					data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 
 	for employee in data_sum:
-		if supports.get(employee) and supports.get(employee).get("total_support_normal_hours"):
-			data_sum[employee]["total_support_normal_hours"] = supports[employee]["total_support_normal_hours"]
-		if supports.get(employee) and supports.get(employee).get("total_support_ot1_hours"):
-			data_sum[employee]["total_support_ot1_hours"] = supports[employee]["total_support_ot1_hours"]
-		if supports.get(employee) and supports.get(employee).get("total_support_ot2_hours"):
-			data_sum[employee]["total_support_ot2_hours"] = supports[employee]["total_support_ot2_hours"]
+		
 
 		result.append(data_sum[employee])
 
@@ -368,8 +391,28 @@ def get_columns(filters, list_leave_type):
 			"width": 140
 		},
 		{
-			"fieldname": "total_support_ot2_hours",
-			"label": _("Support OT2 (total hours)"),
+			"fieldname": "total_actual_working_days",
+			"label": _("Actual Working (total days)"),
+			"fieldtype": "Int",
+			"width": 140
+		},
+		{
+			"fieldname": "total_create_product_normal_hours",
+			"label": _("Normal working create the product (total hours)"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_create_product_ot1_hours",
+			"label": _("OT1 working create the product (total hours)"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_actual_create_product_ot_hours",
+			"label": _("Actual working hours (include OT) create the product (total hours)"),
 			"fieldtype": "Float",
 			"precision": 2,
 			"width": 140
