@@ -11,6 +11,13 @@ app_color = "grey"
 app_email = "vinhnguyen.t090@gmail.com"
 app_license = "MIT"
 
+fixtures = [
+    {
+	    "doctype": "Leave Type",
+        "filters": { "name" : ["LIKE", "%RDN"] }
+    }
+]
+
 # Includes in <head>
 # ------------------
 
