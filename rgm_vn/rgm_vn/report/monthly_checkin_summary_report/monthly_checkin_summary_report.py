@@ -65,9 +65,13 @@ def execute(filters=None):
 		"to_date" : to_date,
 	}, as_dict=1, debug=0)
 
+	#get holidays
 	holidays = []
-	if list_leave:
-		holiday_list = get_holiday_list_for_employee(list_leave[0].employee)
+	if data:
+		if filters.company == "RGM DaNang":
+			holiday_list = "{0} VN Holidays".format(filters.year)
+		else:			
+			holiday_list = get_holiday_list_for_employee(data[0]["employee"])
 
 		holidays = [d.holiday_date for d in frappe.db.sql("""select holiday_date from `tabHoliday` h1, `tabHoliday List` h2
 			where h1.parent = h2.name and h1.holiday_date between %s and %s
@@ -89,22 +93,22 @@ def execute(filters=None):
 	
 	result = []
 	data_sum = frappe._dict()
-
 	for d in data:
 		c_date = d["c_date"]
 		c_day =  d["c_date"].strftime("%a")
 		c_d = d["c_date"].strftime("%d")
-		c_d_nc = c_d + "_" + "NC"
-		c_d_tc = c_d + "_" + "TC"
-		c_d_ca3 = c_d + "_" + "CA3"
+		c_d_nc = c_d + "_" + "N"
+		c_d_tc = c_d + "_" + "OT1"
+		c_d_ca3 = c_d + "_" + "OT2"
 		key =  d["employee"]
 		if not data_sum.get(key):
 			data_sum[key] = frappe._dict()
-		
+					
 			data_sum[key]["employee"] = d.employee
 			data_sum[key]["employee_name"] = d.employee_name
 			data_sum[key]["department"] = d.department
 			data_sum[key]["employee_number"] = d.employee_number
+			data_sum[key]["employee_type"] = d.employee_type
 			data_sum[key]["total_normal_hours_float"] = 0
 			data_sum[key]["total_ot1_hours_float"] = 0
 			data_sum[key]["total_ot2_hours_float"] = 0
@@ -112,6 +116,7 @@ def execute(filters=None):
 			data_sum[key]["total_sun_ot2_hours_float"] = 0
 			data_sum[key]["total_total_hours_float"] = 0
 			data_sum[key]["total_breaks_float"] = 0
+			data_sum[key]["total_pregnant_hours_float"] = 0			
 
 			data_sum[key]["total_support_normal_hours"] = 0
 			data_sum[key]["total_support_ot1_hours"] = 0
@@ -122,6 +127,9 @@ def execute(filters=None):
 			data_sum[key]["total_create_product_normal_hours"] = 0
 			data_sum[key]["total_create_product_ot1_hours"] = 0
 			data_sum[key]["total_actual_create_product_ot_hours"] = 0
+		
+		if d.employee_type:
+			data_sum[key]["employee_type"] = d.employee_type
 		
 		if c_day != "Sun":
 			data_sum[key][c_d_nc] = d.normal_hours_float
@@ -139,6 +147,9 @@ def execute(filters=None):
 		data_sum[key]["total_sun_ot2_hours_float"] += d.sun_ot2_hours_float
 		data_sum[key]["total_total_hours_float"] += d.total_hours_float
 		data_sum[key]["total_breaks_float"] += d.breaks_float
+
+		if flt(d.pregnant_hours_float) > 0:
+			data_sum[key]["total_pregnant_hours_float"] += d.pregnant_hours_float
 
 		data_sum[key]["total_actual_working_days"] += 1
 
@@ -273,12 +284,18 @@ def get_columns(filters, list_leave_type):
 			"label": _("Emp No"),
 			"fieldtype": "Data",
 			"width": 100
+		},
+		{
+			"fieldname": "employee_type",
+			"label": _("Emp Type"),
+			"fieldtype": "Data",
+			"width": 100
 		}
 	]
 
 	for day in range(filters["total_days_in_month"]):
 		col_day = '{:02d}'.format(day+1)
-		for total in ["NC","TC","CA3"]:
+		for total in ["N","OT1","OT2"]:
 			col = {
 				"fieldname": col_day+"_"+total,
 				"label": col_day+" "+total,
@@ -372,6 +389,13 @@ def get_columns(filters, list_leave_type):
 		{
 			"fieldname": "total_breaks_float",
 			"label": _("Break (total hours)"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_pregnant_hours_float",
+			"label": _("Pregnant (total hours)"),
 			"fieldtype": "Float",
 			"precision": 2,
 			"width": 140
