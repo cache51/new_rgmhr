@@ -57,22 +57,12 @@ def execute(filters=None):
 
 	return columns, data
 
-def get_result_as_list(data, filters, pregnants=None, olds=None):
-
-	if not pregnants: pregnants = {}
-	if not olds: olds = {}
-
-	result = []
-
-	key_data = frappe._dict()
-	key_list = []
-
-	employees = []
-	dates = []
+def get_settings(filters):
 
 	company = filters.get("company")
 
 	checkin_settings = frappe.get_doc("Checkin Settings", company)
+
 
 	settings_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.weekday)
 	settings_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.saturday)
@@ -246,9 +236,26 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 
 		settings[shift]["lunch_out_early_float"] = settings[shift]["lunch_out_early"].seconds/(60*60)
 		settings[shift]["evening_duty_out_early_float"] = settings[shift]["evening_duty_out_early"].seconds/(60*60)
+	
+	return settings
 
-		
-		
+
+
+def get_result_as_list(data, filters, pregnants=None, olds=None):
+
+	if not pregnants: pregnants = {}
+	if not olds: olds = {}
+
+	result = []
+
+	key_data = frappe._dict()
+	key_list = []
+
+	employees = []
+	dates = []
+
+	# get settings
+	settings = get_settings(filters)		
 
 	for d in data:
 		c_name = d.c_name
