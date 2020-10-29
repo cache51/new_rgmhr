@@ -1162,7 +1162,12 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 						total_ot_hours = key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"] + key_data[key]["sun_ot1_hours_float"] + key_data[key]["sun_ot2_hours_float"]
 						if total_ot_hours > 0:
 							key_data[key]["error"] = "@"
-
+					
+					#Validate OT show error
+					if not settings[shift]["ot_enable"] :
+						total_ot_hours = key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"] + key_data[key]["sun_ot1_hours_float"] + key_data[key]["sun_ot2_hours_float"]
+						if total_ot_hours > 0:
+							key_data[key]["error"] = "@"
 
 					# Display
 					if key_data[key].get("duty_in"):
