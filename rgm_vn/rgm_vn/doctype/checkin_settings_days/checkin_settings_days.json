@@ -1,0 +1,111 @@
+{
+ "creation": "2020-10-28 12:03:15.075778",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "weekday",
+  "saturday",
+  "sunday",
+  "col_2",
+  "from_date",
+  "to_date",
+  "sec_1",
+  "pregnant_weekday",
+  "pregnant_saturday",
+  "pregnant_sunday",
+  "col_1",
+  "old_weekday",
+  "old_saturday",
+  "old_sunday"
+ ],
+ "fields": [
+  {
+   "fieldname": "weekday",
+   "fieldtype": "Link",
+   "label": "Weekday",
+   "options": "Checkin Shift Type"
+  },
+  {
+   "fieldname": "saturday",
+   "fieldtype": "Link",
+   "label": "Saturday",
+   "options": "Checkin Shift Type"
+  },
+  {
+   "fieldname": "sunday",
+   "fieldtype": "Link",
+   "label": "Sunday",
+   "options": "Checkin Shift Type"
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To Date"
+  },
+  {
+   "fieldname": "sec_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "pregnant_weekday",
+   "fieldtype": "Link",
+   "label": "Pregnant Weekday",
+   "options": "Checkin Shift Type"
+  },
+  {
+   "fieldname": "pregnant_saturday",
+   "fieldtype": "Link",
+   "label": "Pregnant Saturday",
+   "options": "Checkin Shift Type"
+  },
+  {
+   "fieldname": "pregnant_sunday",
+   "fieldtype": "Link",
+   "label": "Pregnant Sunday",
+   "options": "Checkin Shift Type"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "old_weekday",
+   "fieldtype": "Link",
+   "label": "Old Weekday",
+   "options": "Checkin Shift Type"
+  },
+  {
+   "fieldname": "old_saturday",
+   "fieldtype": "Link",
+   "label": "Old Saturday",
+   "options": "Checkin Shift Type"
+  },
+  {
+   "fieldname": "old_sunday",
+   "fieldtype": "Link",
+   "label": "Old Sunday",
+   "options": "Checkin Shift Type"
+  }
+ ],
+ "istable": 1,
+ "modified": "2020-10-28 12:10:41.353877",
+ "modified_by": "Administrator",
+ "module": "RGM VN",
+ "name": "Checkin Settings Days",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

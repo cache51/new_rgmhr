@@ -58,27 +58,41 @@ def get_result_as_list(data, filters):
 			"from_date": getdate(d.from_date)
 		})
 
-	result = []
+	data = get_checkins(conditions, filters)
+	data = get_result_as_list(data, filters, pregnants,olds)
 
-	key_data = frappe._dict()
-	key_list = []
+	return columns, data
 
-	employees = []
-	dates = []
+def get_settings(filters, checkin_settings):
 
-	company = filters.get("company")
+	settings_weekday = None
+	settings_saturday = None
+	settings_sunday = None
+	settings_pregnant_weekday = None
+	settings_pregnant_saturday = None
+	settings_pregnant_sunday = None
+	settings_old_weekday = None
+	settings_old_saturday = None
+	settings_old_sunday = None
 
-	checkin_settings = frappe.get_doc("Checkin Settings", company)
-
-	settings_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.weekday)
-	settings_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.saturday)
-	settings_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.sunday)
-	settings_pregnant_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_weekday)
-	settings_pregnant_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_saturday)
-	settings_pregnant_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_sunday)
-	settings_old_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_weekday)
-	settings_old_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_saturday)
-	settings_old_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_sunday)
+	if checkin_settings.weekday:
+		settings_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.weekday)
+	if checkin_settings.saturday:
+		settings_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.saturday)
+	if checkin_settings.sunday:
+		settings_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.sunday)
+	if checkin_settings.pregnant_weekday:
+		settings_pregnant_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_weekday)
+	if checkin_settings.pregnant_saturday:
+		settings_pregnant_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_saturday)
+	if checkin_settings.pregnant_sunday:
+		settings_pregnant_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_sunday)
+	if checkin_settings.old_weekday:
+		settings_old_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_weekday)
+	if checkin_settings.old_saturday:
+		settings_old_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_saturday)
+	if checkin_settings.old_sunday:
+		settings_old_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_sunday)
 
 	settings = frappe._dict()
 
@@ -103,148 +117,173 @@ def get_result_as_list(data, filters):
 			settings_shift = settings_old_saturday
 		elif shift == "old_sunday":
 			settings_shift = settings_old_sunday
-
-		settings[shift]["morning_duty_in_enable"] = settings_shift.morning_duty_in_enable
-		settings[shift]["lunch_out_enable"] = settings_shift.lunch_out_enable
-		settings[shift]["lunch_in_enable"] = settings_shift.lunch_in_enable
-		settings[shift]["evening_duty_out_enable"] = settings_shift.evening_duty_out_enable
-		settings[shift]["ot_enable"] = settings_shift.ot_enable
 		
-		#morning_duty_in
-		settings[shift]["morning_duty_in"] = to_timedelta(settings_shift.morning_duty_in)
-		settings[shift]["morning_duty_in_from"] = to_timedelta(settings_shift.morning_duty_in_from)
-		settings[shift]["morning_duty_in_to"] = to_timedelta(settings_shift.morning_duty_in_to)
-		settings[shift]["morning_duty_in_round_from"] = to_timedelta(settings_shift.morning_duty_in_round_from)
-		settings[shift]["morning_duty_in_round_to"] = to_timedelta(settings_shift.morning_duty_in_round_to)
-
-		settings[shift]["morning_duty_in_display"] = to_timedelta(settings_shift.morning_duty_in_display)
-		settings[shift]["morning_duty_in_display_from"] = to_timedelta(settings_shift.morning_duty_in_display_from)
-		settings[shift]["morning_duty_in_display_to"] = to_timedelta(settings_shift.morning_duty_in_display_to)
-
-		#morning_duty_in #float
-		settings[shift]["morning_duty_in_float"] = settings[shift]["morning_duty_in"].seconds/(60*60)
-		settings[shift]["morning_duty_in_from_float"] = settings[shift]["morning_duty_in_from"].seconds/(60*60)
-		settings[shift]["morning_duty_in_to_float"] = settings[shift]["morning_duty_in_to"].seconds/(60*60)
-		settings[shift]["morning_duty_in_round_from_float"] = settings[shift]["morning_duty_in_round_from"].seconds/(60*60)
-		settings[shift]["morning_duty_in_round_to_float"] = settings[shift]["morning_duty_in_round_to"].seconds/(60*60)
-
-		settings[shift]["morning_duty_in_display_float"] = settings[shift]["morning_duty_in_display"].seconds/(60*60)
-		settings[shift]["morning_duty_in_display_from_float"] = settings[shift]["morning_duty_in_display_from"].seconds/(60*60)
-		settings[shift]["morning_duty_in_display_to_float"] = settings[shift]["morning_duty_in_display_to"].seconds/(60*60)
-
-		#lunch_out
-		settings[shift]["lunch_out"] = to_timedelta(settings_shift.lunch_out)
-		settings[shift]["lunch_out_from"] = to_timedelta(settings_shift.lunch_out_from)
-		settings[shift]["lunch_out_to"] = to_timedelta(settings_shift.lunch_out_to)
-		settings[shift]["lunch_out_round_from"] = to_timedelta(settings_shift.lunch_out_round_from)
-		settings[shift]["lunch_out_round_to"] = to_timedelta(settings_shift.lunch_out_round_to)
-
-		settings[shift]["lunch_out_display"] = to_timedelta(settings_shift.lunch_out_display)
-		settings[shift]["lunch_out_display_from"] = to_timedelta(settings_shift.lunch_out_display_from)
-		settings[shift]["lunch_out_display_to"] = to_timedelta(settings_shift.lunch_out_display_to)
-
-		#lunch_out #float
-		settings[shift]["lunch_out_float"] = settings[shift]["lunch_out"].seconds/(60*60)
-		settings[shift]["lunch_out_from_float"] = settings[shift]["lunch_out_from"].seconds/(60*60)
-		settings[shift]["lunch_out_to_float"] = settings[shift]["lunch_out_to"].seconds/(60*60)
-		settings[shift]["lunch_out_round_from_float"] = settings[shift]["lunch_out_round_from"].seconds/(60*60)
-		settings[shift]["lunch_out_round_to_float"] = settings[shift]["lunch_out_round_to"].seconds/(60*60)
-
-		settings[shift]["lunch_out_display_float"] = settings[shift]["lunch_out_display"].seconds/(60*60)
-		settings[shift]["lunch_out_display_from_float"] = settings[shift]["lunch_out_display_from"].seconds/(60*60)
-		settings[shift]["lunch_out_display_to_float"] = settings[shift]["lunch_out_display_to"].seconds/(60*60)
-
-		#lunch_in
-		settings[shift]["lunch_in"] = to_timedelta(settings_shift.lunch_in)
-		settings[shift]["lunch_in_from"] = to_timedelta(settings_shift.lunch_in_from)
-		settings[shift]["lunch_in_to"] = to_timedelta(settings_shift.lunch_in_to)
-		settings[shift]["lunch_in_round_from"] = to_timedelta(settings_shift.lunch_in_round_from)
-		settings[shift]["lunch_in_round_to"] = to_timedelta(settings_shift.lunch_in_round_to)
-
-		settings[shift]["lunch_in_display"] = to_timedelta(settings_shift.lunch_in_display)
-		settings[shift]["lunch_in_display_from"] = to_timedelta(settings_shift.lunch_in_display_from)
-		settings[shift]["lunch_in_display_to"] = to_timedelta(settings_shift.morning_duty_in_display_to)
-
-		#lunch_in #float
-		settings[shift]["lunch_in_float"] = settings[shift]["lunch_in"].seconds/(60*60)
-		settings[shift]["lunch_in_from_float"] = settings[shift]["lunch_in_from"].seconds/(60*60)
-		settings[shift]["lunch_in_to_float"] = settings[shift]["lunch_in_to"].seconds/(60*60)
-		settings[shift]["lunch_in_round_from_float"] = settings[shift]["lunch_in_round_from"].seconds/(60*60)
-		settings[shift]["lunch_in_round_to_float"] = settings[shift]["lunch_in_round_to"].seconds/(60*60)
-
-		settings[shift]["lunch_in_display_float"] = settings[shift]["lunch_in_display"].seconds/(60*60)
-		settings[shift]["lunch_in_display_from_float"] = settings[shift]["lunch_in_display_from"].seconds/(60*60)
-		settings[shift]["lunch_in_display_to_float"] = settings[shift]["lunch_in_display_to"].seconds/(60*60)
-
-		#evening_duty_out
-		settings[shift]["evening_duty_out"] = to_timedelta(settings_shift.evening_duty_out)
-		settings[shift]["evening_duty_out_from"] = to_timedelta(settings_shift.evening_duty_out_from)
-		settings[shift]["evening_duty_out_to"] = to_timedelta(settings_shift.evening_duty_out_to)
-		settings[shift]["evening_duty_out_round_from"] = to_timedelta(settings_shift.evening_duty_out_round_from)
-		settings[shift]["evening_duty_out_round_to"] = to_timedelta(settings_shift.evening_duty_out_round_to)
-
-		settings[shift]["evening_duty_out_display"] = to_timedelta(settings_shift.evening_duty_out_display)
-		settings[shift]["evening_duty_out_display_from"] = to_timedelta(settings_shift.evening_duty_out_display_from)
-		settings[shift]["evening_duty_out_display_to"] = to_timedelta(settings_shift.evening_duty_out_display_to)
-
-		#evening_duty_out #float
-		settings[shift]["evening_duty_out_float"] = settings[shift]["evening_duty_out"].seconds/(60*60)
-		settings[shift]["evening_duty_out_from_float"] = settings[shift]["evening_duty_out_from"].seconds/(60*60)
-		settings[shift]["evening_duty_out_to_float"] = settings[shift]["evening_duty_out_to"].seconds/(60*60)
-		settings[shift]["evening_duty_out_round_from_float"] = settings[shift]["evening_duty_out_round_from"].seconds/(60*60)
-		settings[shift]["evening_duty_out_round_to_float"] = settings[shift]["evening_duty_out_round_to"].seconds/(60*60)
-
-		settings[shift]["evening_duty_out_display_float"] = settings[shift]["evening_duty_out_display"].seconds/(60*60)
-		settings[shift]["evening_duty_out_display_from_float"] = settings[shift]["evening_duty_out_display_from"].seconds/(60*60)
-		settings[shift]["evening_duty_out_display_to_float"] = settings[shift]["evening_duty_out_display_to"].seconds/(60*60)
-
-		settings[shift]["ot_from"] = to_timedelta(settings_shift.ot_from)
-		settings[shift]["ot_from_float"] = settings[shift]["ot_from"].seconds/(60*60)
-
-		settings[shift]["ot2_from"] = to_timedelta(settings_shift.ot2_from)
-		settings[shift]["ot2_to"] = to_timedelta(settings_shift.ot2_to)
-		settings[shift]["ot2_from_float"] = settings[shift]["ot2_from"].seconds/(60*60)
-
-		if settings[shift]["ot_enable"] :
-			settings[shift]["ot2_to_float"] = 24 + settings[shift]["ot2_to"].seconds/(60*60)
-		else:
-			if settings[shift]["evening_duty_out_enable"]:
-				settings[shift]["ot2_to_float"] = settings[shift]["evening_duty_out_to_float"]
-			else:
-				settings[shift]["ot2_to_float"] = settings[shift]["morning_duty_in_to_float"]
+		if settings_shift:
+			settings[shift]["morning_duty_in_enable"] = settings_shift.morning_duty_in_enable
+			settings[shift]["lunch_out_enable"] = settings_shift.lunch_out_enable
+			settings[shift]["lunch_in_enable"] = settings_shift.lunch_in_enable
+			settings[shift]["evening_duty_out_enable"] = settings_shift.evening_duty_out_enable
+			settings[shift]["ot_enable"] = settings_shift.ot_enable
 			
+			#morning_duty_in
+			settings[shift]["morning_duty_in"] = to_timedelta(settings_shift.morning_duty_in)
+			settings[shift]["morning_duty_in_from"] = to_timedelta(settings_shift.morning_duty_in_from)
+			settings[shift]["morning_duty_in_to"] = to_timedelta(settings_shift.morning_duty_in_to)
+			settings[shift]["morning_duty_in_round_from"] = to_timedelta(settings_shift.morning_duty_in_round_from)
+			settings[shift]["morning_duty_in_round_to"] = to_timedelta(settings_shift.morning_duty_in_round_to)
+
+			settings[shift]["morning_duty_in_display"] = to_timedelta(settings_shift.morning_duty_in_display)
+			settings[shift]["morning_duty_in_display_from"] = to_timedelta(settings_shift.morning_duty_in_display_from)
+			settings[shift]["morning_duty_in_display_to"] = to_timedelta(settings_shift.morning_duty_in_display_to)
+
+			#morning_duty_in #float
+			settings[shift]["morning_duty_in_float"] = settings[shift]["morning_duty_in"].seconds/(60*60)
+			settings[shift]["morning_duty_in_from_float"] = settings[shift]["morning_duty_in_from"].seconds/(60*60)
+			settings[shift]["morning_duty_in_to_float"] = settings[shift]["morning_duty_in_to"].seconds/(60*60)
+			settings[shift]["morning_duty_in_round_from_float"] = settings[shift]["morning_duty_in_round_from"].seconds/(60*60)
+			settings[shift]["morning_duty_in_round_to_float"] = settings[shift]["morning_duty_in_round_to"].seconds/(60*60)
+
+			settings[shift]["morning_duty_in_display_float"] = settings[shift]["morning_duty_in_display"].seconds/(60*60)
+			settings[shift]["morning_duty_in_display_from_float"] = settings[shift]["morning_duty_in_display_from"].seconds/(60*60)
+			settings[shift]["morning_duty_in_display_to_float"] = settings[shift]["morning_duty_in_display_to"].seconds/(60*60)
+
+			#lunch_out
+			settings[shift]["lunch_out"] = to_timedelta(settings_shift.lunch_out)
+			settings[shift]["lunch_out_from"] = to_timedelta(settings_shift.lunch_out_from)
+			settings[shift]["lunch_out_to"] = to_timedelta(settings_shift.lunch_out_to)
+			settings[shift]["lunch_out_round_from"] = to_timedelta(settings_shift.lunch_out_round_from)
+			settings[shift]["lunch_out_round_to"] = to_timedelta(settings_shift.lunch_out_round_to)
+
+			settings[shift]["lunch_out_display"] = to_timedelta(settings_shift.lunch_out_display)
+			settings[shift]["lunch_out_display_from"] = to_timedelta(settings_shift.lunch_out_display_from)
+			settings[shift]["lunch_out_display_to"] = to_timedelta(settings_shift.lunch_out_display_to)
+
+			#lunch_out #float
+			settings[shift]["lunch_out_float"] = settings[shift]["lunch_out"].seconds/(60*60)
+			settings[shift]["lunch_out_from_float"] = settings[shift]["lunch_out_from"].seconds/(60*60)
+			settings[shift]["lunch_out_to_float"] = settings[shift]["lunch_out_to"].seconds/(60*60)
+			settings[shift]["lunch_out_round_from_float"] = settings[shift]["lunch_out_round_from"].seconds/(60*60)
+			settings[shift]["lunch_out_round_to_float"] = settings[shift]["lunch_out_round_to"].seconds/(60*60)
+
+			settings[shift]["lunch_out_display_float"] = settings[shift]["lunch_out_display"].seconds/(60*60)
+			settings[shift]["lunch_out_display_from_float"] = settings[shift]["lunch_out_display_from"].seconds/(60*60)
+			settings[shift]["lunch_out_display_to_float"] = settings[shift]["lunch_out_display_to"].seconds/(60*60)
+
+			#lunch_in
+			settings[shift]["lunch_in"] = to_timedelta(settings_shift.lunch_in)
+			settings[shift]["lunch_in_from"] = to_timedelta(settings_shift.lunch_in_from)
+			settings[shift]["lunch_in_to"] = to_timedelta(settings_shift.lunch_in_to)
+			settings[shift]["lunch_in_round_from"] = to_timedelta(settings_shift.lunch_in_round_from)
+			settings[shift]["lunch_in_round_to"] = to_timedelta(settings_shift.lunch_in_round_to)
+
+			settings[shift]["lunch_in_display"] = to_timedelta(settings_shift.lunch_in_display)
+			settings[shift]["lunch_in_display_from"] = to_timedelta(settings_shift.lunch_in_display_from)
+			settings[shift]["lunch_in_display_to"] = to_timedelta(settings_shift.morning_duty_in_display_to)
+
+			#lunch_in #float
+			settings[shift]["lunch_in_float"] = settings[shift]["lunch_in"].seconds/(60*60)
+			settings[shift]["lunch_in_from_float"] = settings[shift]["lunch_in_from"].seconds/(60*60)
+			settings[shift]["lunch_in_to_float"] = settings[shift]["lunch_in_to"].seconds/(60*60)
+			settings[shift]["lunch_in_round_from_float"] = settings[shift]["lunch_in_round_from"].seconds/(60*60)
+			settings[shift]["lunch_in_round_to_float"] = settings[shift]["lunch_in_round_to"].seconds/(60*60)
+
+			settings[shift]["lunch_in_display_float"] = settings[shift]["lunch_in_display"].seconds/(60*60)
+			settings[shift]["lunch_in_display_from_float"] = settings[shift]["lunch_in_display_from"].seconds/(60*60)
+			settings[shift]["lunch_in_display_to_float"] = settings[shift]["lunch_in_display_to"].seconds/(60*60)
+
+			#evening_duty_out
+			settings[shift]["evening_duty_out"] = to_timedelta(settings_shift.evening_duty_out)
+			settings[shift]["evening_duty_out_from"] = to_timedelta(settings_shift.evening_duty_out_from)
+			settings[shift]["evening_duty_out_to"] = to_timedelta(settings_shift.evening_duty_out_to)
+			settings[shift]["evening_duty_out_round_from"] = to_timedelta(settings_shift.evening_duty_out_round_from)
+			settings[shift]["evening_duty_out_round_to"] = to_timedelta(settings_shift.evening_duty_out_round_to)
+
+			settings[shift]["evening_duty_out_display"] = to_timedelta(settings_shift.evening_duty_out_display)
+			settings[shift]["evening_duty_out_display_from"] = to_timedelta(settings_shift.evening_duty_out_display_from)
+			settings[shift]["evening_duty_out_display_to"] = to_timedelta(settings_shift.evening_duty_out_display_to)
+
+			#evening_duty_out #float
+			settings[shift]["evening_duty_out_float"] = settings[shift]["evening_duty_out"].seconds/(60*60)
+			settings[shift]["evening_duty_out_from_float"] = settings[shift]["evening_duty_out_from"].seconds/(60*60)
+			settings[shift]["evening_duty_out_to_float"] = settings[shift]["evening_duty_out_to"].seconds/(60*60)
+			settings[shift]["evening_duty_out_round_from_float"] = settings[shift]["evening_duty_out_round_from"].seconds/(60*60)
+			settings[shift]["evening_duty_out_round_to_float"] = settings[shift]["evening_duty_out_round_to"].seconds/(60*60)
+
+			settings[shift]["evening_duty_out_display_float"] = settings[shift]["evening_duty_out_display"].seconds/(60*60)
+			settings[shift]["evening_duty_out_display_from_float"] = settings[shift]["evening_duty_out_display_from"].seconds/(60*60)
+			settings[shift]["evening_duty_out_display_to_float"] = settings[shift]["evening_duty_out_display_to"].seconds/(60*60)
+
+			settings[shift]["ot_from"] = to_timedelta(settings_shift.ot_from)
+			settings[shift]["ot_from_float"] = settings[shift]["ot_from"].seconds/(60*60)
+
+			settings[shift]["ot2_from"] = to_timedelta(settings_shift.ot2_from)
+			settings[shift]["ot2_to"] = to_timedelta(settings_shift.ot2_to)
+			settings[shift]["ot2_from_float"] = settings[shift]["ot2_from"].seconds/(60*60)
+
+			if settings[shift]["ot_enable"] :
+				settings[shift]["ot2_to_float"] = 24 + settings[shift]["ot2_to"].seconds/(60*60)
+			else:
+				if settings[shift]["evening_duty_out_enable"]:
+					settings[shift]["ot2_to_float"] = settings[shift]["evening_duty_out_to_float"]
+				else:
+					settings[shift]["ot2_to_float"] = settings[shift]["morning_duty_in_to_float"]
 				
+					
 
 
-		#max float
-		settings[shift]["max_morning_float"] = 0
-		settings[shift]["max_evening_float"] = 0
-		if settings[shift]["morning_duty_in_float"] < settings[shift]["ot_from_float"]:
-			settings[shift]["max_morning_float"] = settings[shift]["lunch_out_float"] - settings[shift]["morning_duty_in_float"]
+			#max float
+			settings[shift]["max_morning_float"] = 0
+			settings[shift]["max_evening_float"] = 0
+			if settings[shift]["morning_duty_in_float"] < settings[shift]["ot_from_float"]:
+				settings[shift]["max_morning_float"] = settings[shift]["lunch_out_float"] - settings[shift]["morning_duty_in_float"]
 
-		if settings[shift]["lunch_in_float"] < settings[shift]["ot_from_float"]:
-			settings[shift]["max_evening_float"] = settings[shift]["evening_duty_out_float"] - settings[shift]["lunch_in_float"]
+			if settings[shift]["lunch_in_float"] < settings[shift]["ot_from_float"]:
+				settings[shift]["max_evening_float"] = settings[shift]["evening_duty_out_float"] - settings[shift]["lunch_in_float"]
 
-		settings[shift]["max_day_float"] = settings[shift]["max_morning_float"] + settings[shift]["max_evening_float"]
+			settings[shift]["max_day_float"] = settings[shift]["max_morning_float"] + settings[shift]["max_evening_float"]
 
-		settings[shift]["morning_duty_in_late"] = settings[shift]["morning_duty_in"]
-		settings[shift]["morning_duty_in_late_float"] = settings[shift]["morning_duty_in_float"]
-		
-		if settings[shift]["lunch_in"]:
-			settings[shift]["lunch_in_late"] = settings[shift]["lunch_in"] + to_timedelta("00:00:30")
-		else:
-			settings[shift]["lunch_in_late"] = to_timedelta("00:00:30")
-		
-		settings[shift]["lunch_in_late_float"] = settings[shift]["lunch_in_late"].seconds/(60*60)
-		
-		settings[shift]["lunch_out_early"] = settings[shift]["lunch_out"]
-		settings[shift]["evening_duty_out_early"] = settings[shift]["evening_duty_out"]
+			settings[shift]["morning_duty_in_late"] = settings[shift]["morning_duty_in"]
+			settings[shift]["morning_duty_in_late_float"] = settings[shift]["morning_duty_in_float"]
+			
+			if settings[shift]["lunch_in"]:
+				settings[shift]["lunch_in_late"] = settings[shift]["lunch_in"] + to_timedelta("00:00:30")
+			else:
+				settings[shift]["lunch_in_late"] = to_timedelta("00:00:30")
+			
+			settings[shift]["lunch_in_late_float"] = settings[shift]["lunch_in_late"].seconds/(60*60)
+			
+			settings[shift]["lunch_out_early"] = settings[shift]["lunch_out"]
+			settings[shift]["evening_duty_out_early"] = settings[shift]["evening_duty_out"]
 
-		settings[shift]["lunch_out_early_float"] = settings[shift]["lunch_out_early"].seconds/(60*60)
-		settings[shift]["evening_duty_out_early_float"] = settings[shift]["evening_duty_out_early"].seconds/(60*60)
+			settings[shift]["lunch_out_early_float"] = settings[shift]["lunch_out_early"].seconds/(60*60)
+			settings[shift]["evening_duty_out_early_float"] = settings[shift]["evening_duty_out_early"].seconds/(60*60)
+	
+	return settings
 
-		
-		
+
+
+def get_result_as_list(data, filters, pregnants=None, olds=None):
+
+	if not pregnants: pregnants = {}
+	if not olds: olds = {}
+
+	result = []
+
+	key_data = frappe._dict()
+	key_list = []
+
+	employees = []
+	dates = []
+
+	# get settings
+	checkin_settings = frappe.get_doc("Checkin Settings", filters.company)
+	settings_default = get_settings(filters, checkin_settings)
+
+	settings_days = frappe._dict()
+	for checkin_settings_day in checkin_settings.days:
+		settings_days[checkin_settings_day.from_date] = get_settings(filters, checkin_settings_day)
+
+	settings = settings_default
 
 	for d in data:
 		c_name = d.c_name
@@ -280,6 +319,11 @@ def get_result_as_list(data, filters):
 
 		if is_old:
 			shift = "old_" + shift
+
+		if settings_days.get(c_date):
+			settings = settings_days[c_date]
+		else:
+			settings = settings_default
 
 		ot2_to = settings[shift]["ot2_to"]
 
@@ -533,6 +577,10 @@ def get_result_as_list(data, filters):
 			if is_old:
 				shift = "old_" + shift
 
+			if settings_days.get(c_date):
+				settings = settings_days[c_date]
+			else:
+				settings = settings_default
 
 			morning_duty_in_from = settings[shift]["morning_duty_in_from"]
 			morning_duty_in_to = settings[shift]["morning_duty_in_to"]
@@ -718,6 +766,11 @@ def get_result_as_list(data, filters):
 				
 				if is_old:
 					shift = "old_" + shift
+				
+				if settings_days.get(c_date):
+					settings = settings_days[c_date]
+				else:
+					settings = settings_default
 
 				#morning_duty_in
 				morning_duty_in = settings[shift]["morning_duty_in"]
@@ -1115,7 +1168,12 @@ def get_result_as_list(data, filters):
 						total_ot_hours = key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"] + key_data[key]["sun_ot1_hours_float"] + key_data[key]["sun_ot2_hours_float"]
 						if total_ot_hours > 0:
 							key_data[key]["error"] = "@"
-
+					
+					#Validate OT show error
+					if not settings[shift]["ot_enable"] :
+						total_ot_hours = key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"] + key_data[key]["sun_ot1_hours_float"] + key_data[key]["sun_ot2_hours_float"]
+						if total_ot_hours > 0:
+							key_data[key]["error"] = "@"
 
 					# Display
 					if key_data[key].get("duty_in"):
