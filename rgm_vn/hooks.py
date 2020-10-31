@@ -12,9 +12,13 @@ app_email = "vinhnguyen.t090@gmail.com"
 app_license = "MIT"
 
 fixtures = [
+    # {
+	#     "doctype": "Leave Type",
+    #     "filters": { "name" : ["LIKE", "%RDN"] }
+    # },
     {
-	    "doctype": "Leave Type",
-        "filters": { "name" : ["LIKE", "%RDN"] }
+	    "doctype": "Checkin Shift Type",
+        "filters": { "creation" : [">=", "2020-10-01"] }
     }
 ]
 
