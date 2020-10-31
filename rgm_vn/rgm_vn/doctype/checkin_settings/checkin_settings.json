@@ -9,12 +9,16 @@
   "weekday",
   "saturday",
   "sunday",
+  "sec_1",
   "pregnant_weekday",
   "pregnant_saturday",
   "pregnant_sunday",
+  "col_1",
   "old_weekday",
   "old_saturday",
-  "old_sunday"
+  "old_sunday",
+  "sec_2",
+  "days"
  ],
  "fields": [
   {
@@ -73,26 +77,44 @@
   {
    "fieldname": "old_weekday",
    "fieldtype": "Link",
-   "label": "Weekday",
+   "label": "Old Weekday",
    "options": "Checkin Shift Type",
    "reqd": 1
   },
   {
    "fieldname": "old_saturday",
    "fieldtype": "Link",
-   "label": "Saturday",
+   "label": "Old Saturday",
    "options": "Checkin Shift Type",
    "reqd": 1
   },
   {
    "fieldname": "old_sunday",
    "fieldtype": "Link",
-   "label": "Sunday",
+   "label": "Old Sunday",
    "options": "Checkin Shift Type",
    "reqd": 1
+  },
+  {
+   "fieldname": "sec_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sec_2",
+   "fieldtype": "Section Break",
+   "label": "Special days"
+  },
+  {
+   "fieldname": "days",
+   "fieldtype": "Table",
+   "options": "Checkin Settings Days"
   }
  ],
- "modified": "2020-09-10 12:05:59.303477",
+ "modified": "2020-10-28 12:04:36.853392",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Settings",

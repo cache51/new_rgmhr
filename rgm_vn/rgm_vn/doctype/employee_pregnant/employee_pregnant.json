@@ -22,7 +22,7 @@
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
-   "options": "HR-EPN-.YYYY..MM.-###"
+   "options": "HR-EPN-.YYYY..MM.-.###"
   },
   {
    "fieldname": "employee",
@@ -84,7 +84,7 @@
    "options": "Pregnant\nBaby"
   }
  ],
- "modified": "2020-08-12 16:15:37.619041",
+ "modified": "2020-10-23 11:33:39.474350",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Employee Pregnant",

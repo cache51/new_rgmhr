@@ -386,13 +386,12 @@
    "label": "Enable"
   },
   {
-   "depends_on": "eval:doc.ot_enable",
    "fieldname": "section_ot_2",
    "fieldtype": "Section Break"
   }
  ],
  "icon": "fa fa-cog",
- "modified": "2020-08-15 17:27:04.045271",
+ "modified": "2020-10-29 09:31:14.219859",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Shift Type",
