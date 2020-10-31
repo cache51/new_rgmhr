@@ -15,45 +15,8 @@ def execute(filters=None):
 	conditions, filters = get_conditions(filters)
 	columns = get_columns()
 
-	#get list Employee Pregnant
-	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date, p.type
-		FROM `tabEmployee Pregnant` p
-		WHERE p.to_date >= %(first_day)s AND p.from_date <= %(last_day)s
-		GROUP BY p.employee
-	""", {
-		"first_day" : filters.first_day,
-		"last_day" : filters.last_day,
-	}, as_dict=1, debug=0)
-
-	pregnants = frappe._dict()
-	for d in list_pregnant:
-		pregnants[d.employee] = frappe._dict({
-			"from_date": d.from_date,
-			"to_date": d.to_date,
-			"type": d.type,
-		})
-	
-	#get list Employee Pregnant
-	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
-			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR), DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR)) as from_date
-		FROM `tabEmployee` e
-		WHERE 
-			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR) <= %(last_day)s)
-			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR) <= %(last_day)s)
-	""", {
-		"last_day" : filters.last_day
-	}, as_dict=1, debug=0)
-
-	olds = frappe._dict()
-	for d in list_old:
-		olds[d.employee] = frappe._dict({
-			"gender": d.gender,
-			"date_of_birth": d.date_of_birth,
-			"from_date": getdate(d.from_date)
-		})
-
 	data = get_checkins(conditions, filters)
-	data = get_result_as_list(data, filters, pregnants,olds)
+	data = get_result_as_list(data, filters)
 
 	return columns, data
 
@@ -258,9 +221,43 @@ def get_settings(filters, checkin_settings):
 
 def get_result_as_list(data, filters, pregnants=None, olds=None):
 
-	if not pregnants: pregnants = {}
-	if not olds: olds = {}
+	#get list Employee Pregnant
+	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date, p.type
+		FROM `tabEmployee Pregnant` p
+		WHERE p.to_date >= %(first_day)s AND p.from_date <= %(last_day)s
+		GROUP BY p.employee
+	""", {
+		"first_day" : filters.first_day,
+		"last_day" : filters.last_day,
+	}, as_dict=1, debug=0)
 
+	pregnants = frappe._dict()
+	for d in list_pregnant:
+		pregnants[d.employee] = frappe._dict({
+			"from_date": d.from_date,
+			"to_date": d.to_date,
+			"type": d.type,
+		})
+	
+	#get list Employee Pregnant
+	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
+			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR), DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR)) as from_date
+		FROM `tabEmployee` e
+		WHERE 
+			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR) <= %(last_day)s)
+			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR) <= %(last_day)s)
+	""", {
+		"last_day" : filters.last_day
+	}, as_dict=1, debug=0)
+
+	olds = frappe._dict()
+	for d in list_old:
+		olds[d.employee] = frappe._dict({
+			"gender": d.gender,
+			"date_of_birth": d.date_of_birth,
+			"from_date": getdate(d.from_date)
+		})
+		
 	result = []
 
 	key_data = frappe._dict()
