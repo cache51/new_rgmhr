@@ -6,7 +6,7 @@ import frappe
 from frappe.utils import flt
 from frappe import msgprint, _
 from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months,\
-	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded
+	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded, cint
 import math
 
 def execute(filters=None):
@@ -1081,6 +1081,8 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					key_data[key]["ot2_float"] = 0
 					key_data[key]["normal_hours_float"] = 0
 					key_data[key]["pregnant_hours_float"] = ""
+					key_data[key]["short_break_mins_float"] = 0
+					
 
 					if key_data[key].get("break_1") != 0:
 						key_data[key]["break_1_float"] = key_data[key].get("break_1")
@@ -1159,6 +1161,46 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 						total_ot_hours = key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"] + key_data[key]["sun_ot1_hours_float"] + key_data[key]["sun_ot2_hours_float"]
 						if total_ot_hours > 0:
 							key_data[key]["error"] = "@"
+					
+					# Short Break Time
+					setting_short_break_morning_from = "09:00:00"
+					setting_short_break_morning_to = "09:02:00"
+					setting_short_break_morning_from_float = to_timedelta(setting_short_break_morning_from).seconds/(60*60)
+					setting_short_break_morning_to_float = to_timedelta(setting_short_break_morning_to).seconds/(60*60)
+					setting_short_break_morning = cint(rounded((setting_short_break_morning_to_float - setting_short_break_morning_from_float)*60))
+
+					setting_short_break_evening_from = "15:00:00"
+					setting_short_break_evening_to = "15:02:00"
+					setting_short_break_evening_from_float = to_timedelta(setting_short_break_evening_from).seconds/(60*60)
+					setting_short_break_evening_to_float = to_timedelta(setting_short_break_evening_to).seconds/(60*60)
+					setting_short_break_evening = cint(rounded((setting_short_break_evening_to_float - setting_short_break_evening_from_float)*60))
+					
+					short_break_mins_float = 0
+					short_break_morning_hours_float = 0
+					short_break_evening_hours_float = 0
+
+					if key_data[key].get("duty_in_float") and key_data[key].get("lunch_out_float"):
+						if key_data[key]["duty_in_float"] <= setting_short_break_morning_from_float \
+							and key_data[key]["lunch_out_float"] >= setting_short_break_morning_to_float:
+							short_break_morning_hours_float = setting_short_break_morning
+					
+					if key_data[key].get("break_in_1_float") and key_data[key].get("break_out_1_float"):
+						if not(key_data[key]["break_in_1_float"] <= setting_short_break_morning_from_float \
+							or key_data[key]["break_out_1_float"] >= setting_short_break_morning_to_float):
+							short_break_morning_hours_float = 0
+
+					
+					if key_data[key].get("duty_out_float") and key_data[key].get("lunch_in_float"):
+						if key_data[key]["lunch_in_float"] <= setting_short_break_evening_from_float \
+							and key_data[key]["duty_out_float"] >= setting_short_break_evening_to_float:
+							short_break_evening_hours_float = setting_short_break_evening
+					
+					if key_data[key].get("break_in_2_float") and key_data[key].get("break_out_2_float"):
+						if not(key_data[key]["break_in_2_float"] <= setting_short_break_evening_from_float \
+							or key_data[key]["break_out_2_float"] >= setting_short_break_evening_to_float):
+							short_break_evening_hours_float = 0
+
+					key_data[key]["short_break_mins_float"] = short_break_morning_hours_float + short_break_evening_hours_float
 					
 					#Validate OT show error
 					if not settings[shift]["ot_enable"] :
@@ -1398,6 +1440,12 @@ def get_columns():
 			"label": _("Sun OT2 Hours"),
 			"fieldtype": "Float",
 			"precision": 2,
+			"width": 80
+		},
+		{
+			"fieldname": "short_break_mins_float",
+			"label": _("Short Break Mins"),
+			"fieldtype": "Int",
 			"width": 80
 		},
 		{

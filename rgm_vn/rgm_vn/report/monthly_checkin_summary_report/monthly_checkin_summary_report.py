@@ -116,7 +116,9 @@ def execute(filters=None):
 			data_sum[key]["total_sun_ot2_hours_float"] = 0
 			data_sum[key]["total_total_hours_float"] = 0
 			data_sum[key]["total_breaks_float"] = 0
-			data_sum[key]["total_pregnant_hours_float"] = 0			
+			data_sum[key]["total_pregnant_hours_float"] = 0	
+			data_sum[key]["total_short_break_mins_float"] = 0		
+				
 
 			data_sum[key]["total_support_normal_hours"] = 0
 			data_sum[key]["total_support_ot1_hours"] = 0
@@ -150,6 +152,9 @@ def execute(filters=None):
 
 		if flt(d.pregnant_hours_float) > 0:
 			data_sum[key]["total_pregnant_hours_float"] += d.pregnant_hours_float
+		
+		if flt(d.short_break_mins_float) > 0:
+			data_sum[key]["total_short_break_mins_float"] += d.short_break_mins_float
 
 		data_sum[key]["total_actual_working_days"] += 1
 
@@ -392,6 +397,12 @@ def get_columns(filters, list_leave_type):
 			"fieldtype": "Float",
 			"precision": 2,
 			"width": 140
+		},
+		{
+			"fieldname": "total_short_break_mins_float",
+			"label": _("Short Break Mins"),
+			"fieldtype": "Int",
+			"width": 80
 		},
 		{
 			"fieldname": "total_pregnant_hours_float",
