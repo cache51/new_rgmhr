@@ -258,7 +258,7 @@ def execute(filters=None):
 
 	for employee in data_sum:
 		if data_sum[employee]["total_short_break_mins_float"]:
-			data_sum[employee]["total_short_break_hours_float"] = truncate(data_sum[key]["total_short_break_mins_float"]/60, 2)
+			data_sum[employee]["total_short_break_hours_float"] = truncate(data_sum[employee]["total_short_break_mins_float"]/60, 2)
 		result.append(data_sum[employee])
 
 	return columns, result
