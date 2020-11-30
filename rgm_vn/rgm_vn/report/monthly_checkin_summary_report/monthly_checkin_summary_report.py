@@ -8,7 +8,7 @@ from frappe import msgprint, _
 from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months,\
 	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded
 import math
-from rgm_vn.rgm_vn.report.monthly_checkin_detail_report.monthly_checkin_detail_report import get_result_as_list, get_checkins, get_conditions
+from rgm_vn.rgm_vn.report.monthly_checkin_detail_report.monthly_checkin_detail_report import get_result_as_list, get_checkins, get_conditions, truncate
 from calendar import monthrange
 from datetime import timedelta
 from erpnext.hr.doctype.leave_application.leave_application \
@@ -117,7 +117,8 @@ def execute(filters=None):
 			data_sum[key]["total_total_hours_float"] = 0
 			data_sum[key]["total_breaks_float"] = 0
 			data_sum[key]["total_pregnant_hours_float"] = 0	
-			data_sum[key]["total_short_break_mins_float"] = 0		
+			data_sum[key]["total_short_break_mins_float"] = 0	
+			data_sum[key]["total_short_break_hours_float"] = 0	
 				
 
 			data_sum[key]["total_support_normal_hours"] = 0
@@ -256,8 +257,8 @@ def execute(filters=None):
 					data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 
 	for employee in data_sum:
-		
-
+		if data_sum[key]["total_short_break_mins_float"]:
+			data_sum[key]["total_short_break_hours_float"] = truncate(data_sum[key]["total_short_break_mins_float"]/60, 2)
 		result.append(data_sum[employee])
 
 	return columns, result
@@ -399,10 +400,11 @@ def get_columns(filters, list_leave_type):
 			"width": 140
 		},
 		{
-			"fieldname": "total_short_break_mins_float",
-			"label": _("Short Break Mins"),
-			"fieldtype": "Int",
-			"width": 80
+			"fieldname": "total_short_break_hours_float",
+			"label": _("Short Break Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
 		},
 		{
 			"fieldname": "total_pregnant_hours_float",
