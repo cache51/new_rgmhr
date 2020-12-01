@@ -107,6 +107,7 @@ def execute(filters=None):
 			data_sum[key]["employee"] = d.employee
 			data_sum[key]["employee_name"] = d.employee_name
 			data_sum[key]["department"] = d.department
+			data_sum[key]["designation"] = d.designation
 			data_sum[key]["employee_number"] = d.employee_number
 			data_sum[key]["employee_type"] = d.employee_type
 			data_sum[key]["total_normal_hours_float"] = 0
@@ -282,6 +283,12 @@ def get_columns(filters, list_leave_type):
 		{
 			"fieldname": "department",
 			"label": _("Department"),
+			"fieldtype": "Data",
+			"width": 150
+		},
+		{
+			"fieldname": "designation",
+			"label": _("Designation"),
 			"fieldtype": "Data",
 			"width": 150
 		},
