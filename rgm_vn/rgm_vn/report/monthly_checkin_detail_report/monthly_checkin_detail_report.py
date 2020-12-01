@@ -1302,6 +1302,12 @@ def get_columns():
 			"width": 150
 		},
 		{
+			"fieldname": "designation",
+			"label": _("Designation"),
+			"fieldtype": "Data",
+			"width": 150
+		},
+		{
 			"fieldname": "employee_number",
 			"label": _("Emp No"),
 			"fieldtype": "Data",
