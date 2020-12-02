@@ -6,7 +6,7 @@ import frappe
 from frappe.utils import flt
 from frappe import msgprint, _
 from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months,\
-	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded
+	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded, cint
 import math
 
 def execute(filters=None):
@@ -460,6 +460,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			key_data[key]["employee"] = d.employee
 			key_data[key]["employee_name"] = d.employee_name
 			key_data[key]["department"] = d.department
+			key_data[key]["designation"] = d.designation			
 			key_data[key]["employee_number"] = d.employee_number
 			key_data[key]["employee_type"] = ""
 			key_data[key]["c_date"] = c_date
@@ -1081,6 +1082,8 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					key_data[key]["ot2_float"] = 0
 					key_data[key]["normal_hours_float"] = 0
 					key_data[key]["pregnant_hours_float"] = ""
+					key_data[key]["short_break_mins_float"] = 0
+					
 
 					if key_data[key].get("break_1") != 0:
 						key_data[key]["break_1_float"] = key_data[key].get("break_1")
@@ -1160,6 +1163,74 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 						if total_ot_hours > 0:
 							key_data[key]["error"] = "@"
 					
+					# Short Break Time
+					setting_short_break_morning_from = "09:00:00"
+					setting_short_break_morning_to = "09:02:00"
+					setting_short_break_morning_from_float = to_timedelta(setting_short_break_morning_from).seconds/(60*60)
+					setting_short_break_morning_to_float = to_timedelta(setting_short_break_morning_to).seconds/(60*60)
+					setting_short_break_morning = cint(rounded((setting_short_break_morning_to_float - setting_short_break_morning_from_float)*60))
+
+					setting_short_break_evening_from = "15:00:00"
+					setting_short_break_evening_to = "15:02:00"
+					setting_short_break_evening_from_float = to_timedelta(setting_short_break_evening_from).seconds/(60*60)
+					setting_short_break_evening_to_float = to_timedelta(setting_short_break_evening_to).seconds/(60*60)
+					setting_short_break_evening = cint(rounded((setting_short_break_evening_to_float - setting_short_break_evening_from_float)*60))
+					
+					short_break_mins_float = 0
+					short_break_morning_hours_float = 0
+					short_break_evening_hours_float = 0
+
+					check_short_break_mins_float = True
+					
+					if shift == "sunday":
+						check_short_break_mins_float = False
+					if key_data[key]["designation"] not in ["bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ"]:
+						check_short_break_mins_float = False
+
+					if check_short_break_mins_float:
+						if key_data[key].get("duty_in_float") and key_data[key].get("lunch_out_float"):
+							short_break_morning_from_float = max(setting_short_break_morning_from_float, key_data[key]["duty_in_float"])
+							short_break_morning_to_float = min(setting_short_break_morning_to_float, key_data[key]["lunch_out_float"])
+
+							if key_data[key].get("break_in_1_float") and key_data[key].get("break_out_1_float"):
+								if key_data[key]["break_in_1_float"] >= short_break_morning_from_float \
+									and key_data[key]["break_in_1_float"] <= short_break_morning_to_float:
+									short_break_morning_from_float =  key_data[key]["break_in_1_float"]
+								
+								if key_data[key]["break_out_1_float"] >= short_break_morning_from_float \
+									and key_data[key]["break_out_1_float"] <= short_break_morning_to_float:
+									short_break_morning_to_float =  key_data[key]["break_out_1_float"]
+							
+							if short_break_morning_to_float > short_break_morning_from_float:
+								short_break_morning_hours_float = ((short_break_morning_to_float*60 - short_break_morning_from_float*60))
+								if short_break_morning_hours_float == 0.5:
+									short_break_morning_hours_float = 1
+								else:
+									short_break_morning_hours_float = cint(rounded(short_break_morning_hours_float))
+						
+						if shift != "saturday":
+							if key_data[key].get("duty_out_float") and key_data[key].get("lunch_in_float"):
+								short_break_evening_from_float = max(setting_short_break_evening_from_float, key_data[key]["lunch_in_float"])
+								short_break_evening_to_float = min(setting_short_break_evening_to_float, key_data[key]["duty_out_float"])
+
+								if key_data[key].get("break_in_2_float") and key_data[key].get("break_out_2_float"):
+									if key_data[key]["break_in_2_float"] >= short_break_evening_from_float \
+										and key_data[key]["break_in_2_float"] <= short_break_evening_to_float:
+										short_break_evening_from_float =  key_data[key]["break_in_2_float"]
+									
+									if key_data[key]["break_out_2_float"] >= short_break_evening_from_float \
+										and key_data[key]["break_out_2_float"] <= short_break_evening_to_float:
+										short_break_evening_to_float =  key_data[key]["break_out_2_float"]
+								
+								if short_break_evening_to_float > short_break_evening_from_float:
+									short_break_evening_hours_float = ((short_break_evening_to_float*60 - short_break_evening_from_float*60))
+									if short_break_evening_hours_float == 0.5:
+										short_break_evening_hours_float = 1
+									else:
+										short_break_evening_hours_float = cint(rounded(short_break_evening_hours_float))
+
+					key_data[key]["short_break_mins_float"] = short_break_morning_hours_float + short_break_evening_hours_float
+					
 					#Validate OT show error
 					if not settings[shift]["ot_enable"] :
 						total_ot_hours = key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"] + key_data[key]["sun_ot1_hours_float"] + key_data[key]["sun_ot2_hours_float"]
@@ -1234,6 +1305,12 @@ def get_columns():
 		{
 			"fieldname": "department",
 			"label": _("Department"),
+			"fieldtype": "Data",
+			"width": 150
+		},
+		{
+			"fieldname": "designation",
+			"label": _("Designation"),
 			"fieldtype": "Data",
 			"width": 150
 		},
@@ -1401,6 +1478,12 @@ def get_columns():
 			"width": 80
 		},
 		{
+			"fieldname": "short_break_mins_float",
+			"label": _("Short Break Mins"),
+			"fieldtype": "Int",
+			"width": 80
+		},
+		{
 			"fieldname": "pregnant_hours_float",
 			"label": _("Pregnant Hours"),
 			"fieldtype": "Float",
@@ -1429,7 +1512,7 @@ def get_columns():
 
 def get_checkins(conditions, filters):
 
-	query = """Select c.name as c_name, c.employee as employee, e.employee_name, e.employee_number, e.department,
+	query = """Select c.name as c_name, c.employee as employee, e.employee_name, e.employee_number, e.department, e.designation,
 	c.log_type,	date(c.time) as c_date, time(c.time) as c_time, c.checkin_type
 	FROM `tabEmployee Checkin` c
 	LEFT JOIN `tabEmployee` e ON  e.name = c.employee
