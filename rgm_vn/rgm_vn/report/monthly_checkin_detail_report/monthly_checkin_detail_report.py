@@ -1202,7 +1202,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 									short_break_morning_to_float =  key_data[key]["break_out_1_float"]
 							
 							if short_break_morning_to_float > short_break_morning_from_float:
-								short_break_morning_hours_float = cint(rounded((short_break_morning_to_float - short_break_morning_from_float) * 60))
+								short_break_morning_hours_float = ((short_break_morning_to_float*60 - short_break_morning_from_float*60))
+								if short_break_morning_hours_float == 0.5:
+									short_break_morning_hours_float = 1
+								else:
+									short_break_morning_hours_float = cint(rounded(short_break_morning_hours_float))
 						
 						if shift != "saturday":
 							if key_data[key].get("duty_out_float") and key_data[key].get("lunch_in_float"):
@@ -1219,9 +1223,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 										short_break_evening_to_float =  key_data[key]["break_out_2_float"]
 								
 								if short_break_evening_to_float > short_break_evening_from_float:
-									short_break_evening_hours_float = cint(rounded((short_break_evening_to_float - short_break_evening_from_float) * 60))
-
-
+									short_break_evening_hours_float = ((short_break_evening_to_float*60 - short_break_evening_from_float*60))
+									if short_break_evening_hours_float == 0.5:
+										short_break_evening_hours_float = 1
+									else:
+										short_break_evening_hours_float = cint(rounded(short_break_evening_hours_float))
 
 					key_data[key]["short_break_mins_float"] = short_break_morning_hours_float + short_break_evening_hours_float
 					
