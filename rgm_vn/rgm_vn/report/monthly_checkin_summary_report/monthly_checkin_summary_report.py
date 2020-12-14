@@ -207,6 +207,14 @@ def execute(filters=None):
 
 			data_sum[key][leave_type_short_name_total_days] +=1
 
+			c_d = c_date.strftime("%d")
+			c_d_nc = c_d + "_" + "N"
+
+			if data_sum[key].get(c_d_nc):
+				data_sum[key][c_d_nc] = "{0} ({1})".format(data_sum[key][c_d_nc],leave_type_short_name)
+			else:
+				data_sum[key][c_d_nc] = leave_type_short_name
+
 			if c_day == "Sat":
 				data_sum[key][leave_type_short_name_sat] +=1
 				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
@@ -248,6 +256,15 @@ def execute(filters=None):
 					data_sum[key]["all_leave_total_hours"] = 0
 
 				data_sum[key][leave_type_holiday_total_days] +=1
+
+				c_d = c_date.strftime("%d")
+				c_d_nc = c_d + "_" + "N"
+
+				if data_sum[key].get(c_d_nc):
+					data_sum[key][c_d_nc] = "{0} ({1})".format(data_sum[key][c_d_nc],leave_type_holiday)
+				else:
+					data_sum[key][c_d_nc] = leave_type_holiday	
+
 				if c_day == "Sat":
 					data_sum[key][leave_type_holiday_sat] +=1
 					data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours
