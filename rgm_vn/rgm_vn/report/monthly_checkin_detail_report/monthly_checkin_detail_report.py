@@ -654,37 +654,42 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					c_time_float = d.c_time_float					
 					if c_time_float - c_time_float_old > 0.083:
 						if c_time_float >= morning_duty_in_from_float and c_time_float <= lunch_out_float and d.c_name != key_data[key]["duty_in_name"] and d.c_name != key_data[key]["lunch_out_name"]:
-							len_checkin_duty_in += 1
+							if c_time_float - key_data[key]["duty_in_float"] > 0.083 and key_data[key]["lunch_out_float"] - c_time_float >  0.083:
+								len_checkin_duty_in += 1
 						if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float and d.c_name != key_data[key]["lunch_in_name"] and d.c_name != key_data[key]["duty_out_name"]:
-							len_checkin_duty_out += 1
+							if c_time_float - key_data[key]["lunch_in_float"] > 0.083 and key_data[key]["duty_out_float"] - c_time_float >  0.083:
+								len_checkin_duty_out += 1
 					c_time_float_old = c_time_float
 				
-				if len_checkin_duty_in == 1 and key_data[key].get("duty_in"):
+				if (len_checkin_duty_in != 2 and len_checkin_duty_in != 0) and key_data[key].get("duty_in"):
 					key_data[key]["error"] = "@"
-				if len_checkin_duty_out == 1 and key_data[key].get("duty_out"):
+				if (len_checkin_duty_out != 2 and len_checkin_duty_out != 0) and key_data[key].get("duty_out"):
 					key_data[key]["error"] = "@"
 				
 				if len_checkin_duty_in == 2 and key_data[key].get("duty_in"):
 					for c_time in key_data[key]["all_checkin"]:
 						d = key_data[key]["all_checkin_data"][c_time]
 						c_time_float = d.c_time_float
-						if c_time_float >= morning_duty_in_from_float and c_time_float <= lunch_out_float:
-							if not key_data[key].get("break_out_1") and d.c_name != key_data[key]["duty_in_name"] and not d.checkin_type:
+
+						if c_time_float >= morning_duty_in_from_float and c_time_float <= lunch_out_float \
+							and d.c_name != key_data[key]["duty_in_name"] and d.c_name != key_data[key]["lunch_out_name"] and not d.checkin_type:
+
+							if not key_data[key].get("break_out_1") :
 								key_data[key]["break_out_1_name"] = d.c_name
 								key_data[key]["break_out_1"] = d.c_time
 								key_data[key]["break_out_1_float"] = d.c_time_float
 
-							if key_data[key].get("break_out_1") and c_time_float < key_data[key].get("break_out_1_float") and d.c_name != key_data[key]["duty_in_name"]  and not d.checkin_type:
+							if key_data[key].get("break_out_1") and c_time_float < key_data[key].get("break_out_1_float"):
 								key_data[key]["break_out_1_name"] = d.c_name
 								key_data[key]["break_out_1"] = d.c_time
 								key_data[key]["break_out_1_float"] = d.c_time_float
 							
-							if not key_data[key].get("break_in_1") and d.c_name != key_data[key]["duty_in_name"]  and not d.checkin_type:
+							if not key_data[key].get("break_in_1"):
 								key_data[key]["break_in_1_name"] = d.c_name
 								key_data[key]["break_in_1"] = d.c_time
 								key_data[key]["break_in_1_float"] = d.c_time_float
 
-							if key_data[key].get("break_in_1") and c_time_float > key_data[key].get("break_in_1_float") and d.c_name != key_data[key]["duty_in_name"]  and not d.checkin_type:
+							if key_data[key].get("break_in_1") and c_time_float > key_data[key].get("break_in_1_float"):
 								key_data[key]["break_in_1_name"] = d.c_name
 								key_data[key]["break_in_1"] = d.c_time
 								key_data[key]["break_in_1_float"] = d.c_time_float
@@ -694,23 +699,24 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					for c_time in key_data[key]["all_checkin"]:
 						d = key_data[key]["all_checkin_data"][c_time]
 						c_time_float = d.c_time_float
-						if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float:
-							if not key_data[key].get("break_out_2") and d.c_name != key_data[key]["duty_out_name"] and not d.checkin_type:
+						if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float \
+							and d.c_name != key_data[key]["duty_out_name"] and d.c_name != key_data[key]["lunch_in_name"] and not d.checkin_type:
+							if not key_data[key].get("break_out_2"):
 								key_data[key]["break_out_2_name"] = d.c_name
 								key_data[key]["break_out_2"] = d.c_time
 								key_data[key]["break_out_2_float"] = d.c_time_float
 
-							if key_data[key].get("break_out_2") and c_time_float < key_data[key].get("break_out_2_float") and d.c_name != key_data[key]["duty_out_name"]  and not d.checkin_type:
+							if key_data[key].get("break_out_2") and c_time_float < key_data[key].get("break_out_2_float"):
 								key_data[key]["break_out_2_name"] = d.c_name
 								key_data[key]["break_out_2"] = d.c_time
 								key_data[key]["break_out_2_float"] = d.c_time_float
 							
-							if not key_data[key].get("break_in_2") and d.c_name != key_data[key]["duty_out_name"] and not d.checkin_type:
+							if not key_data[key].get("break_in_2")  and not d.checkin_type:
 								key_data[key]["break_in_2_name"] = d.c_name
 								key_data[key]["break_in_2"] = d.c_time
 								key_data[key]["break_in_2_float"] = d.c_time_float
 
-							if key_data[key].get("break_in_2") and c_time_float > key_data[key].get("break_in_2_float") and d.c_name != key_data[key]["duty_out_name"]  and not d.checkin_type:
+							if key_data[key].get("break_in_2") and c_time_float > key_data[key].get("break_in_2_float"):
 								key_data[key]["break_in_2_name"] = d.c_name
 								key_data[key]["break_in_2"] = d.c_time
 								key_data[key]["break_in_2_float"] = d.c_time_float
