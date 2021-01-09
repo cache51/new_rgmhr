@@ -52,7 +52,7 @@ def execute(filters=None):
 			"total_support_ot1_hours": d.total_support_ot1_hours,
 			"total_support_ot2_hours": d.total_support_ot2_hours
 		})
-
+	
 	#get list Leave Application
 	list_leave = frappe.db.sql("""SELECT la.employee, la.from_date, la.to_date, la.leave_type, lt.leave_type_short_name
 		FROM `tabLeave Application` la
@@ -77,7 +77,39 @@ def execute(filters=None):
 			where h1.parent = h2.name and h1.holiday_date between %s and %s
 			and h2.name = %s""", (from_date, to_date, holiday_list), as_dict=1, debug=0)]
 
+	#get list Maternity Leave
+	list_ns_leave = frappe.db.sql("""SELECT p.employee, p.ns_from_date as from_date, p.ns_to_date as to_date, p.type as employee_type
+		FROM `tabEmployee Pregnant` p
+		WHERE (ns_from_date between %(ns_from_date)s and %(ns_to_date)s
+				or ns_to_date between %(ns_from_date)s and %(ns_to_date)s
+				or (ns_from_date < %(ns_from_date)s and ns_to_date > %(ns_to_date)s))
+	""", {
+		"ns_from_date" : filters.first_day,
+		"ns_to_date" : filters.last_day,
+	}, as_dict=1, debug=0)
+
+	leave_type_short_name_ns = "NS"
+	leave_type_ns = frappe.get_value("Leave Type", {"leave_type_short_name":leave_type_short_name_ns}, "name") or leave_type_short_name_ns
+	leave_type_ns_sat = leave_type_ns + "-"
+	leave_type_ns_total_days = leave_type_ns + "_total_days"
+	leave_type_ns_total_hours = leave_type_ns + "_total_hours"
+
 	leaves = frappe._dict()
+
+	for d in list_ns_leave:
+		for c_date in daterange(d.from_date, d.to_date):
+			if c_date >= from_date and c_date <= to_date and c_date not in holidays:
+				key = (d.employee, c_date)
+				if not leaves.get(key):
+					leaves[key] = frappe._dict()
+				leaves[key]["employee"] = d.employee
+				leaves[key]["c_date"] = c_date
+				leaves[key]["from_date"] = d.from_date
+				leaves[key]["to_date"] = d.to_date
+				leaves[key]["leave_type"] = leave_type_short_name_ns
+				leaves[key]["leave_type_short_name"] = leave_type_short_name_ns
+				leaves[key]["employee_type"] = d.employee_type
+
 	for d in list_leave:
 		for c_date in daterange(d.from_date, d.to_date):
 			if c_date >= from_date and c_date <= to_date and c_date not in holidays:
@@ -110,6 +142,7 @@ def execute(filters=None):
 			data_sum[key]["designation"] = d.designation
 			data_sum[key]["employee_number"] = d.employee_number
 			data_sum[key]["employee_type"] = d.employee_type
+			data_sum[key]["date_of_joining"] = d.date_of_joining
 			data_sum[key]["total_normal_hours_float"] = 0
 			data_sum[key]["total_ot1_hours_float"] = 0
 			data_sum[key]["total_ot2_hours_float"] = 0
@@ -189,40 +222,77 @@ def execute(filters=None):
 		leave_type_short_name_total_days = leave_type_short_name + "_total_days"
 		leave_type_short_name_total_hours = leave_type_short_name + "_total_hours"
 		
-		if data_sum.get(key):
-			if not data_sum.get(key).get(leave_type_short_name):
-				data_sum[key][leave_type_short_name] = 0
+		if not data_sum.get(key):
+			data_sum[key] = frappe._dict()
 
-			if not data_sum.get(key).get(leave_type_short_name_sat):
-				data_sum[key][leave_type_short_name_sat] = 0
-			
-			if not data_sum.get(key).get(leave_type_short_name_total_days):
-				data_sum[key][leave_type_short_name_total_days] = 0
-			
-			if not data_sum.get(key).get(leave_type_short_name_total_hours):
-				data_sum[key][leave_type_short_name_total_hours] = 0
-			
-			if not data_sum.get(key).get("all_leave_total_hours"):
-				data_sum[key]["all_leave_total_hours"] = 0
-
-			data_sum[key][leave_type_short_name_total_days] +=1
-
-			c_d = c_date.strftime("%d")
-			c_d_nc = c_d + "_" + "N"
-
-			if data_sum[key].get(c_d_nc):
-				data_sum[key][c_d_nc] = "{0} ({1})".format(data_sum[key][c_d_nc],leave_type_short_name)
+			e = frappe.get_doc("Employee", key)
+			if leaves[key_leave].get("employee_type"):
+				employee_type = leaves[key_leave]["employee_type"]
 			else:
-				data_sum[key][c_d_nc] = leave_type_short_name
+				employee_type = ""
+					
+			data_sum[key]["employee"] = e.employee
+			data_sum[key]["employee_name"] = e.employee_name
+			data_sum[key]["department"] = e.department
+			data_sum[key]["designation"] = e.designation
+			data_sum[key]["employee_number"] = e.employee_number
+			data_sum[key]["employee_type"] = employee_type
+			data_sum[key]["date_of_joining"] = e.date_of_joining
+			data_sum[key]["total_normal_hours_float"] = 0
+			data_sum[key]["total_ot1_hours_float"] = 0
+			data_sum[key]["total_ot2_hours_float"] = 0
+			data_sum[key]["total_sun_ot1_hours_float"] = 0
+			data_sum[key]["total_sun_ot2_hours_float"] = 0
+			data_sum[key]["total_total_hours_float"] = 0
+			data_sum[key]["total_breaks_float"] = 0
+			data_sum[key]["total_pregnant_hours_float"] = 0	
+			data_sum[key]["total_short_break_mins_float"] = 0	
+			data_sum[key]["total_short_break_hours_float"] = 0	
+				
 
-			if c_day == "Sat":
-				data_sum[key][leave_type_short_name_sat] +=1
-				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
-				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
-			else:
-				data_sum[key][leave_type_short_name] +=1
-				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours
-				data_sum[key]["all_leave_total_hours"] += one_day_working_hours
+			data_sum[key]["total_support_normal_hours"] = 0
+			data_sum[key]["total_support_ot1_hours"] = 0
+			data_sum[key]["total_support_ot2_hours"] = 0
+			
+			data_sum[key]["total_actual_working_days"] = 0
+
+			data_sum[key]["total_create_product_normal_hours"] = 0
+			data_sum[key]["total_create_product_ot1_hours"] = 0
+			data_sum[key]["total_actual_create_product_ot_hours"] = 0
+
+		if not data_sum.get(key).get(leave_type_short_name):
+			data_sum[key][leave_type_short_name] = 0
+
+		if not data_sum.get(key).get(leave_type_short_name_sat):
+			data_sum[key][leave_type_short_name_sat] = 0
+		
+		if not data_sum.get(key).get(leave_type_short_name_total_days):
+			data_sum[key][leave_type_short_name_total_days] = 0
+		
+		if not data_sum.get(key).get(leave_type_short_name_total_hours):
+			data_sum[key][leave_type_short_name_total_hours] = 0
+		
+		if not data_sum.get(key).get("all_leave_total_hours"):
+			data_sum[key]["all_leave_total_hours"] = 0
+
+		data_sum[key][leave_type_short_name_total_days] +=1
+
+		c_d = c_date.strftime("%d")
+		c_d_nc = c_d + "_" + "N"
+
+		if data_sum[key].get(c_d_nc):
+			data_sum[key][c_d_nc] = "{0} ({1})".format(data_sum[key][c_d_nc],leave_type_short_name)
+		else:
+			data_sum[key][c_d_nc] = leave_type_short_name
+
+		if c_day == "Sat":
+			data_sum[key][leave_type_short_name_sat] +=1
+			data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
+			data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
+		else:
+			data_sum[key][leave_type_short_name] +=1
+			data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours
+			data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 	
 	#holidays
 	leave_type_holiday = "L"
@@ -320,7 +390,13 @@ def get_columns(filters, list_leave_type):
 			"label": _("Emp Type"),
 			"fieldtype": "Data",
 			"width": 100
-		}
+		},
+		{
+			"fieldname": "date_of_joining",
+			"label": _("Date of Joining"),
+			"fieldtype": "Date",
+			"width": 80
+		}		
 	]
 
 	for day in range(filters["total_days_in_month"]):
