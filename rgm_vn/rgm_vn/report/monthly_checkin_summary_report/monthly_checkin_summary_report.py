@@ -200,16 +200,21 @@ def execute(filters=None):
 			data_sum[key]["total_support_ot1_hours"] = supports[key]["total_support_ot1_hours"]
 		if supports.get(key) and supports.get(key).get("total_support_ot2_hours"):
 			data_sum[key]["total_support_ot2_hours"] = supports[key]["total_support_ot2_hours"]
+
+		if data_sum[key]["total_short_break_mins_float"]:
+			data_sum[key]["total_short_break_hours_float"] = truncate(data_sum[key]["total_short_break_mins_float"]/60, 2)
 		
 		#total actual create product
-		data_sum[key]["total_create_product_normal_hours"] = data_sum[key]["total_normal_hours_float"] - data_sum[key]["total_support_normal_hours"]
+		data_sum[key]["total_create_product_normal_hours"] = data_sum[key]["total_normal_hours_float"] \
+			- data_sum[key]["total_support_normal_hours"] \
+			- data_sum[key]["total_short_break_hours_float"]
+
 		data_sum[key]["total_create_product_ot1_hours"] = data_sum[key]["total_ot1_hours_float"] - data_sum[key]["total_support_ot1_hours"]
 		data_sum[key]["total_actual_create_product_ot_hours"] = data_sum[key]["total_create_product_normal_hours"] \
 			+ data_sum[key]["total_create_product_ot1_hours"] \
 			+ data_sum[key]["total_ot2_hours_float"] \
 			+ data_sum[key]["total_sun_ot1_hours_float"] \
-			+ data_sum[key]["total_sun_ot2_hours_float"]
-		
+			+ data_sum[key]["total_sun_ot2_hours_float"]		
 	
 	#count leave
 	for key_leave in leaves:
@@ -367,8 +372,6 @@ def execute(filters=None):
 			if not data_sum.get(employee).get("all_leave_total_hours"):
 				data_sum[employee]["all_leave_total_hours"] = 0
 
-		if data_sum[employee]["total_short_break_mins_float"]:
-			data_sum[employee]["total_short_break_hours_float"] = truncate(data_sum[employee]["total_short_break_mins_float"]/60, 2)
 		result.append(data_sum[employee])
 
 	return columns, result
