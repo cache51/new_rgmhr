@@ -345,6 +345,28 @@ def execute(filters=None):
 					data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 
 	for employee in data_sum:
+		for leave_type in list_leave_type:
+			#set default = 0
+			_leave_type = leave_type.leave_type_short_name
+			_leave_type_sat = _leave_type + "-"
+			_leave_type_total_days = _leave_type + "_total_days"
+			_leave_type_total_hours = _leave_type + "_total_hours"
+
+			if not data_sum.get(employee).get(_leave_type):
+				data_sum[employee][_leave_type] = 0
+
+			if not data_sum.get(employee).get(_leave_type_sat):
+				data_sum[employee][_leave_type_sat] = 0
+			
+			if not data_sum.get(employee).get(_leave_type_total_days):
+				data_sum[employee][_leave_type_total_days] = 0
+			
+			if not data_sum.get(employee).get(_leave_type_total_hours):
+				data_sum[employee][_leave_type_total_hours] = 0
+			
+			if not data_sum.get(employee).get("all_leave_total_hours"):
+				data_sum[employee]["all_leave_total_hours"] = 0
+
 		if data_sum[employee]["total_short_break_mins_float"]:
 			data_sum[employee]["total_short_break_hours_float"] = truncate(data_sum[employee]["total_short_break_mins_float"]/60, 2)
 		result.append(data_sum[employee])
