@@ -47,11 +47,62 @@ def execute(filters=None):
 	supports = frappe._dict()
 	for d in list_support:
 		supports[d.employee] = frappe._dict({
-			"posting_date": d.posting_date,
 			"total_support_normal_hours": d.total_support_normal_hours,
 			"total_support_ot1_hours": d.total_support_ot1_hours,
 			"total_support_ot2_hours": d.total_support_ot2_hours
 		})
+	
+	#get list working Hours
+	list_working = frappe.db.sql("""SELECT s.employee, s.posting_date as c_date , s.normal_hours, s.ot1_hours, s.ot2_hours,
+			e.employee_name, e.department, e.designation, e.employee_number, e.date_of_joining
+		FROM `tabEmployee Working Hours` s
+		LEFT JOIN `tabEmployee` e ON e.name = s.employee
+		WHERE s.posting_date >= %(first_day)s AND s.posting_date <= %(last_day)s
+	""", {
+		"first_day" : filters.first_day,
+		"last_day" : filters.last_day,
+	}, as_dict=1, debug=0)
+
+	for d in list_working:
+		working = frappe._dict()
+		working["employee"] = d.employee
+		working["checkin_type"] = "CT"
+		working["c_date"] = d.c_date
+		working["employee_name"] = d.employee_name
+		working["department"] = d.department
+		working["designation"] = d.designation
+		working["employee_number"] = d.employee_number
+		working["employee_type"] = ""
+		working["date_of_joining"] = d.date_of_joining		
+		working["breaks_float"] = 0
+		working["pregnant_hours_float"] = 0
+		working["short_break_mins_float"] = 0
+
+		working["normal_hours_float"] = d.normal_hours
+		working["ot1_hours_float"] = d.ot1_hours
+		working["ot2_hours_float"] = d.ot2_hours
+
+		working["total_hours_float"] = working["normal_hours_float"] + working["ot1_hours_float"] + working["ot2_hours_float"]
+
+		c_day =  working["c_date"].strftime("%a")
+		if c_day == "Sat":
+			shift = "saturday"
+		elif c_day == "Sun":
+			shift = "sunday"
+		else:
+			shift = "weekday"
+
+		if shift == "sunday": 
+			working["sun_ot1_hours_float"] = working["ot1_hours_float"]
+			working["sun_ot2_hours_float"] = working["ot2_hours_float"]
+			working["ot1_hours_float"] = 0
+			working["ot2_hours_float"] = 0
+		else:
+			working["sun_ot1_hours_float"] = 0
+			working["sun_ot2_hours_float"] = 0
+
+		data.append(working)
+
 	
 	#get list Leave Application
 	list_leave = frappe.db.sql("""SELECT la.employee, la.from_date, la.to_date, la.leave_type, lt.leave_type_short_name
@@ -169,13 +220,23 @@ def execute(filters=None):
 			data_sum[key]["employee_type"] = d.employee_type
 		
 		if c_day != "Sun":
-			data_sum[key][c_d_nc] = d.normal_hours_float
-			data_sum[key][c_d_tc] = d.ot1_hours_float
-			data_sum[key][c_d_ca3] = d.ot2_hours_float
+			if d.get("checkin_type"):
+				data_sum[key][c_d_nc] = "{0} ({1})".format(d.normal_hours_float,d["checkin_type"]) 
+				data_sum[key][c_d_tc] = "{0} ({1})".format(d.ot1_hours_float,d["checkin_type"])
+				data_sum[key][c_d_ca3] = "{0} ({1})".format(d.ot2_hours_float,d["checkin_type"])
+			else:
+				data_sum[key][c_d_nc] = d.normal_hours_float
+				data_sum[key][c_d_tc] = d.ot1_hours_float
+				data_sum[key][c_d_ca3] = d.ot2_hours_float
 		else:
-			data_sum[key][c_d_nc] = d.normal_hours_float
-			data_sum[key][c_d_tc] = d.sun_ot1_hours_float
-			data_sum[key][c_d_ca3] = d.sun_ot2_hours_float
+			if d.get("checkin_type"):
+				data_sum[key][c_d_nc] = "{0} ({1})".format(d.normal_hours_float,d["checkin_type"]) 
+				data_sum[key][c_d_tc] = "{0} ({1})".format(d.sun_ot1_hours_float,d["checkin_type"])
+				data_sum[key][c_d_ca3] = "{0} ({1})".format(d.sun_ot2_hours_float,d["checkin_type"])
+			else:
+				data_sum[key][c_d_nc] = d.normal_hours_float
+				data_sum[key][c_d_tc] = d.sun_ot1_hours_float
+				data_sum[key][c_d_ca3] = d.sun_ot2_hours_float
 		
 		data_sum[key]["total_normal_hours_float"] += d.normal_hours_float
 		data_sum[key]["total_ot1_hours_float"] += d.ot1_hours_float
@@ -214,8 +275,8 @@ def execute(filters=None):
 			+ data_sum[key]["total_create_product_ot1_hours"] \
 			+ data_sum[key]["total_ot2_hours_float"] \
 			+ data_sum[key]["total_sun_ot1_hours_float"] \
-			+ data_sum[key]["total_sun_ot2_hours_float"]		
-	
+			+ data_sum[key]["total_sun_ot2_hours_float"]	
+
 	#count leave
 	for key_leave in leaves:
 		key =  leaves[key_leave]["employee"]
