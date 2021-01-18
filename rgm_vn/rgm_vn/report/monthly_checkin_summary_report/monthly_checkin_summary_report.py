@@ -52,56 +52,73 @@ def execute(filters=None):
 			"total_support_ot2_hours": d.total_support_ot2_hours
 		})
 	
+	#get holidays
+	holidays = []
+	if data:
+		if filters.company == "RGM DaNang":
+			holiday_list = "{0} VN Holidays".format(filters.year)
+		else:			
+			holiday_list = get_holiday_list_for_employee(data[0]["employee"])
+
+		holidays = [d.holiday_date for d in frappe.db.sql("""select holiday_date from `tabHoliday` h1, `tabHoliday List` h2
+			where h1.parent = h2.name and h1.holiday_date between %s and %s
+			and h2.name = %s""", (from_date, to_date, holiday_list), as_dict=1, debug=0)]
+
 	#get list working Hours
-	list_working = frappe.db.sql("""SELECT s.employee, s.posting_date as c_date , s.normal_hours, s.ot1_hours, s.ot2_hours,
+	list_working = frappe.db.sql("""SELECT s.employee, s.from_date, s.to_date, s.normal_hours, s.ot1_hours, s.ot2_hours,
 			e.employee_name, e.department, e.designation, e.employee_number, e.date_of_joining
 		FROM `tabEmployee Working Hours` s
 		LEFT JOIN `tabEmployee` e ON e.name = s.employee
-		WHERE s.posting_date >= %(first_day)s AND s.posting_date <= %(last_day)s
+		WHERE (from_date between %(from_date)s and %(to_date)s
+				or to_date between %(from_date)s and %(to_date)s
+				or (from_date < %(from_date)s and to_date > %(to_date)s))
 	""", {
-		"first_day" : filters.first_day,
-		"last_day" : filters.last_day,
+		"from_date" : from_date,
+		"to_date" : to_date,
 	}, as_dict=1, debug=0)
 
 	for d in list_working:
-		working = frappe._dict()
-		working["employee"] = d.employee
-		working["checkin_type"] = "CT"
-		working["c_date"] = d.c_date
-		working["employee_name"] = d.employee_name
-		working["department"] = d.department
-		working["designation"] = d.designation
-		working["employee_number"] = d.employee_number
-		working["employee_type"] = ""
-		working["date_of_joining"] = d.date_of_joining		
-		working["breaks_float"] = 0
-		working["pregnant_hours_float"] = 0
-		working["short_break_mins_float"] = 0
+		for c_date in daterange(d.from_date, d.to_date):
+			if c_date >= from_date and c_date <= to_date and c_date:
+				frappe.errprint(c_date)
+				working = frappe._dict()
+				working["employee"] = d.employee
+				working["checkin_type"] = "CT"
+				working["c_date"] = c_date
+				working["employee_name"] = d.employee_name
+				working["department"] = d.department
+				working["designation"] = d.designation
+				working["employee_number"] = d.employee_number
+				working["employee_type"] = ""
+				working["date_of_joining"] = d.date_of_joining		
+				working["breaks_float"] = 0
+				working["pregnant_hours_float"] = 0
+				working["short_break_mins_float"] = 0
 
-		working["normal_hours_float"] = d.normal_hours
-		working["ot1_hours_float"] = d.ot1_hours
-		working["ot2_hours_float"] = d.ot2_hours
+				working["normal_hours_float"] = d.normal_hours
+				working["ot1_hours_float"] = d.ot1_hours
+				working["ot2_hours_float"] = d.ot2_hours
 
-		working["total_hours_float"] = working["normal_hours_float"] + working["ot1_hours_float"] + working["ot2_hours_float"]
+				working["total_hours_float"] = working["normal_hours_float"] + working["ot1_hours_float"] + working["ot2_hours_float"]
 
-		c_day =  working["c_date"].strftime("%a")
-		if c_day == "Sat":
-			shift = "saturday"
-		elif c_day == "Sun":
-			shift = "sunday"
-		else:
-			shift = "weekday"
+				c_day = working["c_date"].strftime("%a")
+				if c_day == "Sat":
+					shift = "saturday"
+				elif c_day == "Sun":
+					shift = "sunday"
+				else:
+					shift = "weekday"
 
-		if shift == "sunday": 
-			working["sun_ot1_hours_float"] = working["ot1_hours_float"]
-			working["sun_ot2_hours_float"] = working["ot2_hours_float"]
-			working["ot1_hours_float"] = 0
-			working["ot2_hours_float"] = 0
-		else:
-			working["sun_ot1_hours_float"] = 0
-			working["sun_ot2_hours_float"] = 0
-
-		data.append(working)
+				if shift == "sunday": 
+					working["sun_ot1_hours_float"] = working["ot1_hours_float"]
+					working["sun_ot2_hours_float"] = working["ot2_hours_float"]
+					working["ot1_hours_float"] = 0
+					working["ot2_hours_float"] = 0
+				else:
+					working["sun_ot1_hours_float"] = 0
+					working["sun_ot2_hours_float"] = 0
+				frappe.errprint(working)
+				data.append(working)
 
 	
 	#get list Leave Application
@@ -116,17 +133,7 @@ def execute(filters=None):
 		"to_date" : to_date,
 	}, as_dict=1, debug=0)
 
-	#get holidays
-	holidays = []
-	if data:
-		if filters.company == "RGM DaNang":
-			holiday_list = "{0} VN Holidays".format(filters.year)
-		else:			
-			holiday_list = get_holiday_list_for_employee(data[0]["employee"])
-
-		holidays = [d.holiday_date for d in frappe.db.sql("""select holiday_date from `tabHoliday` h1, `tabHoliday List` h2
-			where h1.parent = h2.name and h1.holiday_date between %s and %s
-			and h2.name = %s""", (from_date, to_date, holiday_list), as_dict=1, debug=0)]
+	
 
 	#get list Maternity Leave
 	list_ns_leave = frappe.db.sql("""SELECT p.employee, p.ns_from_date as from_date, p.ns_to_date as to_date, p.type as employee_type

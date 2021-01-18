@@ -7,4 +7,6 @@ from __future__ import unicode_literals
 from frappe.model.document import Document
 
 class EmployeeWorkingHours(Document):
-	pass
+	def validate(self):
+		if self.from_date and (not self.to_date or self.to_date < self.from_date):
+			self.to_date = self.from_date
