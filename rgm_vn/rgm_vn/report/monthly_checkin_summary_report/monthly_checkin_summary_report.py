@@ -235,6 +235,13 @@ def execute(filters=None):
 			
 			data_sum[key]["total_actual_working_days"] = 0
 
+			data_sum[key]["total_working_normal_hours_float"] = 0
+			data_sum[key]["total_working_ot1_hours_float"] = 0
+			data_sum[key]["total_working_ot2_hours_float"] = 0
+			data_sum[key]["total_working_sun_ot1_hours_float"] = 0
+			data_sum[key]["total_working_sun_ot2_hours_float"] = 0
+			data_sum[key]["total_ct_days"] = 0			
+
 			data_sum[key]["total_create_product_normal_hours"] = 0
 			data_sum[key]["total_create_product_ot1_hours"] = 0
 			data_sum[key]["total_actual_create_product_ot_hours"] = 0
@@ -268,6 +275,15 @@ def execute(filters=None):
 		data_sum[key]["total_sun_ot2_hours_float"] += d.sun_ot2_hours_float
 		data_sum[key]["total_total_hours_float"] += d.total_hours_float
 		data_sum[key]["total_breaks_float"] += d.breaks_float
+
+		if d.get("checkin_type") and d["checkin_type"] == "CT":
+			data_sum[key]["total_working_normal_hours_float"] += d.normal_hours_float
+			data_sum[key]["total_working_ot1_hours_float"] += d.ot1_hours_float
+			data_sum[key]["total_working_ot2_hours_float"] += d.ot2_hours_float
+			data_sum[key]["total_working_sun_ot1_hours_float"] += d.sun_ot1_hours_float
+			data_sum[key]["total_working_sun_ot2_hours_float"] += d.sun_ot2_hours_float 
+			data_sum[key]["total_ct_days"] += 1
+
 
 		if flt(d.pregnant_hours_float) > 0:
 			data_sum[key]["total_pregnant_hours_float"] += d.pregnant_hours_float
@@ -653,6 +669,49 @@ def get_columns(filters, list_leave_type):
 			"precision": 2,
 			"width": 140
 		},
+		#begin Employee Working Hours
+		{
+			"fieldname": "total_working_normal_hours_float",
+			"label": _("CT Normal Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_working_ot1_hours_float",
+			"label": _("CT OT1 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_working_ot2_hours_float",
+			"label": _("CT OT2 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_working_sun_ot1_hours_float",
+			"label": _("CT Sun OT1 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_working_sun_ot2_hours_float",
+			"label": _("CT Sun OT2 Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_ct_days",
+			"label": _("CT (total days)"),
+			"fieldtype": "Int",
+			"width": 140
+		},
+		# end Employee Working Hours
 		{
 			"fieldname": "total_actual_working_days",
 			"label": _("Actual Working (total days)"),
