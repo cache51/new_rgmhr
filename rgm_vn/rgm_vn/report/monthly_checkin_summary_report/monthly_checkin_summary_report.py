@@ -63,6 +63,23 @@ def execute(filters=None):
 		holidays = [d.holiday_date for d in frappe.db.sql("""select holiday_date from `tabHoliday` h1, `tabHoliday List` h2
 			where h1.parent = h2.name and h1.holiday_date between %s and %s
 			and h2.name = %s""", (from_date, to_date, holiday_list), as_dict=1, debug=0)]
+	
+	#get total_full_normal_hours_float
+	total_full_normal_hours_float = 0
+	for c_date in daterange(from_date,to_date):
+		if c_date not in holidays:
+			c_day = c_date.strftime("%a")
+			if c_day == "Sat":
+				shift = "saturday"
+			elif c_day == "Sun":
+				shift = "sunday"
+			else:
+				shift = "weekday"
+			
+			if shift == "weekday":
+				total_full_normal_hours_float += one_day_working_hours
+			if shift == "saturday":
+				total_full_normal_hours_float += sat_day_working_hours
 
 	#get list working Hours
 	list_working = frappe.db.sql("""SELECT s.employee, s.from_date, s.to_date, s.normal_hours, s.ot1_hours, s.ot2_hours,
@@ -80,7 +97,6 @@ def execute(filters=None):
 	for d in list_working:
 		for c_date in daterange(d.from_date, d.to_date):
 			if c_date >= from_date and c_date <= to_date and c_date:
-				frappe.errprint(c_date)
 				working = frappe._dict()
 				working["employee"] = d.employee
 				working["checkin_type"] = "CT"
@@ -117,7 +133,6 @@ def execute(filters=None):
 				else:
 					working["sun_ot1_hours_float"] = 0
 					working["sun_ot2_hours_float"] = 0
-				frappe.errprint(working)
 				data.append(working)
 
 	
@@ -211,6 +226,7 @@ def execute(filters=None):
 			data_sum[key]["total_pregnant_hours_float"] = 0	
 			data_sum[key]["total_short_break_mins_float"] = 0	
 			data_sum[key]["total_short_break_hours_float"] = 0	
+			data_sum[key]["total_break_in_out_hours_float"] = 0
 				
 
 			data_sum[key]["total_support_normal_hours"] = 0
@@ -439,6 +455,16 @@ def execute(filters=None):
 			
 			if not data_sum.get(employee).get("all_leave_total_hours"):
 				data_sum[employee]["all_leave_total_hours"] = 0
+			
+			if not data_sum.get(employee).get("total_normal_hours_float"):
+				data_sum[employee]["total_normal_hours_float"] = 0
+			
+			if not data_sum.get(employee).get("total_break_in_out_hours_float"):
+				data_sum[employee]["total_break_in_out_hours_float"] = 0
+		
+		data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float \
+			- data_sum[employee]["total_normal_hours_float"] \
+			- data_sum[employee]["all_leave_total_hours"]
 
 		result.append(data_sum[employee])
 
@@ -595,6 +621,13 @@ def get_columns(filters, list_leave_type):
 		{
 			"fieldname": "total_short_break_hours_float",
 			"label": _("Short Break Hours"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
+		{
+			"fieldname": "total_break_in_out_hours_float",
+			"label": _("Break in-out (total hours)"),
 			"fieldtype": "Float",
 			"precision": 2,
 			"width": 140
