@@ -534,14 +534,15 @@ def get_columns(filters, list_leave_type):
 		}		
 	]
 
-	for day in range(filters["total_days_in_month"]):
-		col_day = '{:02d}'.format(day+1)
+	for c_date in daterange(filters["first_day"], filters["last_day"]):
+		day = c_date.strftime("%d")
+		weekday_name = c_date.strftime("%a")
 		for total in ["N","OT1","OT2"]:
 			col = {
-				"fieldname": col_day+"_"+total,
-				"label": col_day+" "+total,
+				"fieldname": "{0}_{1}".format(day, total),
+				"label": "{0} {1} {2}".format(day, total, weekday_name),
 				"fieldtype": "Data",
-				"width": 70
+				"width": 90
 			}
 			columns.append(col)
 	
