@@ -13,6 +13,10 @@ def get_data():
 				{
 					"type": "doctype",
 					"name": "Employee Support Hours"
+				},
+				{
+					"type": "doctype",
+					"name": "Employee Working Hours"
 				}
 			]
 		},

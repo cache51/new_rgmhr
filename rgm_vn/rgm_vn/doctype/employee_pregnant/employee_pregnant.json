@@ -8,12 +8,15 @@
  "field_order": [
   "naming_series",
   "employee",
+  "employee_number",
   "employee_name",
   "department",
   "column_break_4",
   "from_date",
   "to_date",
   "type",
+  "ns_from_date",
+  "ns_to_date",
   "sect_1",
   "remark"
  ],
@@ -28,6 +31,7 @@
    "fieldname": "employee",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Employee",
    "options": "Employee",
    "reqd": 1
@@ -44,6 +48,7 @@
    "fieldname": "department",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Department",
    "options": "Department",
    "read_only": 1
@@ -80,11 +85,29 @@
    "fieldname": "type",
    "fieldtype": "Select",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Type",
    "options": "Pregnant\nBaby"
+  },
+  {
+   "fieldname": "ns_from_date",
+   "fieldtype": "Date",
+   "label": "Maternity Leave From Date"
+  },
+  {
+   "fieldname": "ns_to_date",
+   "fieldtype": "Date",
+   "label": "Maternity Leave To Date"
+  },
+  {
+   "fetch_from": "employee.employee_number",
+   "fieldname": "employee_number",
+   "fieldtype": "Read Only",
+   "in_list_view": 1,
+   "label": "Employee Number"
   }
  ],
- "modified": "2020-10-23 11:33:39.474350",
+ "modified": "2021-01-11 10:54:00.995996",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Employee Pregnant",
