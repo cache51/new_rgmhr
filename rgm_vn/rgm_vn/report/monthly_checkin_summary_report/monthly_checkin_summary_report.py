@@ -32,14 +32,19 @@ def execute(filters=None):
 
 	from_date = filters.first_day
 	to_date = filters.last_day
-
+	
+	#filter by employee
+	condition_employee = ""
+	if filters.get("employee"): 
+		condition_employee = """ and e.employee = "{}" """.format(filters.get("employee"))
+		
 	#get list Support Hours
-	list_support = frappe.db.sql("""SELECT s.employee, s.posting_date, SUM(s.normal_hours) as total_support_normal_hours,
-			SUM(s.ot1_hours) as total_support_ot1_hours , SUM(s.ot2_hours) as total_support_ot2_hours
-		FROM `tabEmployee Support Hours` s
-		WHERE s.posting_date >= %(first_day)s AND s.posting_date <= %(last_day)s
-		GROUP BY s.employee
-	""", {
+	list_support = frappe.db.sql("""SELECT e.employee, e.posting_date, SUM(e.normal_hours) as total_support_normal_hours,
+			SUM(e.ot1_hours) as total_support_ot1_hours , SUM(e.ot2_hours) as total_support_ot2_hours
+		FROM `tabEmployee Support Hours` e
+		WHERE e.posting_date >= %(first_day)s AND e.posting_date <= %(last_day)s {condition_employee}
+		GROUP BY e.employee
+	""".format(condition_employee=condition_employee), {
 		"first_day" : filters.first_day,
 		"last_day" : filters.last_day,
 	}, as_dict=1, debug=0)
@@ -88,8 +93,8 @@ def execute(filters=None):
 		LEFT JOIN `tabEmployee` e ON e.name = s.employee
 		WHERE (from_date between %(from_date)s and %(to_date)s
 				or to_date between %(from_date)s and %(to_date)s
-				or (from_date < %(from_date)s and to_date > %(to_date)s))
-	""", {
+				or (from_date < %(from_date)s and to_date > %(to_date)s)) {condition_employee}
+	""".format(condition_employee=condition_employee), {
 		"from_date" : from_date,
 		"to_date" : to_date,
 	}, as_dict=1, debug=0)
@@ -137,13 +142,13 @@ def execute(filters=None):
 
 	
 	#get list Leave Application
-	list_leave = frappe.db.sql("""SELECT la.employee, la.from_date, la.to_date, la.leave_type, lt.leave_type_short_name
-		FROM `tabLeave Application` la
-		JOIN `tabLeave Type` lt ON la.leave_type = lt.name
-		WHERE la.docstatus=1 and (from_date between %(from_date)s and %(to_date)s
+	list_leave = frappe.db.sql("""SELECT e.employee, e.from_date, e.to_date, e.leave_type, lt.leave_type_short_name
+		FROM `tabLeave Application` e
+		JOIN `tabLeave Type` lt ON e.leave_type = lt.name
+		WHERE e.docstatus=1 and (from_date between %(from_date)s and %(to_date)s
 				or to_date between %(from_date)s and %(to_date)s
-				or (from_date < %(from_date)s and to_date > %(to_date)s))
-	""", {
+				or (from_date < %(from_date)s and to_date > %(to_date)s)) {condition_employee}
+	""".format(condition_employee=condition_employee), {
 		"from_date" : from_date,
 		"to_date" : to_date,
 	}, as_dict=1, debug=0)
@@ -151,12 +156,12 @@ def execute(filters=None):
 	
 
 	#get list Maternity Leave
-	list_ns_leave = frappe.db.sql("""SELECT p.employee, p.ns_from_date as from_date, p.ns_to_date as to_date, p.type as employee_type
-		FROM `tabEmployee Pregnant` p
+	list_ns_leave = frappe.db.sql("""SELECT e.employee, e.ns_from_date as from_date, e.ns_to_date as to_date, e.type as employee_type
+		FROM `tabEmployee Pregnant` e
 		WHERE (ns_from_date between %(ns_from_date)s and %(ns_to_date)s
 				or ns_to_date between %(ns_from_date)s and %(ns_to_date)s
-				or (ns_from_date < %(ns_from_date)s and ns_to_date > %(ns_to_date)s))
-	""", {
+				or (ns_from_date < %(ns_from_date)s and ns_to_date > %(ns_to_date)s)) {condition_employee}
+	""".format(condition_employee=condition_employee), {
 		"ns_from_date" : filters.first_day,
 		"ns_to_date" : filters.last_day,
 	}, as_dict=1, debug=0)
