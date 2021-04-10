@@ -176,7 +176,7 @@ def execute(filters=None):
 
 	for d in list_ns_leave:
 		for c_date in daterange(d.from_date, d.to_date):
-			if c_date >= from_date and c_date <= to_date and c_date not in holidays:
+			if c_date >= from_date and c_date <= to_date and c_date>=d.from_date and c_date<=d.to_date:
 				key = (d.employee, c_date)
 				if not leaves.get(key):
 					leaves[key] = frappe._dict()
@@ -415,6 +415,15 @@ def execute(filters=None):
 			
 			key =  employee
 			c_day =  c_date.strftime("%a")
+			
+			#validate holiday < date_of_joining
+			if c_date < data_sum[key]["date_of_joining"]:
+				continue
+			
+			#validate holiday not in NS
+			key_leave = (employee, getdate(c_date))
+			if leaves.get(key_leave) and leaves[key_leave]["leave_type"] == "NS":
+				continue
 
 			if c_day != "Sun":
 				if not data_sum.get(key):
