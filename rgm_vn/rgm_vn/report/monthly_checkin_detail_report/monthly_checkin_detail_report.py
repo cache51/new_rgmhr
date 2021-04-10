@@ -655,10 +655,10 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					c_time_float = d.c_time_float					
 					if c_time_float - c_time_float_old > 0.083:
 						if c_time_float >= morning_duty_in_from_float and c_time_float <= lunch_out_float and d.c_name != key_data[key]["duty_in_name"] and d.c_name != key_data[key]["lunch_out_name"]:
-							if c_time_float - key_data[key]["duty_in_float"] > 0.083 and key_data[key]["lunch_out_float"] - c_time_float >  0.083:
+							if  key_data[key].get("duty_in_float") and key_data[key].get("lunch_out_float") and c_time_float - key_data[key]["duty_in_float"] > 0.083 and key_data[key]["lunch_out_float"] - c_time_float >  0.083:
 								len_checkin_duty_in += 1
 						if c_time_float >= evening_duty_out_from_float and c_time_float <= evening_duty_out_to_float and d.c_name != key_data[key]["lunch_in_name"] and d.c_name != key_data[key]["duty_out_name"]:
-							if c_time_float - key_data[key]["lunch_in_float"] > 0.083 and key_data[key]["duty_out_float"] - c_time_float >  0.083:
+							if key_data[key].get("lunch_in_float") and key_data[key].get("duty_out_float") and c_time_float - key_data[key]["lunch_in_float"] > 0.083 and key_data[key]["duty_out_float"] - c_time_float >  0.083:
 								len_checkin_duty_out += 1
 					c_time_float_old = c_time_float
 				
