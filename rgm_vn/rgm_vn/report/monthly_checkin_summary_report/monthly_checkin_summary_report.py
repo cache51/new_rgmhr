@@ -19,6 +19,9 @@ def execute(filters=None):
 	
 	one_day_working_hours = 8.75
 	sat_day_working_hours = 4.25
+
+	one_day_working_hours_old = 8.25
+	sat_day_working_hours_old = 4
 	
 	conditions, filters = get_conditions(filters)
 
@@ -71,6 +74,7 @@ def execute(filters=None):
 	
 	#get total_full_normal_hours_float
 	total_full_normal_hours_float = 0
+	total_full_normal_hours_float_old = 0
 	for c_date in daterange(from_date,to_date):
 		if c_date not in holidays:
 			c_day = c_date.strftime("%a")
@@ -83,8 +87,10 @@ def execute(filters=None):
 			
 			if shift == "weekday":
 				total_full_normal_hours_float += one_day_working_hours
+				total_full_normal_hours_float_old += one_day_working_hours_old
 			if shift == "saturday":
 				total_full_normal_hours_float += sat_day_working_hours
+				total_full_normal_hours_float_old += sat_day_working_hours_old
 
 	#get list working Hours
 	list_working = frappe.db.sql("""SELECT s.employee, s.from_date, s.to_date, s.normal_hours, s.ot1_hours, s.ot2_hours,
@@ -176,7 +182,7 @@ def execute(filters=None):
 
 	for d in list_ns_leave:
 		for c_date in daterange(d.from_date, d.to_date):
-			if c_date >= from_date and c_date <= to_date and c_date>=d.from_date and c_date<=d.to_date:
+			if c_date >= from_date and c_date <= to_date and c_date>=d.from_date and c_date<=d.to_date and c_date not in holidays:
 				key = (d.employee, c_date)
 				if not leaves.get(key):
 					leaves[key] = frappe._dict()
@@ -331,6 +337,10 @@ def execute(filters=None):
 		leave_type_short_name_sat = leave_type_short_name + "-"
 		leave_type_short_name_total_days = leave_type_short_name + "_total_days"
 		leave_type_short_name_total_hours = leave_type_short_name + "_total_hours"
+
+		# not count holiday
+		if leave_type_short_name == "L":
+			continue
 		
 		if not data_sum.get(key):
 			data_sum[key] = frappe._dict()
@@ -397,12 +407,20 @@ def execute(filters=None):
 
 		if c_day == "Sat":
 			data_sum[key][leave_type_short_name_sat] +=1
-			data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
-			data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
+			if data_sum[key]["employee_type"] == "Old": 
+				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours_old
+				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_old
+			else:
+				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
+				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
 		else:
 			data_sum[key][leave_type_short_name] +=1
-			data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours
-			data_sum[key]["all_leave_total_hours"] += one_day_working_hours
+			if data_sum[key]["employee_type"] == "Old":
+				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours_old
+				data_sum[key]["all_leave_total_hours"] += one_day_working_hours_old
+			else:
+				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours
+				data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 	
 	#holidays
 	leave_type_holiday = "L"
@@ -456,12 +474,20 @@ def execute(filters=None):
 
 				if c_day == "Sat":
 					data_sum[key][leave_type_holiday_sat] +=1
-					data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours
-					data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
+					if data_sum[key]["employee_type"] == "Old":
+						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours_old
+						# data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_old
+					else:
+						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours
+						# data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
 				else:
 					data_sum[key][leave_type_holiday] +=1
-					data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours
-					data_sum[key]["all_leave_total_hours"] += one_day_working_hours
+					if data_sum[key]["employee_type"] == "Old":
+						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours_old
+						# data_sum[key]["all_leave_total_hours"] += one_day_working_hours_old
+					else:
+						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours
+						# data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 
 	for employee in data_sum:
 		for leave_type in list_leave_type:
@@ -492,9 +518,14 @@ def execute(filters=None):
 			if not data_sum.get(employee).get("total_break_in_out_hours_float"):
 				data_sum[employee]["total_break_in_out_hours_float"] = 0
 		
-		data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float \
-			- data_sum[employee]["total_normal_hours_float"] \
-			- data_sum[employee]["all_leave_total_hours"]
+		if data_sum[employee]["employee_type"] == "Old":
+			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float_old \
+				- data_sum[employee]["total_normal_hours_float"] \
+				- data_sum[employee]["all_leave_total_hours"]
+		else:
+			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float \
+				- data_sum[employee]["total_normal_hours_float"] \
+				- data_sum[employee]["all_leave_total_hours"]
 
 		result.append(data_sum[employee])
 
