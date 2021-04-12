@@ -409,6 +409,7 @@ def execute(filters=None):
 
 		if data_sum[key].get(c_d_nc):
 			data_sum[key][c_d_nc] = "{0} ({1})".format(data_sum[key][c_d_nc],leave_type_short_name)
+			data_sum[key]["error"] = "@"
 		else:
 			data_sum[key][c_d_nc] = leave_type_short_name
 
@@ -482,6 +483,7 @@ def execute(filters=None):
 
 				if data_sum[key].get(c_d_nc):
 					data_sum[key][c_d_nc] = "{0} ({1})".format(data_sum[key][c_d_nc],leave_type_holiday)
+					data_sum[key]["error"] = "@"
 				else:
 					data_sum[key][c_d_nc] = leave_type_holiday	
 
@@ -808,7 +810,12 @@ def get_columns(filters, list_leave_type):
 			"precision": 2,
 			"width": 140
 		},
-
+		{
+			"fieldname": "error",
+			"label": _("Error"),
+			"fieldtype": "Data",
+			"width": 80
+		}
 	]	
 	return columns
 
