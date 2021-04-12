@@ -22,6 +22,9 @@ def execute(filters=None):
 
 	one_day_working_hours_old = 8.25
 	sat_day_working_hours_old = 4
+
+	one_day_working_hours_pregnant = 7.75
+	sat_day_working_hours_pregnant = 3.75
 	
 	conditions, filters = get_conditions(filters)
 
@@ -75,6 +78,7 @@ def execute(filters=None):
 	#get total_full_normal_hours_float
 	total_full_normal_hours_float = 0
 	total_full_normal_hours_float_old = 0
+	total_full_normal_hours_float_pregnant = 0
 	for c_date in daterange(from_date,to_date):
 		if c_date not in holidays:
 			c_day = c_date.strftime("%a")
@@ -88,9 +92,12 @@ def execute(filters=None):
 			if shift == "weekday":
 				total_full_normal_hours_float += one_day_working_hours
 				total_full_normal_hours_float_old += one_day_working_hours_old
+				total_full_normal_hours_float_pregnant += one_day_working_hours_pregnant
 			if shift == "saturday":
 				total_full_normal_hours_float += sat_day_working_hours
 				total_full_normal_hours_float_old += sat_day_working_hours_old
+				total_full_normal_hours_float_pregnant += sat_day_working_hours_pregnant
+				
 
 	#get list working Hours
 	list_working = frappe.db.sql("""SELECT s.employee, s.from_date, s.to_date, s.normal_hours, s.ot1_hours, s.ot2_hours,
@@ -410,6 +417,9 @@ def execute(filters=None):
 			if data_sum[key]["employee_type"] == "Old": 
 				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours_old
 				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_old
+			elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby": 
+				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours_pregnant
+				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_pregnant
 			else:
 				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
 				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
@@ -418,6 +428,9 @@ def execute(filters=None):
 			if data_sum[key]["employee_type"] == "Old":
 				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours_old
 				data_sum[key]["all_leave_total_hours"] += one_day_working_hours_old
+			elif data_sum[key]["employee_type"] == "Pregnant"  or data_sum[key]["employee_type"] == "Baby":
+				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours_pregnant
+				data_sum[key]["all_leave_total_hours"] += one_day_working_hours_pregnant
 			else:
 				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours
 				data_sum[key]["all_leave_total_hours"] += one_day_working_hours
@@ -477,6 +490,9 @@ def execute(filters=None):
 					if data_sum[key]["employee_type"] == "Old":
 						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours_old
 						# data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_old
+					elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby":
+						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours_pregnant
+						# data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_pregnant
 					else:
 						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours
 						# data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
@@ -485,6 +501,9 @@ def execute(filters=None):
 					if data_sum[key]["employee_type"] == "Old":
 						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours_old
 						# data_sum[key]["all_leave_total_hours"] += one_day_working_hours_old
+					elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby":
+						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours_pregnant
+						# data_sum[key]["all_leave_total_hours"] += one_day_working_hours_pregnant
 					else:
 						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours
 						# data_sum[key]["all_leave_total_hours"] += one_day_working_hours
@@ -520,6 +539,10 @@ def execute(filters=None):
 		
 		if data_sum[employee]["employee_type"] == "Old":
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float_old \
+				- data_sum[employee]["total_normal_hours_float"] \
+				- data_sum[employee]["all_leave_total_hours"]
+		elif data_sum[employee]["employee_type"] == "Pregnant" or data_sum[employee]["employee_type"] == "Baby":
+			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float_pregnant \
 				- data_sum[employee]["total_normal_hours_float"] \
 				- data_sum[employee]["all_leave_total_hours"]
 		else:
