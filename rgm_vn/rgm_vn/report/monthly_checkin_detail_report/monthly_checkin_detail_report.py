@@ -464,6 +464,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			key_data[key]["employee_number"] = d.employee_number
 			key_data[key]["employee_type"] = ""
 			key_data[key]["date_of_joining"] = d.date_of_joining			
+			key_data[key]["relieving_date"] = d.relieving_date
 			key_data[key]["c_date"] = c_date
 			key_data[key]["c_time"] = c_time
 			key_data[key]["c_time_float"] = c_time_float
@@ -1526,7 +1527,7 @@ def get_columns():
 def get_checkins(conditions, filters):
 
 	query = """Select c.name as c_name, c.employee as employee, e.employee_name, e.employee_number, e.department, e.designation,
-	c.log_type,	date(c.time) as c_date, time(c.time) as c_time, c.checkin_type, e.date_of_joining
+	c.log_type,	date(c.time) as c_date, time(c.time) as c_time, c.checkin_type, e.date_of_joining, e.relieving_date
 	FROM `tabEmployee Checkin` c
 	LEFT JOIN `tabEmployee` e ON  e.name = c.employee
 	WHERE 1 %s

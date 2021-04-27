@@ -101,7 +101,7 @@ def execute(filters=None):
 
 	#get list working Hours
 	list_working = frappe.db.sql("""SELECT s.employee, s.from_date, s.to_date, s.normal_hours, s.ot1_hours, s.ot2_hours,
-			e.employee_name, e.department, e.designation, e.employee_number, e.date_of_joining
+			e.employee_name, e.department, e.designation, e.employee_number, e.date_of_joining, e.relieving_date
 		FROM `tabEmployee Working Hours` s
 		LEFT JOIN `tabEmployee` e ON e.name = s.employee
 		WHERE (from_date between %(from_date)s and %(to_date)s
@@ -125,6 +125,7 @@ def execute(filters=None):
 				working["employee_number"] = d.employee_number
 				working["employee_type"] = ""
 				working["date_of_joining"] = d.date_of_joining		
+				working["relieving_date"] = d.relieving_date
 				working["breaks_float"] = 0
 				working["pregnant_hours_float"] = 0
 				working["short_break_mins_float"] = 0
@@ -234,6 +235,7 @@ def execute(filters=None):
 			data_sum[key]["employee_number"] = d.employee_number
 			data_sum[key]["employee_type"] = d.employee_type
 			data_sum[key]["date_of_joining"] = d.date_of_joining
+			data_sum[key]["relieving_date"] = d.relieving_date
 			data_sum[key]["total_normal_hours_float"] = 0
 			data_sum[key]["total_ot1_hours_float"] = 0
 			data_sum[key]["total_ot2_hours_float"] = 0
@@ -365,6 +367,7 @@ def execute(filters=None):
 			data_sum[key]["employee_number"] = e.employee_number
 			data_sum[key]["employee_type"] = employee_type
 			data_sum[key]["date_of_joining"] = e.date_of_joining
+			data_sum[key]["relieving_date"] = e.relieving_date
 			data_sum[key]["total_normal_hours_float"] = 0
 			data_sum[key]["total_ot1_hours_float"] = 0
 			data_sum[key]["total_ot2_hours_float"] = 0
@@ -449,7 +452,10 @@ def execute(filters=None):
 			c_day =  c_date.strftime("%a")
 			
 			#validate holiday < date_of_joining
-			if c_date < data_sum[key]["date_of_joining"]:
+			if data_sum[key]["date_of_joining"] and c_date < data_sum[key]["date_of_joining"]:
+				continue
+			
+			if data_sum[key]["relieving_date"] and c_date >= data_sum[key]["relieving_date"]:
 				continue
 			
 			#validate holiday not in NS
