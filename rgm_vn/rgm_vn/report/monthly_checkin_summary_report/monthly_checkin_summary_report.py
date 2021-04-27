@@ -23,8 +23,8 @@ def execute(filters=None):
 	one_day_working_hours_old = 8.25
 	sat_day_working_hours_old = 4
 
-	one_day_working_hours_pregnant = 7.75
-	sat_day_working_hours_pregnant = 3.75
+	one_day_working_hours_pregnant = 8.75
+	sat_day_working_hours_pregnant = 4.25
 	
 	conditions, filters = get_conditions(filters)
 
@@ -491,24 +491,24 @@ def execute(filters=None):
 					data_sum[key][leave_type_holiday_sat] +=1
 					if data_sum[key]["employee_type"] == "Old":
 						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours_old
-						# data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_old
+						data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_old
 					elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby":
 						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours_pregnant
-						# data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_pregnant
+						data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_pregnant
 					else:
 						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours
-						# data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
+						data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
 				else:
 					data_sum[key][leave_type_holiday] +=1
 					if data_sum[key]["employee_type"] == "Old":
 						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours_old
-						# data_sum[key]["all_leave_total_hours"] += one_day_working_hours_old
+						data_sum[key]["all_leave_total_hours"] += one_day_working_hours_old
 					elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby":
 						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours_pregnant
-						# data_sum[key]["all_leave_total_hours"] += one_day_working_hours_pregnant
+						data_sum[key]["all_leave_total_hours"] += one_day_working_hours_pregnant
 					else:
 						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours
-						# data_sum[key]["all_leave_total_hours"] += one_day_working_hours
+						data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 
 	for employee in data_sum:
 		for leave_type in list_leave_type:
