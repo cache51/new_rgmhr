@@ -80,7 +80,8 @@ def execute(filters=None):
 	total_full_normal_hours_float_old = 0
 	total_full_normal_hours_float_pregnant = 0
 	for c_date in daterange(from_date,to_date):
-		if c_date not in holidays:
+		# if c_date not in holidays:
+		if True:
 			c_day = c_date.strftime("%a")
 			if c_day == "Sat":
 				shift = "saturday"
