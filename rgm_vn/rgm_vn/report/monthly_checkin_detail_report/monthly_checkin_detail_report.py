@@ -239,7 +239,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			"type": d.type,
 		})
 	
-	#get list Employee Pregnant
+	#get list Employee Old
 	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
 			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR), DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR)) as from_date
 		FROM `tabEmployee` e
@@ -257,6 +257,29 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			"date_of_birth": d.date_of_birth,
 			"from_date": getdate(d.from_date)
 		})
+	
+	#get list Employee Internal Work History
+	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date, h.designation
+		FROM `tabEmployee Internal Work History` h
+		WHERE (h.to_date >= %(first_day)s OR  h.to_date IS NULL) AND h.from_date <= %(last_day)s
+		ORDER BY h.parent, h.from_date
+	""", {
+		"first_day" : filters.first_day,
+		"last_day" : filters.last_day,
+	}, as_dict=1, debug=0)
+
+	work_historys = frappe._dict()
+	for d in list_work_history:
+		work_history = frappe._dict({
+			"from_date": d.from_date,
+			"to_date": d.to_date,
+			"designation": d.designation,
+		})
+		if not work_historys.get(d.employee):
+			work_historys[d.employee] = []
+		work_historys[d.employee].append(work_history)
+
+	frappe.errprint(work_historys)
 		
 	result = []
 
@@ -1192,7 +1215,16 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					
 					if shift == "sunday":
 						check_short_break_mins_float = False
-					if key_data[key]["designation"] not in ["bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ"]:
+					
+					designation = key_data[key]["designation"]
+
+					if work_historys.get(employee):
+						for work_history in work_historys[employee]:
+							if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
+								designation = work_history["designation"]
+								key_data[key]["designation"] = designation
+
+					if designation not in ["bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ"]:
 						check_short_break_mins_float = False
 
 					if check_short_break_mins_float:
