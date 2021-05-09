@@ -191,7 +191,8 @@ def execute(filters=None):
 
 	for d in list_ns_leave:
 		for c_date in daterange(d.from_date, d.to_date):
-			if c_date >= from_date and c_date <= to_date and c_date>=d.from_date and c_date<=d.to_date and c_date not in holidays:
+			c_day = c_date.strftime("%a")
+			if c_date >= from_date and c_date <= to_date and c_date>=d.from_date and c_date<=d.to_date and c_day != "Sun":
 				key = (d.employee, c_date)
 				if not leaves.get(key):
 					leaves[key] = frappe._dict()
@@ -553,7 +554,8 @@ def execute(filters=None):
 		elif data_sum[employee]["employee_type"] == "Pregnant" or data_sum[employee]["employee_type"] == "Baby":
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float_pregnant \
 				- data_sum[employee]["total_normal_hours_float"] \
-				- data_sum[employee]["all_leave_total_hours"]
+				- data_sum[employee]["all_leave_total_hours"] \
+				- data_sum[employee]["total_pregnant_hours_float"]
 		else:
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float \
 				- data_sum[employee]["total_normal_hours_float"] \
