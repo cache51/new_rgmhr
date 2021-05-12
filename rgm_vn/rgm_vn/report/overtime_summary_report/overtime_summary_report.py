@@ -31,6 +31,7 @@ def execute(filters=None):
 		filters["first_day"] = getdate('{0}-01-01'.format(year))
 		filters["last_day"] =  getdate('{0}-12-31'.format(year))
 
+	filters["last_day"] = filters.report_date
 	
 	conditions, filters = get_conditions(filters)
 

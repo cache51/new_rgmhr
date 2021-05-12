@@ -278,8 +278,6 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		if not work_historys.get(d.employee):
 			work_historys[d.employee] = []
 		work_historys[d.employee].append(work_history)
-
-	frappe.errprint(work_historys)
 		
 	result = []
 
