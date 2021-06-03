@@ -65,16 +65,18 @@ def execute(filters=None):
 	
 	#get holidays
 	holidays = []
-	if data:
-		if filters.company == "RGM DaNang":
-			holiday_list = "{0} VN Holidays".format(filters.year)
-		else:			
-			holiday_list = get_holiday_list_for_employee(data[0]["employee"])
+	holiday_list = None
+	
+	if filters.company == "RGM DaNang":
+		holiday_list = "{0} VN Holidays".format(filters.year)
+	elif data:			
+		holiday_list = get_holiday_list_for_employee(data[0]["employee"])
 
+	if holiday_list:
 		holidays = [d.holiday_date for d in frappe.db.sql("""select holiday_date from `tabHoliday` h1, `tabHoliday List` h2
 			where h1.parent = h2.name and h1.holiday_date between %s and %s
 			and h2.name = %s""", (from_date, to_date, holiday_list), as_dict=1, debug=0)]
-	
+
 	#get total_full_normal_hours_float
 	total_full_normal_hours_float = 0
 	total_full_normal_hours_float_old = 0
