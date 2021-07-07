@@ -274,6 +274,9 @@ def execute(filters=None):
 		if d.employee_type:
 			data_sum[key]["employee_type"] = d.employee_type
 		
+		if data_sum[key]["relieving_date"] and c_date >= data_sum[key]["relieving_date"]:
+			data_sum[key]["error"] = "@"
+		
 		if c_day != "Sun":
 			if d.get("checkin_type"):
 				data_sum[key][c_d_nc] = "{0} ({1})".format(d.normal_hours_float,d["checkin_type"]) 
