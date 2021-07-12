@@ -8,7 +8,7 @@ frappe.ui.form.on("Employee", {
 });
 
 const change_naming_series = function(frm){
-    if(frm.doc.company == "RGM DaNang"){
+    if(frm.doc.__islocal && frm.doc.company == "RGM DaNang"){
         frm.set_value("naming_series", "R.#####");
     }
 }
