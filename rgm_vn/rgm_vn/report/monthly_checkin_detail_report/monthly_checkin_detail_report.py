@@ -241,11 +241,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 	
 	#get list Employee Old
 	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
-			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR), DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR)) as from_date
+			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH), DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH)) as from_date
 		FROM `tabEmployee` e
 		WHERE 
-			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL 55 YEAR) <= %(last_day)s)
-			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL 60 YEAR) <= %(last_day)s)
+			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH) <= %(last_day)s)
+			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH) <= %(last_day)s)
 	""", {
 		"last_day" : filters.last_day
 	}, as_dict=1, debug=0)
@@ -1222,7 +1222,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 								designation = work_history["designation"]
 								key_data[key]["designation"] = designation
 
-					if designation not in ["bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ"]:
+					if designation not in ["bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ","LAY DAU NUT","LUON DAY"]:
 						check_short_break_mins_float = False
 
 					if check_short_break_mins_float:

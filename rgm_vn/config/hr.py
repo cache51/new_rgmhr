@@ -48,6 +48,11 @@ def get_data():
 					"name": "Weekly Overtime Summary Report",
 					"doctype": "Employee Checkin"
 				},
+				{
+					"type": "doctype",
+					"label": _("Delete Employee Checkin"),
+					"name": "Delete Employee Checkin",
+				},
 			]
 		},
 		{

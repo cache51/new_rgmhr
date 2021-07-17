@@ -30,10 +30,11 @@ def rename(naming_series="R.#####"):
 		print(employee.name, employee.employee_number)
 
 	frappe.db.sql("""update `tabEmployee` 
-		set naming_series = 'R.#####' 
+		set naming_series = %(naming_series)s, employee = name
 		where employee_number LIKE %(like_employee_number)s  and name != employee_number""",
 		{
-			"like_employee_number" : like_employee_number
+			"like_employee_number" : like_employee_number,
+			"naming_series" : naming_series
 		})
 	
 	print("Done")

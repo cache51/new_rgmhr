@@ -274,6 +274,9 @@ def execute(filters=None):
 		if d.employee_type:
 			data_sum[key]["employee_type"] = d.employee_type
 		
+		if data_sum[key]["relieving_date"] and c_date >= data_sum[key]["relieving_date"]:
+			data_sum[key]["error"] = "@"
+		
 		if c_day != "Sun":
 			if d.get("checkin_type"):
 				data_sum[key][c_d_nc] = "{0} ({1})".format(d.normal_hours_float,d["checkin_type"]) 
@@ -565,6 +568,10 @@ def execute(filters=None):
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float \
 				- data_sum[employee]["total_normal_hours_float"] \
 				- data_sum[employee]["all_leave_total_hours"]
+
+		data_sum[employee]["total_breaks_float"] = truncate(data_sum[employee]["total_breaks_float"], 2)
+		data_sum[employee]["total_short_break_hours_float"] = truncate(data_sum[employee]["total_short_break_hours_float"], 2)
+		data_sum[employee]["total_break_in_out_hours_float"] = truncate(data_sum[employee]["total_break_in_out_hours_float"], 2)
 
 		result.append(data_sum[employee])
 
