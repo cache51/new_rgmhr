@@ -11,6 +11,12 @@ app_color = "grey"
 app_email = "vinhnguyen.t090@gmail.com"
 app_license = "MIT"
 
+jenv = {
+	"methods": [
+		"get_workflow_action_url:frappe.workflow.doctype.workflow_action.workflow_action.get_workflow_action_url"
+	]
+}
+
 fixtures = [
     # {
 	#     "doctype": "Leave Type",
