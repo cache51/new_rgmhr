@@ -1,0 +1,52 @@
+<h1>THÔNG BÁO ĐƠN XIN NGHỈ PHÉP / LEAVE APPLICATION NOTIFICATION</h1>
+    <h3>Chi tiết / Details:</h3>
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <td data-row="1">Tên người lao động / Employee Name</td>
+                <td data-row="1">{{doc.employee_name}}</td>
+            </tr>
+            <tr>
+                <td data-row="1">Mã số / ID</td>
+                <td data-row="1">{{doc.employee}}</td>
+            </tr>
+            <tr>
+                <td data-row="1">Bộ phận / Department</td>
+                <td data-row="1">{{doc.department}}</td>
+            </tr>
+            <tr>
+                <td data-row="2">Loại phép xin nghỉ / Leave Type</td>
+                <td data-row="2">{{doc.leave_type}}</td>
+            </tr>
+            <tr>
+                <td data-row="2">Lý do / Reason</td>
+                <td data-row="2">{{doc.description}}</td>
+            </tr>
+            <tr>
+                <td data-row="3">Từ ngày / From Date</td>
+                <td data-row="3">{{doc.from_date}}</td>
+            </tr>
+            <tr>
+                <td data-row="4">Đến ngày / To Date</td>
+                <td data-row="4">{{doc.to_date}}</td>
+            </tr>
+            <tr>
+                <td data-row="5">Trạng thái / Status</td>
+                <td data-row="5">{{doc.workflow_state}}</td>
+            </tr>
+        </tbody>
+    </table>
+    <div>
+    <br>
+	<div>Leave Application: <a href="{{ frappe.utils.get_url_to_form(doc.doctype, doc.name) }}"> {{doc.name}} </a></div>
+	<p style="margin:2em 0 !important">
+		<a class="btn" style="border:1px solid; border-radius:3px; font-size:12px; padding:7px 10px; text-decoration:none; margin-right:1em" 
+			href="{{ get_workflow_action_url("Reject", doc, doc.leave_approver) }}">
+			Từ chối / Reject
+		</a>
+		<a class="btn" style="border:1px solid; border-radius:3px; font-size:12px; padding:7px 10px; text-decoration:none; margin-right:1em" 
+			href="{{ get_workflow_action_url("Approve", doc, doc.leave_approver) }}">
+			Đồng ý / Approve
+		</a>
+	</p>
+</div>
