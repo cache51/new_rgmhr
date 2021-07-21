@@ -1,0 +1,39 @@
+<h1>Leave Application: Request</h1>
+    <h3>Details:</h3>
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <td data-row="1">Employee</td>
+                <td data-row="1">{{doc.employee_name}}</td>
+            </tr>
+            <tr>
+                <td data-row="2">Leave Type</td>
+                <td data-row="2">{{doc.leave_type}}</td>
+            </tr>
+            <tr>
+                <td data-row="3">From Date</td>
+                <td data-row="3">{{doc.from_date}}</td>
+            </tr>
+            <tr>
+                <td data-row="4">To Date</td>
+                <td data-row="4">{{doc.to_date}}</td>
+            </tr>
+            <tr>
+                <td data-row="5">Status</td>
+                <td data-row="5">{{doc.workflow_state}}</td>
+            </tr>
+        </tbody>
+    </table>
+    <div>
+	<div>Leave Application: <a href="{{ frappe.utils.get_url_to_form(doc.doctype, doc.name) }}"> {{doc.name}} </a></div>
+	<p style="margin:2em 0 !important">
+		<a class="btn" style="border:1px solid; border-radius:3px; font-size:12px; padding:7px 10px; text-decoration:none; margin-right:1em" 
+			href="{{ get_workflow_action_url("Reject", doc, doc.leave_approver) }}">
+			Reject
+		</a>
+		<a class="btn" style="border:1px solid; border-radius:3px; font-size:12px; padding:7px 10px; text-decoration:none; margin-right:1em" 
+			href="{{ get_workflow_action_url("Complete", doc, doc.leave_approver) }}">
+			Complete
+		</a>
+	</p>
+</div>
