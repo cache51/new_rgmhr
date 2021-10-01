@@ -16,20 +16,20 @@ from erpnext.hr.doctype.leave_application.leave_application \
 
 def execute(filters=None):
 	if not filters: filters = {}
-	
-	one_day_working_hours = 8.75
-	sat_day_working_hours = 4.25
 
-	one_day_working_hours_old = 8.25
-	sat_day_working_hours_old = 4
-
-	one_day_working_hours_pregnant = 8.75
-	sat_day_working_hours_pregnant = 4.25
-	
 	conditions, filters = get_conditions(filters)
 
 	filters["total_days_in_month"] = monthrange(cint(filters.year), filters.month)[1]
 	list_leave_type = frappe.get_list('Leave Type', filters={'name': ['LIKE','%RDN']}, fields=['name', 'leave_type_short_name'], order_by="weightage")
+
+	# get settings
+	checkin_settings = frappe.get_doc("Checkin Settings", filters.company)
+	settings_default = get_settings(filters, checkin_settings)
+	
+	settings_days = frappe._dict()
+	for checkin_settings_day in checkin_settings.days:
+		settings_days[checkin_settings_day.from_date] = get_settings(filters, checkin_settings_day)
+
 	
 	columns = get_columns(filters, list_leave_type)
 
@@ -82,6 +82,10 @@ def execute(filters=None):
 	total_full_normal_hours_float_old = 0
 	total_full_normal_hours_float_pregnant = 0
 	for c_date in daterange(from_date,to_date):
+		if settings_days.get(c_date):
+			settings = settings_days[c_date]
+		else:
+			settings = settings_default
 		# if c_date not in holidays:
 		if True:
 			c_day = c_date.strftime("%a")
@@ -92,14 +96,9 @@ def execute(filters=None):
 			else:
 				shift = "weekday"
 			
-			if shift == "weekday":
-				total_full_normal_hours_float += one_day_working_hours
-				total_full_normal_hours_float_old += one_day_working_hours_old
-				total_full_normal_hours_float_pregnant += one_day_working_hours_pregnant
-			if shift == "saturday":
-				total_full_normal_hours_float += sat_day_working_hours
-				total_full_normal_hours_float_old += sat_day_working_hours_old
-				total_full_normal_hours_float_pregnant += sat_day_working_hours_pregnant
+			total_full_normal_hours_float += settings[shift]["off_hours"]
+			total_full_normal_hours_float_old += settings["old_"+shift]["off_hours"]
+			total_full_normal_hours_float_pregnant += settings["pregnant_"+shift]["off_hours"]
 				
 
 	#get list working Hours
@@ -351,6 +350,11 @@ def execute(filters=None):
 		c_date = leaves[key_leave]["c_date"]
 		c_day =  c_date.strftime("%a")
 
+		if settings_days.get(c_date):
+			settings = settings_days[c_date]
+		else:
+			settings = settings_default
+
 		leave_type_short_name_sat = leave_type_short_name + "-"
 		leave_type_short_name_total_days = leave_type_short_name + "_total_days"
 		leave_type_short_name_total_hours = leave_type_short_name + "_total_hours"
@@ -423,29 +427,29 @@ def execute(filters=None):
 			data_sum[key]["error"] = "@"
 		else:
 			data_sum[key][c_d_nc] = leave_type_short_name
-
+		
 		if c_day == "Sat":
+			shift = "saturday"
+		elif c_day == "Sun":
+			shift = "sunday"
+		else:
+			shift = "weekday"
+		
+		if data_sum[key]["employee_type"] == "Old":
+			data_sum[key][leave_type_short_name_total_hours] += settings["old_"+shift]["off_hours"]
+			data_sum[key]["all_leave_total_hours"] += settings["old_"+shift]["off_hours"]
+		elif data_sum[key]["employee_type"] == "Pregnant"  or data_sum[key]["employee_type"] == "Baby":
+			data_sum[key][leave_type_short_name_total_hours] += settings["pregnant_"+shift]["off_hours"]
+			data_sum[key]["all_leave_total_hours"] += settings["pregnant_"+shift]["off_hours"]
+		else:
+			data_sum[key][leave_type_short_name_total_hours] += settings[shift]["off_hours"]
+			data_sum[key]["all_leave_total_hours"] += settings[shift]["off_hours"]
+
+		if shift == "saturday":
 			data_sum[key][leave_type_short_name_sat] +=1
-			if data_sum[key]["employee_type"] == "Old": 
-				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours_old
-				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_old
-			elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby": 
-				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours_pregnant
-				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_pregnant
-			else:
-				data_sum[key][leave_type_short_name_total_hours] += sat_day_working_hours
-				data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
 		else:
 			data_sum[key][leave_type_short_name] +=1
-			if data_sum[key]["employee_type"] == "Old":
-				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours_old
-				data_sum[key]["all_leave_total_hours"] += one_day_working_hours_old
-			elif data_sum[key]["employee_type"] == "Pregnant"  or data_sum[key]["employee_type"] == "Baby":
-				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours_pregnant
-				data_sum[key]["all_leave_total_hours"] += one_day_working_hours_pregnant
-			else:
-				data_sum[key][leave_type_short_name_total_hours] += one_day_working_hours
-				data_sum[key]["all_leave_total_hours"] += one_day_working_hours
+			
 	
 	#holidays
 	leave_type_holiday = "L"
@@ -501,30 +505,29 @@ def execute(filters=None):
 					data_sum[key][c_d_nc] = "{0} ({1})".format(data_sum[key][c_d_nc],leave_type_holiday)
 					data_sum[key]["error"] = "@"
 				else:
-					data_sum[key][c_d_nc] = leave_type_holiday	
-
+					data_sum[key][c_d_nc] = leave_type_holiday
+				
 				if c_day == "Sat":
+					 shift= "saturday"
+				elif c_day == "Sun":
+					shift = "sunday"
+				else:
+					shift = "weekday"
+
+				if data_sum[key]["employee_type"] == "Old":
+					data_sum[key][leave_type_holiday_total_hours] += settings["old_"+shift]["off_hours"]
+					data_sum[key]["all_leave_total_hours"] += settings["old_"+shift]["off_hours"]
+				elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby":
+					data_sum[key][leave_type_holiday_total_hours] += settings["pregnant_"+shift]["off_hours"]
+					data_sum[key]["all_leave_total_hours"] += settings["pregnant_"+shift]["off_hours"]
+				else:
+					data_sum[key][leave_type_holiday_total_hours] += settings[shift]["off_hours"]
+					data_sum[key]["all_leave_total_hours"] += settings[shift]["off_hours"]	
+
+				if shift == "saturday":
 					data_sum[key][leave_type_holiday_sat] +=1
-					if data_sum[key]["employee_type"] == "Old":
-						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours_old
-						data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_old
-					elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby":
-						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours_pregnant
-						data_sum[key]["all_leave_total_hours"] += sat_day_working_hours_pregnant
-					else:
-						data_sum[key][leave_type_holiday_total_hours] += sat_day_working_hours
-						data_sum[key]["all_leave_total_hours"] += sat_day_working_hours
 				else:
 					data_sum[key][leave_type_holiday] +=1
-					if data_sum[key]["employee_type"] == "Old":
-						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours_old
-						data_sum[key]["all_leave_total_hours"] += one_day_working_hours_old
-					elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby":
-						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours_pregnant
-						data_sum[key]["all_leave_total_hours"] += one_day_working_hours_pregnant
-					else:
-						data_sum[key][leave_type_holiday_total_hours] += one_day_working_hours
-						data_sum[key]["all_leave_total_hours"] += one_day_working_hours
 
 	for employee in data_sum:
 		for leave_type in list_leave_type:
@@ -843,3 +846,62 @@ def get_columns(filters, list_leave_type):
 def daterange(start_date, end_date):
     for n in range(int ((end_date - start_date).days)+1):
         yield start_date + timedelta(n)
+
+def get_settings(filters, checkin_settings):
+	settings_weekday = None
+	settings_saturday = None
+	settings_sunday = None
+	settings_pregnant_weekday = None
+	settings_pregnant_saturday = None
+	settings_pregnant_sunday = None
+	settings_old_weekday = None
+	settings_old_saturday = None
+	settings_old_sunday = None
+
+	if checkin_settings.weekday:
+		settings_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.weekday)
+	if checkin_settings.saturday:
+		settings_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.saturday)
+	if checkin_settings.sunday:
+		settings_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.sunday)
+	if checkin_settings.pregnant_weekday:
+		settings_pregnant_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_weekday)
+	if checkin_settings.pregnant_saturday:
+		settings_pregnant_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_saturday)
+	if checkin_settings.pregnant_sunday:
+		settings_pregnant_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_sunday)
+	if checkin_settings.old_weekday:
+		settings_old_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_weekday)
+	if checkin_settings.old_saturday:
+		settings_old_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_saturday)
+	if checkin_settings.old_sunday:
+		settings_old_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_sunday)
+	
+	settings = frappe._dict()
+
+	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday", "old_weekday", "old_saturday", "old_sunday"]:
+		settings[shift] = frappe._dict()
+
+		if shift == "weekday":
+			settings_shift = settings_weekday
+		elif shift == "saturday":
+			settings_shift = settings_saturday
+		elif shift == "sunday":
+			settings_shift = settings_sunday
+		elif shift == "pregnant_weekday":
+			settings_shift = settings_pregnant_weekday
+		elif shift == "pregnant_saturday":
+			settings_shift = settings_pregnant_saturday
+		elif shift == "pregnant_sunday":
+			settings_shift = settings_pregnant_sunday
+		elif shift == "old_weekday":
+			settings_shift = settings_old_weekday
+		elif shift == "old_saturday":
+			settings_shift = settings_old_saturday
+		elif shift == "old_sunday":
+			settings_shift = settings_old_sunday
+		
+		if settings_shift:
+			settings[shift]["off_hours"] = settings_shift.off_hours
+	
+	return settings	
