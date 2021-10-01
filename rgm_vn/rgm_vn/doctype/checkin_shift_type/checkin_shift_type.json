@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
+  "off_hours",
   "section_morning_duty_in",
   "morning_duty_in_enable",
   "section_morning_duty_in_2",
@@ -388,10 +389,16 @@
   {
    "fieldname": "section_ot_2",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "off_hours",
+   "fieldtype": "Float",
+   "label": "Off Hours",
+   "precision": "2"
   }
  ],
  "icon": "fa fa-cog",
- "modified": "2020-10-29 09:31:14.219859",
+ "modified": "2021-10-01 11:09:59.587205",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Shift Type",
