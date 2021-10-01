@@ -173,7 +173,7 @@ def execute(filters=None):
 	
 
 	#get list Maternity Leave
-	list_ns_leave = frappe.db.sql("""SELECT e.employee, e.ns_from_date as from_date, e.ns_to_date as to_date, e.type as employee_type
+	list_ns_leave = frappe.db.sql("""SELECT e.employee, e.ns_from_date as from_date, IFNULL(e.ns_to_date, DATE(%(ns_to_date)s)) as to_date, e.type as employee_type
 		FROM `tabEmployee Pregnant` e
 		WHERE (ns_from_date between %(ns_from_date)s and %(ns_to_date)s
 				or ns_to_date between %(ns_from_date)s and %(ns_to_date)s
