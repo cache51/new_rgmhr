@@ -29,7 +29,8 @@ def execute(filters=None):
 	settings_days = frappe._dict()
 	for checkin_settings_day in checkin_settings.days:
 		settings_days[checkin_settings_day.from_date] = get_settings(filters, checkin_settings_day)
-
+	
+	off_days = [d.off_date for d in checkin_settings.off_days]
 	
 	columns = get_columns(filters, list_leave_type)
 
@@ -86,8 +87,8 @@ def execute(filters=None):
 			settings = settings_days[c_date]
 		else:
 			settings = settings_default
-		# if c_date not in holidays:
-		if True:
+		if c_date not in off_days:
+		# if True:
 			c_day = c_date.strftime("%a")
 			if c_day == "Sat":
 				shift = "saturday"
@@ -98,8 +99,7 @@ def execute(filters=None):
 			
 			total_full_normal_hours_float += settings[shift]["off_hours"]
 			total_full_normal_hours_float_old += settings["old_"+shift]["off_hours"]
-			total_full_normal_hours_float_pregnant += settings["pregnant_"+shift]["off_hours"]
-				
+			total_full_normal_hours_float_pregnant += settings["pregnant_"+shift]["off_hours"]				
 
 	#get list working Hours
 	list_working = frappe.db.sql("""SELECT s.employee, s.from_date, s.to_date, s.normal_hours, s.ot1_hours, s.ot2_hours,

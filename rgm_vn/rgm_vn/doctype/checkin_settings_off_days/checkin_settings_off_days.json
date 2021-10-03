@@ -1,0 +1,39 @@
+{
+ "creation": "2021-10-03 11:12:36.434409",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "off_date",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "off_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Off Date",
+   "oldfieldname": "holiday_date",
+   "oldfieldtype": "Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Description",
+   "print_width": "300px",
+   "width": "300px"
+  }
+ ],
+ "istable": 1,
+ "modified": "2021-10-03 11:12:36.434409",
+ "modified_by": "Administrator",
+ "module": "RGM VN",
+ "name": "Checkin Settings Off Days",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "ASC"
+}

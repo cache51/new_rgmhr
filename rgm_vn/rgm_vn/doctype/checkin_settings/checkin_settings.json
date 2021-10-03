@@ -18,7 +18,9 @@
   "old_saturday",
   "old_sunday",
   "sec_2",
-  "days"
+  "days",
+  "sec_3",
+  "off_days"
  ],
  "fields": [
   {
@@ -112,9 +114,19 @@
    "fieldname": "days",
    "fieldtype": "Table",
    "options": "Checkin Settings Days"
+  },
+  {
+   "fieldname": "sec_3",
+   "fieldtype": "Section Break",
+   "label": "Off Days"
+  },
+  {
+   "fieldname": "off_days",
+   "fieldtype": "Table",
+   "options": "Checkin Settings Off Days"
   }
  ],
- "modified": "2020-10-28 12:04:36.853392",
+ "modified": "2021-10-03 11:13:27.624108",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Settings",
