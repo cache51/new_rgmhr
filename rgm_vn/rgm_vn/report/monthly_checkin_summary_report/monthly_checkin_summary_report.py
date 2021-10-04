@@ -362,6 +362,9 @@ def execute(filters=None):
 		# not count holiday
 		if leave_type_short_name == "L":
 			continue
+		# not count off days
+		if c_date in off_days:
+			continue
 		
 		if not data_sum.get(key):
 			data_sum[key] = frappe._dict()
