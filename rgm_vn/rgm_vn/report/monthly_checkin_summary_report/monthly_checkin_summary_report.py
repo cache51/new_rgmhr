@@ -578,6 +578,10 @@ def execute(filters=None):
 		data_sum[employee]["total_breaks_float"] = truncate(data_sum[employee]["total_breaks_float"], 2)
 		data_sum[employee]["total_short_break_hours_float"] = truncate(data_sum[employee]["total_short_break_hours_float"], 2)
 		data_sum[employee]["total_break_in_out_hours_float"] = truncate(data_sum[employee]["total_break_in_out_hours_float"], 2)
+		data_sum[employee]["total_create_product_normal_hours"] = truncate(data_sum[employee]["total_create_product_normal_hours"], 2)
+		data_sum[employee]["total_create_product_ot1_hours"] = truncate(data_sum[employee]["total_create_product_ot1_hours"], 2)
+		data_sum[employee]["total_actual_create_product_ot_hours"] = truncate(data_sum[employee]["total_actual_create_product_ot_hours"], 2)
+		
 
 		result.append(data_sum[employee])
 
