@@ -4,26 +4,40 @@
 
 frappe.query_reports["Monthly Checkin Summary Report"] = {
 	"filters": [
+		// {
+		// 	"fieldname":"month",
+		// 	"label": __("Month"),
+		// 	"fieldtype": "Select",
+		// 	"options": "Jan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec",
+		// 	"default": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
+		// 		"Dec"][frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()?frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()-1:11],
+		// },
+		// {
+		// 	"fieldname": "year",
+		// 	"label": __("Year"),
+		// 	"fieldtype": "Data",
+		// 	"default": frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()?new Date().getFullYear():new Date().getFullYear()-1
+		// },
 		{
-			"fieldname":"month",
-			"label": __("Month"),
-			"fieldtype": "Select",
-			"options": "Jan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec",
-			"default": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
-				"Dec"][frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()?frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()-1:11],
+			"fieldname": "first_day",
+			"label": __("From Date"),
+			"fieldtype": "Date",
+			"required" : 1,
+			"default": frappe.datetime.month_start(),
 		},
 		{
-			"fieldname": "year",
-			"label": __("Year"),
-			"fieldtype": "Data",
-			"default": frappe.datetime.str_to_obj(frappe.datetime.get_today()).getMonth()?new Date().getFullYear():new Date().getFullYear()-1
+			"fieldname": "last_day",
+			"label": __("To Date"),
+			"fieldtype": "Date",
+			"required" : 1,
+			"default": frappe.datetime.get_today(),
 		},
 		{
 			"fieldname":"employee",
 			"label": __("Employee"),
 			"fieldtype": "Link",
 			"options": "Employee",
-			// "default":"HR-EMP-01374"
+			// "default":"R00539"
 		},
 		{
 			"fieldname":"grace_period",

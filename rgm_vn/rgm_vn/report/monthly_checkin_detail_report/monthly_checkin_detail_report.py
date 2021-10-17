@@ -1571,15 +1571,22 @@ def get_checkins(conditions, filters):
 def get_conditions(filters):
 	conditions = " "
 
-	if not (filters.get("month") and filters.get("year")):
-		msgprint(_("Please select month and year"), raise_exception=1)
+	if not (filters.get("first_day")):
+		if not (filters.get("month") and filters.get("year")):
+			msgprint(_("Please select month and year"), raise_exception=1)
 
-	filters["month"] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
-		"Dec"].index(filters.month) + 1
+		filters["month"] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
+			"Dec"].index(filters.month) + 1
+		
+		filters["first_day"] = get_first_day(cstr(filters["month"]) + '-' + cstr(filters["year"]))
+		filters["last_day"] = get_last_day(cstr(filters["month"]) + '-' + cstr(filters["year"]))
+	else:
+		filters["first_day"] = getdate(filters["first_day"])
+		filters["last_day"] = getdate(filters["last_day"])
+
+		filters["month"] = cint(filters["first_day"].month)
+		filters["year"] = cint(filters["first_day"].year)
 	
-	filters["first_day"] = get_first_day(cstr(filters["month"]) + '-' + cstr(filters["year"]))
-	filters["last_day"] = get_last_day(cstr(filters["month"]) + '-' + cstr(filters["year"]))
-
 	filters["from_date"] = filters["first_day"]
 	filters["to_date"] = add_days(filters["last_day"], 1)
 
