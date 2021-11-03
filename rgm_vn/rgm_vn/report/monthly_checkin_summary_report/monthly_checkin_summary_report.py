@@ -64,6 +64,25 @@ def execute(filters=None):
 			"total_support_ot2_hours": d.total_support_ot2_hours
 		})
 	
+	#get list Non Deduct Attendance Allowance
+	list_non_deduct_attendance = frappe.db.sql("""SELECT e.employee, e.posting_date, SUM(e.normal_hours) as total_normal_hours,
+			SUM(e.ot1_hours) as total_ot1_hours , SUM(e.ot2_hours) as total_ot2_hours
+		FROM `tabNon Deduct Attendance Allowance` e
+		WHERE e.posting_date >= %(first_day)s AND e.posting_date <= %(last_day)s {condition_employee}
+		GROUP BY e.employee
+	""".format(condition_employee=condition_employee), {
+		"first_day" : filters.first_day,
+		"last_day" : filters.last_day,
+	}, as_dict=1, debug=0)
+
+	non_deduct_attendances = frappe._dict()
+	for d in list_non_deduct_attendance:
+		non_deduct_attendances[d.employee] = frappe._dict({
+			"total_non_deduct_attendance_normal_hours": d.total_normal_hours,
+			"total_non_deduct_attendance_ot1_hours": d.total_ot1_hours,
+			"total_non_deduct_attendance_ot2_hours": d.total_ot2_hours
+		})
+	
 	#get holidays
 	holidays = []
 	holiday_list = None
@@ -256,6 +275,10 @@ def execute(filters=None):
 			data_sum[key]["total_support_normal_hours"] = 0
 			data_sum[key]["total_support_ot1_hours"] = 0
 			data_sum[key]["total_support_ot2_hours"] = 0
+
+			data_sum[key]["total_non_deduct_attendance_normal_hours"] = 0
+			data_sum[key]["total_non_deduct_attendance_ot1_hours"] = 0
+			data_sum[key]["total_non_deduct_attendance_ot2_hours"] = 0
 			
 			data_sum[key]["total_actual_working_days"] = 0
 
@@ -327,7 +350,15 @@ def execute(filters=None):
 			data_sum[key]["total_support_ot1_hours"] = supports[key]["total_support_ot1_hours"]
 		if supports.get(key) and supports.get(key).get("total_support_ot2_hours"):
 			data_sum[key]["total_support_ot2_hours"] = supports[key]["total_support_ot2_hours"]
-
+		
+		#non_deduct_attendance
+		if non_deduct_attendances.get(key) and non_deduct_attendances.get(key).get("total_non_deduct_attendance_normal_hours"):
+			data_sum[key]["total_non_deduct_attendance_normal_hours"] = non_deduct_attendances[key]["total_non_deduct_attendance_normal_hours"]
+		if non_deduct_attendances.get(key) and non_deduct_attendances.get(key).get("total_non_deduct_attendance_ot1_hours"):
+			data_sum[key]["total_non_deduct_attendance_ot1_hours"] = non_deduct_attendances[key]["total_non_deduct_attendance_ot1_hours"]
+		if non_deduct_attendances.get(key) and non_deduct_attendances.get(key).get("total_non_deduct_attendance_ot2_hours"):
+			data_sum[key]["total_non_deduct_attendance_ot2_hours"] = non_deduct_attendances[key]["total_non_deduct_attendance_ot2_hours"]
+		
 		if data_sum[key]["total_short_break_mins_float"]:
 			data_sum[key]["total_short_break_hours_float"] = truncate(data_sum[key]["total_short_break_mins_float"]/60, 2)
 		
@@ -398,6 +429,10 @@ def execute(filters=None):
 			data_sum[key]["total_support_normal_hours"] = 0
 			data_sum[key]["total_support_ot1_hours"] = 0
 			data_sum[key]["total_support_ot2_hours"] = 0
+
+			data_sum[key]["total_non_deduct_attendance_normal_hours"] = 0
+			data_sum[key]["total_non_deduct_attendance_ot1_hours"] = 0
+			data_sum[key]["total_non_deduct_attendance_ot2_hours"] = 0
 			
 			data_sum[key]["total_actual_working_days"] = 0
 
@@ -574,6 +609,9 @@ def execute(filters=None):
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float \
 				- data_sum[employee]["total_normal_hours_float"] \
 				- data_sum[employee]["all_leave_total_hours"]
+		
+		#Non Deduct Attendance Allowance
+		data_sum[employee]["total_break_in_out_hours_float"] -= data_sum[employee]["total_non_deduct_attendance_normal_hours"]
 
 		data_sum[employee]["total_breaks_float"] = truncate(data_sum[employee]["total_breaks_float"], 2)
 		data_sum[employee]["total_short_break_hours_float"] = truncate(data_sum[employee]["total_short_break_hours_float"], 2)
@@ -846,7 +884,14 @@ def get_columns(filters, list_leave_type):
 			"label": _("Error"),
 			"fieldtype": "Data",
 			"width": 80
-		}
+		},
+		{
+			"fieldname": "total_non_deduct_attendance_normal_hours",
+			"label": _("Non Deduct Attendance Allowance (total hours)"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
 	]	
 	return columns
 

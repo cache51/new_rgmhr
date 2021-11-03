@@ -16,6 +16,10 @@ def get_data():
 				},
 				{
 					"type": "doctype",
+					"name": "Non Deduct Attendance Allowance"
+				},
+				{
+					"type": "doctype",
 					"name": "Employee Working Hours"
 				}
 			]

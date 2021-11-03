@@ -1,0 +1,141 @@
+{
+ "allow_import": 1,
+ "autoname": "naming_series:",
+ "creation": "2021-11-03 15:01:18.020686",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "employee",
+  "employee_number",
+  "employee_name",
+  "department",
+  "column_break_4",
+  "posting_date",
+  "normal_hours",
+  "ot1_hours",
+  "ot2_hours",
+  "sect_1",
+  "remark"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "HR-NDAA-.YYYY..MM.-.###"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.employee_number",
+   "fieldname": "employee_number",
+   "fieldtype": "Read Only",
+   "in_list_view": 1,
+   "label": "Employee Number"
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Read Only",
+   "in_list_view": 1,
+   "label": "Employee Name"
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "normal_hours",
+   "fieldtype": "Float",
+   "label": "Normal Hours",
+   "precision": "2",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "ot1_hours",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "label": "OT1 Hours",
+   "precision": "2"
+  },
+  {
+   "default": "0",
+   "fieldname": "ot2_hours",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "label": "OT2 Hours",
+   "precision": "2"
+  },
+  {
+   "fieldname": "sect_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "Remark"
+  }
+ ],
+ "modified": "2021-11-03 15:37:20.430516",
+ "modified_by": "Administrator",
+ "module": "RGM VN",
+ "name": "Non Deduct Attendance Allowance",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "employee,employee_name",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "employee_name",
+ "track_changes": 1
+}
