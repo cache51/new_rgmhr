@@ -49,39 +49,14 @@ def get_columns(filters, list_leave_type):
 			"width": 100
 		},
 		{
-			"fieldname": "employee_type",
-			"label": _("Emp Type"),
-			"fieldtype": "Data",
-			"width": 100
-		},
-		{
 			"fieldname": "date_of_joining",
 			"label": _("Date of Joining"),
 			"fieldtype": "Date",
 			"width": 80
 		}		
 	]
-
-	for c_date in daterange(filters["first_day"], filters["last_day"]):
-		day = c_date.strftime("%d")
-		weekday_name = c_date.strftime("%a")
-		for total in ["N","OT1","OT2"]:
-			col = {
-				"fieldname": "{0}_{1}".format(day, total),
-				"label": "{0} {1} {2}".format(day, total, weekday_name),
-				"fieldtype": "Data",
-				"width": 90
-			}
-			columns.append(col)
 	
 	columns += [
-		{
-			"fieldname": "total_normal_hours_float",
-			"label": _("Total Normal Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
 		{
 			"fieldname": "total_ot1_hours_float",
 			"label": _("Total OT1 Hours"),
@@ -90,22 +65,8 @@ def get_columns(filters, list_leave_type):
 			"width": 140
 		},
 		{
-			"fieldname": "total_ot2_hours_float",
-			"label": _("Total OT2 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
 			"fieldname": "total_sun_ot1_hours_float",
 			"label": _("Total Sun OT1 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_sun_ot2_hours_float",
-			"label": _("Total Sun OT2 Hours"),
 			"fieldtype": "Float",
 			"precision": 2,
 			"width": 140
@@ -121,18 +82,6 @@ def get_columns(filters, list_leave_type):
 
 	for leave_type in list_leave_type:
 		columns += [
-			{
-				"fieldname": leave_type.leave_type_short_name,
-				"label": leave_type.leave_type_short_name,
-				"fieldtype": "Int",
-				"width": 50
-			},
-			{
-				"fieldname": leave_type.leave_type_short_name + "-",
-				"label": leave_type.leave_type_short_name + "-",
-				"fieldtype": "Int",
-				"width": 50
-			},
 			{
 				"fieldname": leave_type.leave_type_short_name + "_total_days",
 				"label": leave_type.leave_type_short_name + " (total days)",
@@ -157,20 +106,6 @@ def get_columns(filters, list_leave_type):
 			"width": 140
 		},
 		{
-			"fieldname": "total_breaks_float",
-			"label": _("Break (total hours)"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_short_break_hours_float",
-			"label": _("Short Break Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
 			"fieldname": "total_break_in_out_hours_float",
 			"label": _("Break in-out (total hours)"),
 			"fieldtype": "Float",
@@ -178,109 +113,11 @@ def get_columns(filters, list_leave_type):
 			"width": 140
 		},
 		{
-			"fieldname": "total_pregnant_hours_float",
-			"label": _("Pregnant (total hours)"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_support_normal_hours",
-			"label": _("Support Normal (total hours)"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_support_ot1_hours",
-			"label": _("Support OT1 (total hours)"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		#begin Employee Working Hours
-		{
-			"fieldname": "total_working_normal_hours_float",
-			"label": _("CT Normal Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_working_ot1_hours_float",
-			"label": _("CT OT1 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_working_ot2_hours_float",
-			"label": _("CT OT2 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_working_sun_ot1_hours_float",
-			"label": _("CT Sun OT1 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_working_sun_ot2_hours_float",
-			"label": _("CT Sun OT2 Hours"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_ct_days",
-			"label": _("CT (total days)"),
-			"fieldtype": "Int",
-			"width": 140
-		},
-		# end Employee Working Hours
-		{
 			"fieldname": "total_actual_working_days",
 			"label": _("Actual Working (total days)"),
 			"fieldtype": "Int",
 			"width": 140
-		},
-		{
-			"fieldname": "total_create_product_normal_hours",
-			"label": _("Normal working create the product (total hours)"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_create_product_ot1_hours",
-			"label": _("OT1 working create the product (total hours)"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "total_actual_create_product_ot_hours",
-			"label": _("Actual working hours (include OT) create the product (total hours)"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
-		{
-			"fieldname": "error",
-			"label": _("Error"),
-			"fieldtype": "Data",
-			"width": 80
-		},
-		{
-			"fieldname": "total_non_deduct_attendance_normal_hours",
-			"label": _("Non Deduct Attendance Allowance (total hours)"),
-			"fieldtype": "Float",
-			"precision": 2,
-			"width": 140
-		},
+		}		
 	]	
 	return columns
 
