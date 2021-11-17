@@ -67,7 +67,7 @@
   },
   {
    "hidden": 0,
-   "is_query_report": 0,
+   "is_query_report": 1,
    "label": "Monthly Checkin Detail Report",
    "link_to": "Monthly Checkin Detail Report",
    "link_type": "Report",
@@ -76,7 +76,7 @@
   },
   {
    "hidden": 0,
-   "is_query_report": 0,
+   "is_query_report": 1,
    "label": "Monthly Checkin Summary Report",
    "link_to": "Monthly Checkin Summary Report",
    "link_type": "Report",
@@ -85,7 +85,7 @@
   },
   {
    "hidden": 0,
-   "is_query_report": 0,
+   "is_query_report": 1,
    "label": "Overtime Summary Report",
    "link_to": "Overtime Summary Report",
    "link_type": "Report",
@@ -94,7 +94,7 @@
   },
   {
    "hidden": 0,
-   "is_query_report": 0,
+   "is_query_report": 1,
    "label": "Weekly Overtime Summary Report",
    "link_to": "Weekly Overtime Summary Report",
    "link_type": "Report",
@@ -111,7 +111,7 @@
   },
   {
    "hidden": 0,
-   "is_query_report": 0,
+   "is_query_report": 1,
    "label": "Checkin Shift Type",
    "link_to": "Checkin Shift Type",
    "link_type": "DocType",
@@ -120,7 +120,7 @@
   },
   {
    "hidden": 0,
-   "is_query_report": 0,
+   "is_query_report": 1,
    "label": "Checkin Settings",
    "link_to": "Checkin Settings",
    "link_type": "DocType",
@@ -128,7 +128,7 @@
    "type": "Link"
   }
  ],
- "modified": "2021-11-11 10:31:20.355733",
+ "modified": "2021-11-16 15:32:37.629115",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "RGM",
