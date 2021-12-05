@@ -8,15 +8,21 @@ from frappe import msgprint, _
 from frappe.model.document import Document
 
 class DeleteEmployeeCheckin(Document):
-	def delete(self):
-		count = frappe.db.sql("""SELECT COUNT(*) FROM `tabEmployee Checkin`  WHERE DATE(time) = %(checkin_date)s """,{
-			"checkin_date": self.checkin_date
-		})[0][0] or 0
+	pass
+
+
+@frappe.whitelist()
+def delete_checkin(checkin_date):
+	frappe.only_for("System Manager")
+	
+	count = frappe.db.sql("""SELECT COUNT(*) FROM `tabEmployee Checkin`  WHERE DATE(time) = %(checkin_date)s """,{
+		"checkin_date": checkin_date
+	})[0][0] or 0
+	
+	# Delete
+	if count > 0:
+		frappe.db.sql("""DELETE FROM `tabEmployee Checkin` WHERE DATE(time) = %(checkin_date)s """,{
+			"checkin_date": checkin_date
+		})
 		
-		# Delete
-		if count > 0:
-			frappe.db.sql("""DELETE FROM `tabEmployee Checkin` WHERE DATE(time) = %(checkin_date)s """,{
-				"checkin_date": self.checkin_date
-			})
-			
-		msgprint(_("Successfully Deleted {0} rows").format(count))
+	return (_("Successfully Deleted {0} rows").format(count))

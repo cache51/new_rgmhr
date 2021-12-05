@@ -126,9 +126,26 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "System",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Delete Employee Checkin",
+   "link_to": "Delete Employee Checkin",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2021-11-16 15:32:37.629115",
+ "modified": "2021-12-03 23:19:01.370188",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "RGM",
