@@ -1,14 +1,19 @@
 {
- "autoname": "field:company",
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:title",
  "creation": "2020-01-11 16:50:40.189086",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "title",
   "company",
   "weekday",
   "saturday",
   "sunday",
+  "col_1_1",
+  "is_default",
   "sec_1",
   "pregnant_weekday",
   "pregnant_saturday",
@@ -28,8 +33,7 @@
    "fieldtype": "Link",
    "label": "Company",
    "options": "Company",
-   "reqd": 1,
-   "unique": 1
+   "reqd": 1
   },
   {
    "fieldname": "weekday",
@@ -124,9 +128,29 @@
    "fieldname": "off_days",
    "fieldtype": "Table",
    "options": "Checkin Settings Off Days"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "col_1_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Default"
   }
  ],
- "modified": "2021-10-03 11:13:27.624108",
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2021-12-22 11:29:18.051761",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Settings",
@@ -141,6 +165,18 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
    "share": 1,
    "write": 1
   }
