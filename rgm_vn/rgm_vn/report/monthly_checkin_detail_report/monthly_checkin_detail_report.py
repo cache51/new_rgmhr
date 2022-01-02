@@ -22,7 +22,6 @@ def execute(filters=None):
 
 def get_checkin_settings(checkin_settings, c_date=None, department=None):
 	
-	
 	settings = checkin_settings["default"]
 
 	if not checkin_settings.get(department):
@@ -35,9 +34,6 @@ def get_checkin_settings(checkin_settings, c_date=None, department=None):
 			settings = checkin_settings[department]["days"][c_date]
 		else:
 			settings = checkin_settings[department]
-	
-	frappe.errprint(department)
-	frappe.errprint(settings.name)
 
 	return settings
 
@@ -302,7 +298,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		if not work_historys.get(d.employee):
 			work_historys[d.employee] = []
 		work_historys[d.employee].append(work_history)
-		
+	
 	result = []
 
 	key_data = frappe._dict()
@@ -368,7 +364,13 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		if is_old:
 			shift = "old_" + shift
 		
-		settings = get_checkin_settings(checkin_settings, c_date, d.department)
+		department = d.department
+		if work_historys.get(employee):
+			for work_history in work_historys[employee]:
+				if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
+					department = work_history["department"]
+			
+		settings = get_checkin_settings(checkin_settings, c_date, department)
 
 		if not settings_list.get((employee, c_date)):
 			settings_list[(employee,c_date)] = settings
@@ -516,7 +518,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			key_data[key] = frappe._dict()
 			key_data[key]["employee"] = d.employee
 			key_data[key]["employee_name"] = d.employee_name
-			key_data[key]["department"] = d.department
+			key_data[key]["department"] = department
 			key_data[key]["designation"] = d.designation			
 			key_data[key]["employee_number"] = d.employee_number
 			key_data[key]["employee_type"] = ""
@@ -628,7 +630,10 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			if is_old:
 				shift = "old_" + shift
 
-			settings = settings_list[(employee, c_date)]
+			if settings_list.get((employee, c_date)):
+				settings = settings_list[(employee, c_date)]
+			else:
+				continue
 
 			morning_duty_in_from = settings[shift]["morning_duty_in_from"]
 			morning_duty_in_to = settings[shift]["morning_duty_in_to"]
