@@ -8,7 +8,8 @@ from frappe import msgprint, _
 from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months,\
 	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded
 import math
-from rgm_vn.rgm_vn.report.monthly_checkin_detail_report.monthly_checkin_detail_report import get_result_as_list, get_checkins, get_conditions, truncate
+from rgm_vn.rgm_vn.report.monthly_checkin_detail_report.monthly_checkin_detail_report import (get_result_as_list, get_checkins, get_conditions, truncate,
+	daterange, get_settings, get_checkin_settings)
 from calendar import monthrange
 from datetime import timedelta
 from erpnext.hr.doctype.leave_application.leave_application \
@@ -22,15 +23,19 @@ def execute(filters=None):
 	conditions, filters = get_conditions(filters)
 
 	if filters.company == "RGM DaNang":
-		from rgm_vn.rgm_vn.report.monthly_checkin_summary_vn import get_columns, daterange, get_settings
+		from rgm_vn.rgm_vn.report.monthly_checkin_summary_vn import get_columns
 	else:
-		from rgm_vn.rgm_vn.report.monthly_checkin_summary_china import get_columns, daterange, get_settings
-
+		from rgm_vn.rgm_vn.report.monthly_checkin_summary_china import get_columns
+		
 	filters["total_days_in_month"] = monthrange(cint(filters.year), filters.month)[1]
 	list_leave_type = frappe.get_list('Leave Type', filters={'name': ['LIKE','%RDN']}, fields=['name', 'leave_type_short_name'], order_by="weightage")
 
 	# get settings
-	checkin_settings = frappe.get_doc("Checkin Settings", filters.company)
+	if frappe.db.exists("Checkin Settings", {"company":filters.company, "is_default":1}):
+		checkin_settings = frappe.get_doc("Checkin Settings", {"company":filters.company, "is_default":1})
+	else:
+		frappe.throw(_("Please set default setting for this company")) 
+
 	settings_default = get_settings(filters, checkin_settings)
 	
 	settings_days = frappe._dict()
@@ -113,6 +118,7 @@ def execute(filters=None):
 			settings = settings_days[c_date]
 		else:
 			settings = settings_default
+		
 		if c_date not in off_days:
 		# if True:
 			c_day = c_date.strftime("%a")
@@ -122,7 +128,7 @@ def execute(filters=None):
 				shift = "sunday"
 			else:
 				shift = "weekday"
-			
+
 			total_full_normal_hours_float += settings[shift]["off_hours"]
 			total_full_normal_hours_float_old += settings["old_"+shift]["off_hours"]
 			total_full_normal_hours_float_pregnant += settings["pregnant_"+shift]["off_hours"]				

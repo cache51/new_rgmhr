@@ -8,6 +8,7 @@ from frappe import msgprint, _
 from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months,\
 	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded, cint
 import math
+from datetime import timedelta
 
 def execute(filters=None):
 	if not filters: filters = {}
@@ -70,7 +71,7 @@ def get_settings(filters, checkin_settings):
 
 	settings = frappe._dict()
 
-	settings["name"] = checkin_settings.name
+	settings["name"] = checkin_settings.name	
 
 	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday", "old_weekday", "old_saturday", "old_sunday"]:
 		settings[shift] = frappe._dict()
@@ -100,6 +101,7 @@ def get_settings(filters, checkin_settings):
 			settings[shift]["lunch_in_enable"] = settings_shift.lunch_in_enable
 			settings[shift]["evening_duty_out_enable"] = settings_shift.evening_duty_out_enable
 			settings[shift]["ot_enable"] = settings_shift.ot_enable
+			settings[shift]["off_hours"] = settings_shift.off_hours
 			
 			#morning_duty_in
 			settings[shift]["morning_duty_in"] = to_timedelta(settings_shift.morning_duty_in)
@@ -826,7 +828,10 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				if is_old:
 					shift = "old_" + shift
 				
-				settings = settings_list[(employee, c_date)]
+				if settings_list.get((employee, c_date)):
+					settings = settings_list[(employee, c_date)]
+				else:
+					continue
 
 				#morning_duty_in
 				morning_duty_in = settings[shift]["morning_duty_in"]
@@ -1652,3 +1657,7 @@ def truncate(n, decimals=0):
 		return n
 	multiplier = 10 ** decimals
 	return int(n * multiplier) / multiplier
+
+def daterange(start_date, end_date): 
+    for n in range(int ((end_date - start_date).days)+1): 
+        yield start_date + timedelta(n)
