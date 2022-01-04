@@ -67,6 +67,15 @@
   },
   {
    "hidden": 0,
+   "is_query_report": 0,
+   "label": "Employee Checkin",
+   "link_to": "Employee Checkin",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
    "is_query_report": 1,
    "label": "Monthly Checkin Detail Report",
    "link_to": "Monthly Checkin Detail Report",
@@ -130,6 +139,15 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Checkin Settings by Department",
+   "link_to": "Checkin Settings by Department",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "System",
    "link_type": "DocType",
    "onboard": 0,
@@ -145,7 +163,7 @@
    "type": "Link"
   }
  ],
- "modified": "2021-12-03 23:19:01.370188",
+ "modified": "2022-01-04 09:57:04.139958",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "RGM",
