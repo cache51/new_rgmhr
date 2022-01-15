@@ -22,7 +22,13 @@ def execute(filters=None):
 	return columns, data
 
 def get_checkin_settings(checkin_settings, c_date=None, department=None):
-	
+
+	#TODO Temp For RGM Da Nang
+	if checkin_settings.get(department):
+		if checkin_settings["default"]["company"] == "RGM DaNang":
+			if c_date and c_date < getdate("2021-12-31"):
+				department = None
+
 	settings = checkin_settings["default"]
 
 	if not checkin_settings.get(department):
@@ -71,7 +77,8 @@ def get_settings(filters, checkin_settings):
 
 	settings = frappe._dict()
 
-	settings["name"] = checkin_settings.name	
+	settings["name"] = checkin_settings.name
+	settings["company"] = checkin_settings.company
 
 	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday", "old_weekday", "old_saturday", "old_sunday"]:
 		settings[shift] = frappe._dict()
