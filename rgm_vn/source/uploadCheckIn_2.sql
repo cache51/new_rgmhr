@@ -12,6 +12,7 @@ from frappeclient import FrappeClient
 import pandas as pd
 from pandas import DataFrame
 #For ERPNext login
+#url = "http://178.128.26.96"
 url = "https://erp.ncsystemconsulting.com"
 #username = "erpnext_api@ncsystemconsulting.com"
 username = "erpnext_api@ncsystemconsulting.com"
@@ -45,24 +46,7 @@ for ind in df.index:
 	  #else:
 	  #print("Record added: ", data)
 ',
-@input_data_1 =  N'SELECT DISTINCT MaNhanVien as empid, 
-case when
-(CONVERT(TIME, GioCham) < ''7:15'' and CONVERT(TIME, GioCham) > ''6:45'')
-then convert(varchar(20), convert(date, GioCham)) +'' 07:16:'' 
-+ convert(varchar(3), datepart(second, GioCham))
-when
-(CONVERT(TIME, GioCham) > ''17:15'' and CONVERT(TIME, GioCham) < ''17:30'')
-then convert(varchar(20), convert(date, GioCham)) +'' 17:14:'' 
-+ convert(varchar(3), datepart(second, GioCham)) 
-when
-(CONVERT(TIME, GioCham) > ''12:00'' and CONVERT(TIME, GioCham) < ''12:11'')
-then convert(varchar(20), convert(date, GioCham)) +'' 12:00:'' 
-+ convert(varchar(3), datepart(second, GioCham)) 
-when
-(CONVERT(TIME, GioCham) > ''12:11'' and CONVERT(TIME, GioCham) < ''12:15'')
-then convert(varchar(20), convert(date, GioCham)) +'' 12:15:'' 
-+ convert(varchar(3), datepart(second, GioCham)) 
-else
+@input_data_1 =  N'SELECT DISTINCT MaNhanVien as empid,
 convert(varchar(20),GioCham,120) end as ctime, 
 convert(varchar(8),CONVERT(TIME, GioCham)) as ptime,
 TenMay as deviceid,
