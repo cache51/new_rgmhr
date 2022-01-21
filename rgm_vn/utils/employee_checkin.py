@@ -25,28 +25,29 @@ def validate_DaNang(doc, method):
 		
 		c_time = get_timedelta(doc.time)
 			
-		# 06:45:00 => 07:15:00 = 07:16:00
-		if c_time > to_timedelta("06:45:00") and c_time < to_timedelta("07:15:00"):
+		# 06:45:00 => 07:15:59 = 07:16:00
+		if c_time >= to_timedelta("06:45:00") and c_time <= to_timedelta("07:15:59"):
 			doc.time= get_datetime(doc.time).replace(hour=7, minute=16)
 
 		# 17:15:00 => 17:30:00 = 07:14:00
-		if c_time > to_timedelta("17:15:00") and c_time < to_timedelta("17:30:00"):
+		elif c_time >= to_timedelta("17:15:00") and c_time <= to_timedelta("17:30:00"):
 			doc.time= get_datetime(doc.time).replace(hour=17, minute=14)
 			
-		if checkin_settings == "RGM DaNang Ca2":
-			#11:45:00 => 11:55:00 = 11:44:00
-			if c_time > to_timedelta("11:45:00") and c_time < to_timedelta("11:55:00"):
-				doc.time= get_datetime(doc.time).replace(hour=11, minute=44)
-			#11:56 => 12:00 = 12:01
-			if c_time > to_timedelta("11:56:00") and c_time < to_timedelta("12:00:00"):
-				doc.time= get_datetime(doc.time).replace(hour=12, minute=1)
 		else:
-			# 12:00:00 => 12:11:00 = 12:00:00
-			if c_time > to_timedelta("12:00:00") and c_time < to_timedelta("12:11:00"):
-				doc.time= get_datetime(doc.time).replace(hour=12, minute=0)
-			
-			# 12:11:00 => 12:15:00 = 12:15:00
-			if c_time > to_timedelta("12:11:00") and c_time < to_timedelta("12:15:00"):
-				doc.time= get_datetime(doc.time).replace(hour=12, minute=15)
+			if checkin_settings == "RGM DaNang Ca2":
+				#11:45:00 => 11:55:59 = 11:44:00
+				if c_time >= to_timedelta("11:45:00") and c_time <= to_timedelta("11:55:59"):
+					doc.time= get_datetime(doc.time).replace(hour=11, minute=44)
+				#11:56:00 => 12:00:59 = 12:01:00
+				elif c_time >= to_timedelta("11:56:00") and c_time <= to_timedelta("12:00:59"):
+					doc.time= get_datetime(doc.time).replace(hour=12, minute=1)
+			else:
+				# 12:00:00 => 12:11:59 = 12:00:00
+				if c_time >= to_timedelta("12:00:00") and c_time <= to_timedelta("12:11:59"):
+					doc.time= get_datetime(doc.time).replace(hour=12, minute=0)
+				
+				# 12:12:00 => 12:15:59 = 12:15:00
+				elif c_time >= to_timedelta("12:12:00") and c_time <= to_timedelta("12:15:59"):
+					doc.time= get_datetime(doc.time).replace(hour=12, minute=15)
 
 
