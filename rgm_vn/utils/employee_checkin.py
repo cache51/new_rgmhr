@@ -24,6 +24,10 @@ def validate_DaNang(doc, method):
 			checkin_settings = "RGM DaNang Ca1"
 		
 		c_time = get_timedelta(doc.time)
+		c_day =  getdate(doc.time).strftime("%a")
+
+		if c_day == "Sat":
+			checkin_settings = "RGM DaNang Ca1"
 			
 		# 06:45:00 => 07:15:59 = 07:16:00
 		if c_time >= to_timedelta("06:45:00") and c_time <= to_timedelta("07:15:59"):
