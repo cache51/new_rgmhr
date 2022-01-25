@@ -79,7 +79,7 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 				value = $(`<span>${value}</span>`);
 				var link = "#"
 				if(data[column.fieldname+"_name"] != ""){
-					link = "#Form/Employee Checkin/" + data[column.fieldname+"_name"];
+					link = "/app/employee-checkin/" + data[column.fieldname+"_name"];
 				}
 				var $value = $(value).find("a").attr("href", link);
 

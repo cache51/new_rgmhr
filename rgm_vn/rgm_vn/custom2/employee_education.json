@@ -1,0 +1,32 @@
+{
+ "custom_fields": [],
+ "custom_perms": [],
+ "doctype": "Employee Education",
+ "property_setters": [
+  {
+   "_assign": null,
+   "_comments": null,
+   "_liked_by": null,
+   "_user_tags": null,
+   "creation": "2021-10-07 13:40:18.296530",
+   "default_value": null,
+   "doc_type": "Employee Education",
+   "docstatus": 0,
+   "doctype_or_field": "DocField",
+   "field_name": "level",
+   "idx": 0,
+   "modified": "2021-10-07 13:40:18.296530",
+   "modified_by": "denghb@rgm-prc.com",
+   "name": "Employee Education-level-options",
+   "owner": "denghb@rgm-prc.com",
+   "parent": null,
+   "parentfield": null,
+   "parenttype": null,
+   "property": "options",
+   "property_type": "Text",
+   "row_name": null,
+   "value": "graduation\nPost Graduate\nUnder Graduate"
+  }
+ ],
+ "sync_on_migrate": 1
+}

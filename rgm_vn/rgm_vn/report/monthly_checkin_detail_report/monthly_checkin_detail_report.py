@@ -8,6 +8,7 @@ from frappe import msgprint, _
 from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getdate, add_days, add_months,\
 	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded, cint
 import math
+from datetime import timedelta
 
 def execute(filters=None):
 	if not filters: filters = {}
@@ -19,6 +20,29 @@ def execute(filters=None):
 	data = get_result_as_list(data, filters)
 
 	return columns, data
+
+def get_checkin_settings(checkin_settings, c_date=None, department=None):
+
+	#TODO Temp For RGM Da Nang
+	if checkin_settings.get(department):
+		if checkin_settings["default"]["company"] == "RGM DaNang":
+			if c_date and c_date < getdate("2021-12-31"):
+				department = None
+
+	settings = checkin_settings["default"]
+
+	if not checkin_settings.get(department):
+		if checkin_settings["default"]["days"].get(c_date):
+			settings = checkin_settings["default"]["days"][c_date]
+		else:
+			settings = checkin_settings["default"]
+	else:
+		if checkin_settings[department]["days"].get(c_date):
+			settings = checkin_settings[department]["days"][c_date]
+		else:
+			settings = checkin_settings[department]
+
+	return settings
 
 def get_settings(filters, checkin_settings):
 
@@ -53,6 +77,9 @@ def get_settings(filters, checkin_settings):
 
 	settings = frappe._dict()
 
+	settings["name"] = checkin_settings.name
+	settings["company"] = checkin_settings.company
+
 	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday", "old_weekday", "old_saturday", "old_sunday"]:
 		settings[shift] = frappe._dict()
 
@@ -81,6 +108,7 @@ def get_settings(filters, checkin_settings):
 			settings[shift]["lunch_in_enable"] = settings_shift.lunch_in_enable
 			settings[shift]["evening_duty_out_enable"] = settings_shift.evening_duty_out_enable
 			settings[shift]["ot_enable"] = settings_shift.ot_enable
+			settings[shift]["off_hours"] = settings_shift.off_hours
 			
 			#morning_duty_in
 			settings[shift]["morning_duty_in"] = to_timedelta(settings_shift.morning_duty_in)
@@ -259,7 +287,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		})
 	
 	#get list Employee Internal Work History
-	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date, h.designation
+	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date, h.designation, h.department
 		FROM `tabEmployee Internal Work History` h
 		WHERE (h.to_date >= %(first_day)s OR  h.to_date IS NULL) AND h.from_date <= %(last_day)s
 		ORDER BY h.parent, h.from_date
@@ -274,11 +302,12 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			"from_date": d.from_date,
 			"to_date": d.to_date,
 			"designation": d.designation,
+			"department": d.department,
 		})
 		if not work_historys.get(d.employee):
 			work_historys[d.employee] = []
 		work_historys[d.employee].append(work_history)
-		
+	
 	result = []
 
 	key_data = frappe._dict()
@@ -287,15 +316,27 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 	employees = []
 	dates = []
 
+	settings_list = frappe._dict()
+
 	# get settings
-	checkin_settings = frappe.get_doc("Checkin Settings", filters.company)
-	settings_default = get_settings(filters, checkin_settings)
+	checkin_settings = frappe._dict()
+	
+	# get setting default
+	_checkin_settings = frappe.get_doc("Checkin Settings", {"company":filters.company, "is_default":1})
+	checkin_settings["default"] = get_settings(filters, _checkin_settings)
 
-	settings_days = frappe._dict()
-	for checkin_settings_day in checkin_settings.days:
-		settings_days[checkin_settings_day.from_date] = get_settings(filters, checkin_settings_day)
-
-	settings = settings_default
+	checkin_settings["default"]["days"] = frappe._dict()
+	for d in checkin_settings["default"].days:
+		checkin_settings["default"]["days"][d.from_date] = get_settings(filters, d)
+	
+	#get list settings by Checkin Settings by Department
+	settings_departments_list = frappe.get_all("Checkin Settings by Department", {"company":filters.company}, ["department", "checkin_settings"])
+	for d in settings_departments_list:
+		_checkin_settings = frappe.get_doc("Checkin Settings", d.checkin_settings)
+		checkin_settings[d.department] = get_settings(filters, _checkin_settings)
+		checkin_settings[d.department]["days"] = frappe._dict()
+		for d in checkin_settings[d.department].days:
+			checkin_settings[d.department]["days"][d.from_date] = get_settings(filters, d)
 
 	for d in data:
 		c_name = d.c_name
@@ -331,11 +372,17 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 
 		if is_old:
 			shift = "old_" + shift
+		
+		department = d.department
+		if work_historys.get(employee):
+			for work_history in work_historys[employee]:
+				if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
+					department = work_history["department"]
+			
+		settings = get_checkin_settings(checkin_settings, c_date, department)
 
-		if settings_days.get(c_date):
-			settings = settings_days[c_date]
-		else:
-			settings = settings_default
+		if not settings_list.get((employee, c_date)):
+			settings_list[(employee,c_date)] = settings
 
 		ot2_to = settings[shift]["ot2_to"]
 
@@ -480,7 +527,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			key_data[key] = frappe._dict()
 			key_data[key]["employee"] = d.employee
 			key_data[key]["employee_name"] = d.employee_name
-			key_data[key]["department"] = d.department
+			key_data[key]["department"] = department
 			key_data[key]["designation"] = d.designation			
 			key_data[key]["employee_number"] = d.employee_number
 			key_data[key]["employee_type"] = ""
@@ -592,10 +639,10 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			if is_old:
 				shift = "old_" + shift
 
-			if settings_days.get(c_date):
-				settings = settings_days[c_date]
+			if settings_list.get((employee, c_date)):
+				settings = settings_list[(employee, c_date)]
 			else:
-				settings = settings_default
+				continue
 
 			morning_duty_in_from = settings[shift]["morning_duty_in_from"]
 			morning_duty_in_to = settings[shift]["morning_duty_in_to"]
@@ -788,10 +835,10 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				if is_old:
 					shift = "old_" + shift
 				
-				if settings_days.get(c_date):
-					settings = settings_days[c_date]
+				if settings_list.get((employee, c_date)):
+					settings = settings_list[(employee, c_date)]
 				else:
-					settings = settings_default
+					continue
 
 				#morning_duty_in
 				morning_duty_in = settings[shift]["morning_duty_in"]
@@ -1221,6 +1268,9 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 							if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
 								designation = work_history["designation"]
 								key_data[key]["designation"] = designation
+								department = work_history["department"]
+								key_data[key]["department"] = department
+								
 
 					if designation not in ["bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ","LAY DAU NUT","LUON DAY"]:
 						check_short_break_mins_float = False
@@ -1368,7 +1418,7 @@ def get_columns():
 			"fieldname": "date_of_joining",
 			"label": _("Date of Joining"),
 			"fieldtype": "Date",
-			"width": 80
+			"width": 100
 		},
 		{
 			"fieldname": "c_day",
@@ -1380,7 +1430,7 @@ def get_columns():
 			"fieldname": "c_date",
 			"label": _("Date"),
 			"fieldtype": "Date",
-			"width": 80
+			"width": 100
 		},	
 		{
 			"fieldname": "all_checkin",
@@ -1614,3 +1664,7 @@ def truncate(n, decimals=0):
 		return n
 	multiplier = 10 ** decimals
 	return int(n * multiplier) / multiplier
+
+def daterange(start_date, end_date): 
+    for n in range(int ((end_date - start_date).days)+1): 
+        yield start_date + timedelta(n)
