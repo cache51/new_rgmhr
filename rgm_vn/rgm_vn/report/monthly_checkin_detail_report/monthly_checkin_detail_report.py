@@ -78,7 +78,7 @@ def get_settings(filters, checkin_settings):
 	settings = frappe._dict()
 
 	settings["name"] = checkin_settings.name
-	settings["company"] = checkin_settings.company
+	settings["company"] = filters.company
 
 	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday", "old_weekday", "old_saturday", "old_sunday"]:
 		settings[shift] = frappe._dict()
