@@ -240,7 +240,7 @@ def execute(filters=None):
 	for d in list_leave:
 		for c_date in daterange(d.from_date, d.to_date):
 			c_day =  c_date.strftime("%a")
-			if c_date >= from_date and c_date <= to_date and c_day!="Sun" and (d.leave_type_short_name =="DS" or c_date not in holidays):
+			if c_date >= from_date and c_date <= to_date and c_day!="Sun" and (d.leave_type_short_name =="DS" or d.leave_type_short_name =="ST" or c_date not in holidays):
 				key = (d.employee, c_date)
 				if not leaves.get(key):
 					leaves[key] = frappe._dict()
@@ -521,11 +521,13 @@ def execute(filters=None):
 			if data_sum[key]["relieving_date"] and c_date >= data_sum[key]["relieving_date"]:
 				continue
 			
-			#validate holiday not in NS and DS
+			#validate holiday not in NS and DS and ST
 			key_leave = (employee, getdate(c_date))
 			if leaves.get(key_leave) and leaves[key_leave]["leave_type_short_name"] == "NS":
 				continue
 			if leaves.get(key_leave) and leaves[key_leave]["leave_type_short_name"] == "DS":
+				continue
+			if leaves.get(key_leave) and leaves[key_leave]["leave_type_short_name"] == "ST":
 				continue
 
 			if c_day != "Sun":
