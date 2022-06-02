@@ -1272,7 +1272,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 								key_data[key]["department"] = department
 								
 
-					if designation not in ["bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ","LAY DAU NUT","LUON DAY"]:
+					if designation not in ["Bọ dây","thùa khuya","bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ","LAY DAU NUT","LUON DAY"]:
 						check_short_break_mins_float = False
 
 					if check_short_break_mins_float:
