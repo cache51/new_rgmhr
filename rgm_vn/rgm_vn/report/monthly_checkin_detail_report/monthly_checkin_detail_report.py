@@ -509,17 +509,22 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 
 		max_morning_float = settings[shift]["max_morning_float"]
 		max_evening_float = settings[shift]["max_evening_float"]
-		max_day_float = settings[shift]["max_day_float"]
-		
+		max_day_float = settings[shift]["max_day_float"]				
 
 		morning_duty_in_late = settings[shift]["morning_duty_in_late"]
 		lunch_in_late = settings[shift]["lunch_in_late"]
 		lunch_out_early = settings[shift]["lunch_out_early"]
 		evening_duty_out_early = settings[shift]["evening_duty_out_early"]
 
+		morning_duty_in_late_float = settings[shift]["morning_duty_in_late_float"]
+		lunch_in_late_float = settings[shift]["lunch_in_late_float"]
+		lunch_out_early_float = settings[shift]["lunch_out_early_float"]
+		evening_duty_out_early_float = settings[shift]["evening_duty_out_early_float"]
+
 		ot_from = settings[shift]["ot_from"]
-		ot2_from_float = settings[shift]["ot2_from_float"]
+		ot_from_float = settings[shift]["ot_from_float"]
 		ot2_to_float = settings[shift]["ot2_to_float"]
+		ot2_from_float = settings[shift]["ot2_from_float"]	
 		
 
 		if not key_data.get(key):
@@ -644,19 +649,112 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			else:
 				continue
 
+			#morning_duty_in
+			morning_duty_in = settings[shift]["morning_duty_in"]
 			morning_duty_in_from = settings[shift]["morning_duty_in_from"]
 			morning_duty_in_to = settings[shift]["morning_duty_in_to"]
-			evening_duty_out_from = settings[shift]["evening_duty_out_from"]
-			evening_duty_out_to = settings[shift]["evening_duty_out_to"]
-			lunch_out = settings[shift]["lunch_out"]
-			lunch_in = settings[shift]["lunch_in"]
+			morning_duty_in_round_from = settings[shift]["morning_duty_in_round_from"]
+			morning_duty_in_round_to = settings[shift]["morning_duty_in_round_to"]
 
+			morning_duty_in_display = settings[shift]["morning_duty_in_display"]
+			morning_duty_in_display_from = settings[shift]["morning_duty_in_display_from"]
+			morning_duty_in_display_to = settings[shift]["morning_duty_in_display_to"]
+
+			#morning_duty_in #float
+			morning_duty_in_float = settings[shift]["morning_duty_in_float"]
 			morning_duty_in_from_float = settings[shift]["morning_duty_in_from_float"]
 			morning_duty_in_to_float = settings[shift]["morning_duty_in_to_float"]
+			morning_duty_in_round_from_float = settings[shift]["morning_duty_in_round_from_float"]
+			morning_duty_in_round_to_float = settings[shift]["morning_duty_in_round_to_float"]
+
+			morning_duty_in_display_float = settings[shift]["morning_duty_in_display_float"]
+			morning_duty_in_display_from_float = settings[shift]["morning_duty_in_display_from_float"]
+			morning_duty_in_display_to_float = settings[shift]["morning_duty_in_display_to_float"]
+
+			#lunch_out
+			lunch_out = settings[shift]["lunch_out"]
+			lunch_out_from = settings[shift]["lunch_out_from"]
+			lunch_out_to = settings[shift]["lunch_out_to"]
+			lunch_out_round_from = settings[shift]["lunch_out_round_from"]
+			lunch_out_round_to = settings[shift]["lunch_out_round_to"]
+
+			lunch_out_display = settings[shift]["lunch_out_display"]
+			lunch_out_display_from = settings[shift]["lunch_out_display_from"]
+			lunch_out_display_to = settings[shift]["lunch_out_display_to"]
+
+			#lunch_out #float
+			lunch_out_float = settings[shift]["lunch_out_float"]
+			lunch_out_from_float = settings[shift]["lunch_out_from_float"]
+			lunch_out_to_float = settings[shift]["lunch_out_to_float"]
+			lunch_out_round_from_float = settings[shift]["lunch_out_round_from_float"]
+			lunch_out_round_to_float = settings[shift]["lunch_out_round_to_float"]
+
+			lunch_out_display_float = settings[shift]["lunch_out_display_float"]
+			lunch_out_display_from_float = settings[shift]["lunch_out_display_from_float"]
+			lunch_out_display_to_float = settings[shift]["lunch_out_display_to_float"]
+
+			#lunch_in
+			lunch_in = settings[shift]["lunch_in"]
+			lunch_in_from = settings[shift]["lunch_in_from"]
+			lunch_in_to = settings[shift]["lunch_in_to"]
+			lunch_in_round_from = settings[shift]["lunch_in_round_from"]
+			lunch_in_round_to = settings[shift]["lunch_in_round_to"]
+
+			lunch_in_display = settings[shift]["lunch_in_display"]
+			lunch_in_display_from = settings[shift]["lunch_in_display_from"]
+			lunch_in_display_to = settings[shift]["lunch_in_display_to"]
+
+			#lunch_in #float
+			lunch_in_float = settings[shift]["lunch_in_float"]
+			lunch_in_from_float = settings[shift]["lunch_in_from_float"]
+			lunch_in_to_float = settings[shift]["lunch_in_to_float"]
+			lunch_in_round_from_float = settings[shift]["lunch_in_round_from_float"]
+			lunch_in_round_to_float = settings[shift]["lunch_in_round_to_float"]
+
+			lunch_in_display_float = settings[shift]["lunch_in_display_float"]
+			lunch_in_display_from_float = settings[shift]["lunch_in_display_from_float"]
+			lunch_in_display_to_float = settings[shift]["lunch_in_display_to_float"]
+
+			#evening_duty_out
+			evening_duty_out = settings[shift]["evening_duty_out"]
+			evening_duty_out_from = settings[shift]["evening_duty_out_from"]
+			evening_duty_out_to = settings[shift]["evening_duty_out_to"]
+			evening_duty_out_round_from = settings[shift]["evening_duty_out_round_from"]
+			evening_duty_out_round_to = settings[shift]["evening_duty_out_round_to"]
+
+			evening_duty_out_display = settings[shift]["evening_duty_out_display"]
+			evening_duty_out_display_from = settings[shift]["evening_duty_out_display_from"]
+			evening_duty_out_display_to = settings[shift]["evening_duty_out_display_to"]
+
+			#evening_duty_out #float
+			evening_duty_out_float = settings[shift]["evening_duty_out_float"]
 			evening_duty_out_from_float = settings[shift]["evening_duty_out_from_float"]
 			evening_duty_out_to_float = settings[shift]["evening_duty_out_to_float"]
-			lunch_out_float = settings[shift]["lunch_out_float"]
-			lunch_in_float = settings[shift]["lunch_in_float"]			
+			evening_duty_out_round_from_float = settings[shift]["evening_duty_out_round_from_float"]
+			evening_duty_out_round_to_float = settings[shift]["evening_duty_out_round_to_float"]
+
+			evening_duty_out_display_float = settings[shift]["evening_duty_out_display_float"]
+			evening_duty_out_display_from_float = settings[shift]["evening_duty_out_display_from_float"]
+			evening_duty_out_display_to_float = settings[shift]["evening_duty_out_display_to_float"]
+
+			max_morning_float = settings[shift]["max_morning_float"]
+			max_evening_float = settings[shift]["max_evening_float"]
+			max_day_float = settings[shift]["max_day_float"]				
+
+			morning_duty_in_late = settings[shift]["morning_duty_in_late"]
+			lunch_in_late = settings[shift]["lunch_in_late"]
+			lunch_out_early = settings[shift]["lunch_out_early"]
+			evening_duty_out_early = settings[shift]["evening_duty_out_early"]
+
+			morning_duty_in_late_float = settings[shift]["morning_duty_in_late_float"]
+			lunch_in_late_float = settings[shift]["lunch_in_late_float"]
+			lunch_out_early_float = settings[shift]["lunch_out_early_float"]
+			evening_duty_out_early_float = settings[shift]["evening_duty_out_early_float"]
+
+			ot_from = settings[shift]["ot_from"]
+			ot_from_float = settings[shift]["ot_from_float"]
+			ot2_to_float = settings[shift]["ot2_to_float"]
+			ot2_from_float = settings[shift]["ot2_from_float"]		
 
 			if key_data.get(key):
 				#check case have only 2 punch c1
@@ -930,8 +1028,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 
 				max_morning_float = settings[shift]["max_morning_float"]
 				max_evening_float = settings[shift]["max_evening_float"]
-				max_day_float = settings[shift]["max_day_float"]
-				
+				max_day_float = settings[shift]["max_day_float"]				
 
 				morning_duty_in_late = settings[shift]["morning_duty_in_late"]
 				lunch_in_late = settings[shift]["lunch_in_late"]
@@ -946,7 +1043,8 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				ot_from = settings[shift]["ot_from"]
 				ot_from_float = settings[shift]["ot_from_float"]
 				ot2_to_float = settings[shift]["ot2_to_float"]
-				ot2_from_float = settings[shift]["ot2_from_float"]
+				ot2_from_float = settings[shift]["ot2_from_float"]	
+				
 
 				key_data[key]["morning"] = 0
 				key_data[key]["lunch"] = 0
