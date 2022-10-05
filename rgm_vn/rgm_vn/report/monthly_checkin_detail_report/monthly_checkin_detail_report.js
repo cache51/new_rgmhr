@@ -23,7 +23,7 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 			"label": __("Employee"),
 			"fieldtype": "Link",
 			"options": "Employee",
-			// "default":"HR-EMP-01374"
+			"default":"R01266"
 		},
 		{
 			"fieldname":"grace_period",
@@ -43,7 +43,7 @@ frappe.query_reports["Monthly Checkin Detail Report"] = {
 			"label": __("Company"),
 			"fieldtype": "Link",
 			"options": "Company",
-			"default": frappe.defaults.get_user_default("Company"),
+			// "default": frappe.defaults.get_user_default("Company"),
 			"reqd": 1
 		},
 		{

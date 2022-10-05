@@ -42,6 +42,9 @@ def get_checkin_settings(checkin_settings, c_date=None, department=None):
 		else:
 			settings = checkin_settings[department]
 
+	if not settings.get("name"):
+		settings = checkin_settings["default"]
+		
 	return settings
 
 def get_settings(filters, checkin_settings):
@@ -326,7 +329,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 	checkin_settings["default"] = get_settings(filters, _checkin_settings)
 
 	checkin_settings["default"]["days"] = frappe._dict()
-	for d in checkin_settings["default"].days:
+	for d in _checkin_settings.days:
 		checkin_settings["default"]["days"][d.from_date] = get_settings(filters, d)
 	
 	#get list settings by Checkin Settings by Department
@@ -335,8 +338,8 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		_checkin_settings = frappe.get_doc("Checkin Settings", d.checkin_settings)
 		checkin_settings[d.department] = get_settings(filters, _checkin_settings)
 		checkin_settings[d.department]["days"] = frappe._dict()
-		for d in checkin_settings[d.department].days:
-			checkin_settings[d.department]["days"][d.from_date] = get_settings(filters, d)
+		for settings_day in _checkin_settings.days:
+			checkin_settings[d.department]["days"][settings_day.from_date] = get_settings(filters, settings_day)
 
 	for d in data:
 		c_name = d.c_name
@@ -536,7 +539,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			key_data[key]["designation"] = d.designation			
 			key_data[key]["employee_number"] = d.employee_number
 			key_data[key]["employee_type"] = ""
-			key_data[key]["date_of_joining"] = d.date_of_joining			
+			key_data[key]["date_of_joining"] = d.date_of_joining
 			key_data[key]["relieving_date"] = d.relieving_date
 			key_data[key]["c_date"] = c_date
 			key_data[key]["c_time"] = c_time
