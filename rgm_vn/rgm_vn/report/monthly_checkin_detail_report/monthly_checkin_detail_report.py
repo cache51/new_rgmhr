@@ -1397,7 +1397,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 								else:
 									short_break_morning_hours_float = cint(rounded(short_break_morning_hours_float))
 						
-						if shift != "saturday" or c_date == getdate("2021-01-09"):
+						if shift != "saturday" or c_date == getdate("2021-01-09") or c_date == getdate("2022-09-24"):
 							if key_data[key].get("duty_out_float") and key_data[key].get("lunch_in_float"):
 								short_break_evening_from_float = max(setting_short_break_evening_from_float, key_data[key]["lunch_in_float"])
 								short_break_evening_to_float = min(setting_short_break_evening_to_float, key_data[key]["duty_out_float"])
