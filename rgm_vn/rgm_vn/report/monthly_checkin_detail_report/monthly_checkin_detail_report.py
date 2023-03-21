@@ -1386,14 +1386,19 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 									and key_data[key]["break_in_1_float"] <= short_break_morning_to_float:
 									short_break_morning_from_float =  key_data[key]["break_in_1_float"]
 								
+								if key_data[key]["break_in_1_float"] <= short_break_morning_to_float \
+									and key_data[key]["break_in_1_float"] >= short_break_morning_from_float:
+									short_break_morning_from_float =  key_data[key]["break_in_1_float"]
+								
 								if key_data[key]["break_out_1_float"] >= short_break_morning_from_float \
 									and key_data[key]["break_out_1_float"] <= short_break_morning_to_float:
-									short_break_morning_to_float =  key_data[key]["break_out_1_float"]
+									short_break_morning_to_float =  key_data[key]["break_out_1_float"]							
+								
 							
 							if short_break_morning_to_float > short_break_morning_from_float:
 								if c_date >= getdate("2022-03-01") and key_data[key].get("break_out_1_float") and key_data[key].get("break_in_1_float") \
 									and key_data[key]["break_out_1_float"] <= short_break_morning_from_float \
-									and key_data[key]["break_in_1_float"] >= short_break_morning_from_float:
+									and key_data[key]["break_in_1_float"] >= short_break_morning_to_float:
 									short_break_morning_hours_float = 0
 								else:
 									short_break_morning_hours_float = ((short_break_morning_to_float*60 - short_break_morning_from_float*60))
@@ -1412,6 +1417,10 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 										and key_data[key]["break_in_2_float"] <= short_break_evening_to_float:
 										short_break_evening_from_float =  key_data[key]["break_in_2_float"]
 									
+									if key_data[key]["break_in_2_float"] <= short_break_evening_to_float \
+									and key_data[key]["break_in_2_float"] >= short_break_evening_from_float:
+										short_break_evening_from_float =  key_data[key]["break_in_2_float"]
+									
 									if key_data[key]["break_out_2_float"] >= short_break_evening_from_float \
 										and key_data[key]["break_out_2_float"] <= short_break_evening_to_float:
 										short_break_evening_to_float =  key_data[key]["break_out_2_float"]
@@ -1419,7 +1428,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 								if short_break_evening_to_float > short_break_evening_from_float:
 									if c_date >= getdate("2022-03-01") and key_data[key].get("break_out_2_float") and key_data[key].get("break_in_2_float") \
 										and key_data[key]["break_out_2_float"] <= short_break_evening_from_float \
-										and key_data[key]["break_in_2_float"] >= short_break_evening_from_float:
+										and key_data[key]["break_in_2_float"] >= short_break_evening_to_float:
 										short_break_morning_hours_float = 0
 									else:
 										short_break_evening_hours_float = ((short_break_evening_to_float*60 - short_break_evening_from_float*60))
@@ -1751,7 +1760,9 @@ def get_conditions(filters):
 	filters["from_date"] = filters["first_day"]
 	filters["to_date"] = add_days(filters["last_day"], 1)
 
-	conditions = " and date(c.time) >= %(from_date)s and date(c.time) <= %(to_date)s"
+	# conditions = " and date(c.time) >= %(from_date)s and date(c.time) <= %(to_date)s"
+
+	conditions = " and date(c.time) = '2023-02-02' "
 
 	if filters.get("company"): conditions += " and e.company = %(company)s"
 	if filters.get("employee"): conditions += " and c.employee = %(employee)s"
