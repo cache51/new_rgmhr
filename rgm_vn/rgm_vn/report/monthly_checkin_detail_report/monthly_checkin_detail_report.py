@@ -1396,7 +1396,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 								
 							
 							if short_break_morning_to_float > short_break_morning_from_float:
-								if c_date >= getdate("2022-03-01") and key_data[key].get("break_out_1_float") and key_data[key].get("break_in_1_float") \
+								if c_date >= getdate("2023-03-01") and key_data[key].get("break_out_1_float") and key_data[key].get("break_in_1_float") \
 									and key_data[key]["break_out_1_float"] <= short_break_morning_from_float \
 									and key_data[key]["break_in_1_float"] >= short_break_morning_to_float:
 									short_break_morning_hours_float = 0
@@ -1426,7 +1426,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 										short_break_evening_to_float =  key_data[key]["break_out_2_float"]
 								
 								if short_break_evening_to_float > short_break_evening_from_float:
-									if c_date >= getdate("2022-03-01") and key_data[key].get("break_out_2_float") and key_data[key].get("break_in_2_float") \
+									if c_date >= getdate("2023-03-01") and key_data[key].get("break_out_2_float") and key_data[key].get("break_in_2_float") \
 										and key_data[key]["break_out_2_float"] <= short_break_evening_from_float \
 										and key_data[key]["break_in_2_float"] >= short_break_evening_to_float:
 										short_break_morning_hours_float = 0
