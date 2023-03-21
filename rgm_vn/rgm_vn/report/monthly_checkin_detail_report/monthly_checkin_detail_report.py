@@ -1760,9 +1760,9 @@ def get_conditions(filters):
 	filters["from_date"] = filters["first_day"]
 	filters["to_date"] = add_days(filters["last_day"], 1)
 
-	# conditions = " and date(c.time) >= %(from_date)s and date(c.time) <= %(to_date)s"
+	conditions = " and date(c.time) >= %(from_date)s and date(c.time) <= %(to_date)s"
 
-	conditions = " and date(c.time) = '2023-02-02' "
+	# conditions = " and date(c.time) = '2023-02-02' "
 
 	if filters.get("company"): conditions += " and e.company = %(company)s"
 	if filters.get("employee"): conditions += " and c.employee = %(employee)s"
