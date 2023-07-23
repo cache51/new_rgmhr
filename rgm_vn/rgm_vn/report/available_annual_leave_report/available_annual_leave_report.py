@@ -3,7 +3,9 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cstr, cint, getdate
+from frappe.utils import cstr, cint, getdate, get_last_day, date_diff
+
+ANNUAL_LEAVE_DAYS = 14
 
 def execute(filters=None):
 	if not filters: filters = {}
@@ -12,6 +14,7 @@ def execute(filters=None):
 	filters.year = filters.get("to_date").year
 	filters.from_date = f"{filters.year}-01-01"
 	filters["from_date"] = getdate(filters["from_date"])
+	filters["end_to_date"] = get_last_day(filters["to_date"])
 	
 
 	columns = get_columns(filters)
@@ -35,7 +38,7 @@ def get_result_as_list(data, filters):
 			list_item[key]["employee_name"] = d.employee_name
 			list_item[key]["department"] = d.department
 			list_item[key]["total_leave_days"] = 0
-
+			list_item[key]["date_of_joining"] = d.date_of_joining if d.date_of_joining > filters["from_date"] else filters["from_date"]
 		
 		if month not in list_item[key]:
 			list_item[key][month] = 0
@@ -51,8 +54,19 @@ def get_result_as_list(data, filters):
 			"employee" : item.employee,
 			"employee_name" : item.employee_name,
 			"department" : item.department,
-			"total_leave_days" : item.total_leave_days
+			"total_leave_days" : item.total_leave_days,
+			"unused_leaves" :0,
+			"unused_leaves_last_year" : 0,
+			"real_annual_leave_days" : 0,
+			"date_of_joining": item.date_of_joining,
+			"end_to_date": filters["end_to_date"],
+			"annual_leave_days": ANNUAL_LEAVE_DAYS
 		})
+
+		
+		row["real_annual_leave_days"] = round(date_diff(row["end_to_date"],row["date_of_joining"])/365*row["annual_leave_days"],0)
+		row["unused_leaves"] = row["unused_leaves_last_year"] + row["real_annual_leave_days"] - row["total_leave_days"]
+
 
 		for month in range(filters["from_date"].month, filters["to_date"].month+1):
 			row[month] = list_item[key].get(month) or 0
@@ -69,7 +83,7 @@ def get_docs(filters):
 	conditions = get_conditions(filters)
 
 	query = """SELECT la.employee, la.from_date, la.total_leave_days,
-			e.employee_name, e.department
+			e.employee_name, e.department, e.date_of_joining
 		FROM `tabLeave Application` la
 		JOIN `tabEmployee` e ON e.name = la.employee
 	WHERE la.docstatus=1
@@ -116,10 +130,47 @@ def get_columns(filters):
 	columns +=[ 
 		{
 			"fieldname": "total_leave_days",
-			"label": _("{0}").format(filters.year),
+			"label": _("Phép đã nghỉ {0}").format(filters.year),
 			"fieldtype": "Data",
-			"width": 90
+			"width": 180
 		},
+		{
+			"fieldname": "unused_leaves",
+			"label": _("Phép tồn {}-{}").format(filters.year-1, filters.year),
+			"fieldtype": "Data",
+			"width": 180
+		},
+		{
+			"fieldname": "unused_leaves_last_year",
+			"label": _("Phép tồn {}").format(filters.year-1),
+			"fieldtype": "Data",
+			"width": 180
+		},
+		{
+			"fieldname": "real_annual_leave_days",
+			"label": _("Phép năm {0}").format(filters.year),
+			"fieldtype": "Data",
+			"width": 180
+		},
+		{
+			"fieldname": "date_of_joining",
+			"label": _("Ngày vào làm"),
+			"fieldtype": "Date",
+			"width": 120
+		},
+		{
+			"fieldname": "end_to_date",
+			"label": _("Tháng chốt"),
+			"fieldtype": "Date",
+			"width": 120
+		},
+		{
+			"fieldname": "annual_leave_days",
+			"label": _("Phép cả năm"),
+			"fieldtype": "Data",
+			"width": 120
+		},
+
 	]
 
 	return columns
