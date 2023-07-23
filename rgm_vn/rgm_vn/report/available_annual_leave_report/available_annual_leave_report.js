@@ -5,10 +5,11 @@
 frappe.query_reports['Available Annual Leave Report'] = {
 	filters: [
 		{
-			"fieldname": "from_date",
-			"label": __("From Date"),
+			"fieldname": "to_date",
+			"label": __("To Date"),
 			"fieldtype": "Date",
-			"default": "2022-10-31",
+			// "default": frappe.datetime.get_today(),
+			"default": "2021-10-01",
 		},
 		{
 			fieldname:'company',

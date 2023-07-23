@@ -113,6 +113,23 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Leaves",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Available Annual Leave Report",
+   "link_to": "Available Annual Leave Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Settings",
    "link_type": "DocType",
    "onboard": 0,
@@ -163,7 +180,7 @@
    "type": "Link"
   }
  ],
- "modified": "2022-01-04 09:57:04.139958",
+ "modified": "2023-07-23 11:58:40.415671",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "RGM",

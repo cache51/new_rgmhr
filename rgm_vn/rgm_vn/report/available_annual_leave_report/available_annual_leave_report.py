@@ -3,15 +3,18 @@
 
 import frappe
 from frappe import _
-
-from erpnext.hr.doctype.leave_application.leave_application import get_leave_details
-from erpnext.hr.report.employee_leave_balance.employee_leave_balance import (
-	get_department_leave_approver_map,
-)
-
+from frappe.utils import cstr, cint, getdate
 
 def execute(filters=None):
-	columns = get_columns()
+	if not filters: filters = {}
+
+	filters["to_date"] = getdate(filters["to_date"])
+	filters.year = filters.get("to_date").year
+	filters.from_date = f"{filters.year}-01-01"
+	filters["from_date"] = getdate(filters["from_date"])
+	
+
+	columns = get_columns(filters)
 	data = get_docs(filters)
 	data2 = get_result_as_list(data, filters)
 
@@ -24,6 +27,7 @@ def get_result_as_list(data, filters):
 
 	for d in data:
 		key = d.employee
+		month = d.from_date.month
 
 		if not list_item.get(key):
 			list_item[key] = frappe._dict()
@@ -31,8 +35,14 @@ def get_result_as_list(data, filters):
 			list_item[key]["employee_name"] = d.employee_name
 			list_item[key]["department"] = d.department
 			list_item[key]["total_leave_days"] = 0
+
 		
+		if month not in list_item[key]:
+			list_item[key][month] = 0
+
+		list_item[key][month] += d.total_leave_days
 		list_item[key]["total_leave_days"] += d.total_leave_days
+		
 	
 	for key in list_item:
 		
@@ -43,6 +53,9 @@ def get_result_as_list(data, filters):
 			"department" : item.department,
 			"total_leave_days" : item.total_leave_days
 		})
+
+		for month in range(filters["from_date"].month, filters["to_date"].month+1):
+			row[month] = list_item[key].get(month) or 0
 		
 		result.append(row)
 	
@@ -67,8 +80,15 @@ def get_docs(filters):
 
 	return data
 
-def get_columns():
+def get_columns(filters):
 	columns = [
+		{
+			"fieldname": "department",
+			"label": _("Department"),
+			"fieldtype": "Link",
+			"options": "Department",
+			"width": 200
+		},
 		{
 			"fieldname": "employee",
 			"label": _("Employee"),
@@ -81,19 +101,24 @@ def get_columns():
 			"label": _("Employee Name"),
 			"fieldtype": "Data",
 			"width": 200
-		},
-		{
-			"fieldname": "department",
-			"label": _("Department"),
-			"fieldtype": "Link",
-			"options": "Department",
-			"width": 200
-		},
+		}
+	]
+
+	for month in range(filters["from_date"].month, filters["to_date"].month+1):
+			col = {
+				"fieldname": "{0}".format(month),
+				"label": _("Month {0}").format(month),
+				"fieldtype": "Data",
+				"width": 90
+			}
+			columns.append(col)
+
+	columns +=[ 
 		{
 			"fieldname": "total_leave_days",
-			"label": _("Total Leave Days"),
-			"fieldtype": "Float",
-			"width": 150
+			"label": _("{0}").format(filters.year),
+			"fieldtype": "Data",
+			"width": 90
 		},
 	]
 
@@ -102,6 +127,8 @@ def get_columns():
 
 def get_conditions(filters):
 	conditions = ""
+
+
 
 	if filters.get("company"):
 		conditions += " and la.company = '%s'" % filters["company"]
@@ -114,5 +141,11 @@ def get_conditions(filters):
 	
 	if filters.get("leave_type"):
 		conditions += " and la.leave_type = '%s'" % filters["leave_type"]
+	
+	if filters.get("from_date"):
+		conditions += " and la.from_date >= '%s'" % filters["from_date"]
+	
+	if filters.get("to_date"):
+		conditions += " and la.to_date <= '%s'" % filters["to_date"]
 
 	return conditions
