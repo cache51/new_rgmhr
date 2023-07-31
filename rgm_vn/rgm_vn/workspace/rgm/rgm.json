@@ -130,10 +130,28 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Employee Unused Leaves",
+   "link_to": "Employee Unused Leaves",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Settings",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Employee Leave Policy",
+   "link_to": "Employee Leave Policy",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
    "hidden": 0,
@@ -180,7 +198,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-07-23 11:58:40.415671",
+ "modified": "2023-07-31 17:24:15.459965",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "RGM",

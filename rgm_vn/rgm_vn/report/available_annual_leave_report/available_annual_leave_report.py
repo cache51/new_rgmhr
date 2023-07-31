@@ -25,6 +25,13 @@ def execute(filters=None):
 
 def get_result_as_list(data, filters):
 
+	employee_Leave_policy_list = frappe.get_list("Employee Leave Policy", fields=['*'], as_list=0)
+	
+	annual_allocations = frappe._dict()
+	for d in employee_Leave_policy_list:
+		annual_allocations[d.department] = frappe._dict()
+		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation
+
 	result = []
 	list_item = frappe._dict()
 
@@ -37,6 +44,7 @@ def get_result_as_list(data, filters):
 			list_item[key]["employee"] = d.employee
 			list_item[key]["employee_name"] = d.employee_name
 			list_item[key]["department"] = d.department
+			list_item[key]["employee_grade"] = d.employee_grade
 			list_item[key]["total_leave_days"] = 0
 			list_item[key]["date_of_joining"] = d.date_of_joining if d.date_of_joining > filters["from_date"] else filters["from_date"]
 		
@@ -49,18 +57,31 @@ def get_result_as_list(data, filters):
 	
 	for key in list_item:
 		
+		annual_leave_days = None
+
 		item = list_item[key]
+		# get annual_leave_days from annual_allocations
+		if annual_allocations.get(item.department):
+			if annual_allocations.get(item.department).get(item.employee_grade):
+				annual_leave_days = annual_allocations.get(item.department).get(item.employee_grade)
+			else:
+				annual_leave_days = annual_allocations.get(item.department).get("None")
+		
+		if not annual_leave_days:
+			annual_leave_days = ANNUAL_LEAVE_DAYS
+				
 		row = frappe._dict({
 			"employee" : item.employee,
 			"employee_name" : item.employee_name,
 			"department" : item.department,
+			"employee_grade" : item.employee_grade,
 			"total_leave_days" : item.total_leave_days,
 			"unused_leaves" :0,
 			"unused_leaves_last_year" : 0,
 			"real_annual_leave_days" : 0,
 			"date_of_joining": item.date_of_joining,
 			"end_to_date": filters["end_to_date"],
-			"annual_leave_days": ANNUAL_LEAVE_DAYS
+			"annual_leave_days": annual_leave_days
 		})
 
 		
@@ -83,7 +104,7 @@ def get_docs(filters):
 	conditions = get_conditions(filters)
 
 	query = """SELECT la.employee, la.from_date, la.total_leave_days,
-			e.employee_name, e.department, e.date_of_joining
+			e.employee_name, e.department, e.date_of_joining, e.grade as employee_grade
 		FROM `tabLeave Application` la
 		JOIN `tabEmployee` e ON e.name = la.employee
 	WHERE la.docstatus=1
@@ -101,7 +122,14 @@ def get_columns(filters):
 			"label": _("Department"),
 			"fieldtype": "Link",
 			"options": "Department",
-			"width": 200
+			"width": 150
+		},
+		{
+			"fieldname": "employee_grade",
+			"label": _("Grade"),
+			"fieldtype": "Link",
+			"options": "Employee Grade",
+			"width": 150
 		},
 		{
 			"fieldname": "employee",

@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "format:ELP-{department}-{employee_grade}",
+ "creation": "2023-07-31 17:23:23.178098",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "department",
+  "employee_grade",
+  "column_break_4",
+  "annual_allocation",
+  "sect_1",
+  "remark"
+ ],
+ "fields": [
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Department",
+   "options": "Department",
+   "reqd": 1
+  },
+  {
+   "fieldname": "employee_grade",
+   "fieldtype": "Link",
+   "label": "Employee Grade",
+   "options": "Employee Grade"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "annual_allocation",
+   "fieldtype": "Float",
+   "label": "Annual Allocation",
+   "precision": "2",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sect_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "Remark"
+  }
+ ],
+ "links": [],
+ "modified": "2023-07-31 17:37:25.670474",
+ "modified_by": "Administrator",
+ "module": "RGM VN",
+ "name": "Employee Leave Policy",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}
