@@ -31,6 +31,8 @@ def get_result_as_list(data, filters):
 	for d in employee_Leave_policy_list:
 		annual_allocations[d.department] = frappe._dict()
 		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation
+	
+	unused_leaves_last_year = frappe._dict()
 
 	result = []
 	list_item = frappe._dict()
@@ -38,6 +40,9 @@ def get_result_as_list(data, filters):
 	for d in data:
 		key = d.employee
 		month = d.from_date.month
+		
+		if not unused_leaves_last_year.get(d.employee):
+			unused_leaves_last_year[d.employee] = d.unused_leaves_last_year
 
 		if not list_item.get(key):
 			list_item[key] = frappe._dict()
@@ -54,7 +59,6 @@ def get_result_as_list(data, filters):
 		list_item[key][month] += d.total_leave_days
 		list_item[key]["total_leave_days"] += d.total_leave_days
 		
-	
 	for key in list_item:
 		
 		annual_leave_days = None
@@ -76,8 +80,8 @@ def get_result_as_list(data, filters):
 			"department" : item.department,
 			"employee_grade" : item.employee_grade,
 			"total_leave_days" : item.total_leave_days,
-			"unused_leaves" :0,
-			"unused_leaves_last_year" : 0,
+			"unused_leaves" : 0,
+			"unused_leaves_last_year" : unused_leaves_last_year.get(item.employee) or 0,
 			"real_annual_leave_days" : 0,
 			"date_of_joining": item.date_of_joining,
 			"end_to_date": filters["end_to_date"],
@@ -96,22 +100,22 @@ def get_result_as_list(data, filters):
 	
 	return result
 
-	
-
-
-
 def get_docs(filters):
 	conditions = get_conditions(filters)
 
 	query = """SELECT la.employee, la.from_date, la.total_leave_days,
-			e.employee_name, e.department, e.date_of_joining, e.grade as employee_grade
+			e.employee_name, e.department, e.date_of_joining, e.grade as employee_grade,
+			ul.unused_leaves as unused_leaves_last_year
 		FROM `tabLeave Application` la
 		JOIN `tabEmployee` e ON e.name = la.employee
+		LEFT JOIN `tabEmployee Unused Leaves` ul ON ul.employee = la.employee and ul.year= %(last_year)s 
 	WHERE la.docstatus=1
-	%s	
-	""" %(conditions)	
+	{conditions}	
+	""".format(conditions = conditions)
 
-	data = frappe.db.sql(query, as_dict=1, debug=0)
+	data = frappe.db.sql(query,{
+        "last_year": filters.year - 1,
+    }, as_dict=1, debug=0)
 
 	return data
 
@@ -206,8 +210,6 @@ def get_columns(filters):
 
 def get_conditions(filters):
 	conditions = ""
-
-
 
 	if filters.get("company"):
 		conditions += " and la.company = '%s'" % filters["company"]
