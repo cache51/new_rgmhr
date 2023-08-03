@@ -5,4 +5,5 @@
 from frappe.model.document import Document
 
 class EmployeeUnusedLeaves(Document):
-	pass
+	def autoname(self):		
+		self.name = "EUL-{0}-{1}".format(self.year, self.employee)
