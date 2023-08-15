@@ -29,9 +29,10 @@ def get_result_as_list(data, filters):
 	
 	annual_allocations = frappe._dict()
 	for d in employee_Leave_policy_list:
-		annual_allocations[d.department] = frappe._dict()
+		if not annual_allocations.get(d.department):
+			annual_allocations[d.department] = frappe._dict()
 		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation
-	
+		
 	unused_leaves_last_year = frappe._dict()
 
 	result = []
@@ -94,7 +95,7 @@ def get_result_as_list(data, filters):
 
 
 		for month in range(filters["from_date"].month, filters["to_date"].month+1):
-			row[month] = list_item[key].get(month) or 0
+			row["month_{}".format(month)] = list_item[key].get(month) or 0
 		
 		result.append(row)
 	
@@ -152,7 +153,7 @@ def get_columns(filters):
 
 	for month in range(filters["from_date"].month, filters["to_date"].month+1):
 			col = {
-				"fieldname": "{0}".format(month),
+				"fieldname": "month_{0}".format(month),
 				"label": _("Month {0}").format(month),
 				"fieldtype": "Data",
 				"width": 90
