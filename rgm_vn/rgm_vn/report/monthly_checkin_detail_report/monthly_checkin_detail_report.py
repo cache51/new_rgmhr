@@ -270,6 +270,15 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			"type": d.type,
 		})
 	
+	babies = frappe._dict()
+	for d in list_pregnant:
+		if d.type == "Baby":
+			babies[d.employee] = frappe._dict({
+				"from_date": d.from_date,
+				"to_date": d.to_date,
+				"type": d.type,
+			})
+	
 	#get list Employee Old
 	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
 			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH), DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH)) as from_date
@@ -363,6 +372,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		if pregnants.get(employee):
 			if c_date >= pregnants[employee]["from_date"] and c_date <= pregnants[employee]["to_date"]:
 				is_pregnant = True
+			
+		is_baby = False
+		if babies.get(employee):
+			if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["to_date"]:
+				is_baby = True
 
 		if is_pregnant:
 			shift = "pregnant_" + shift
@@ -1340,6 +1354,17 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 						if total_ot_hours > 0:
 							key_data[key]["error"] = "@"
 					
+					# Baby
+					if is_baby:
+						if key_data[key]["normal_hours_float"] >= 4.26:
+							key_data[key]["baby_hours_float"] = 1
+						elif key_data[key]["normal_hours_float"] >= 3:
+							key_data[key]["baby_hours_float"] = 0.5
+						
+						total_ot_hours = key_data[key]["ot1_hours_float"] + key_data[key]["ot2_hours_float"] + key_data[key]["sun_ot1_hours_float"] + key_data[key]["sun_ot2_hours_float"]
+						if total_ot_hours > 0:
+							key_data[key]["error"] = "@"
+					
 					# Short Break Time
 					setting_short_break_morning_from = "09:00:00"
 					setting_short_break_morning_to = "09:02:00"
@@ -1700,6 +1725,13 @@ def get_columns():
 		{
 			"fieldname": "pregnant_hours_float",
 			"label": _("Pregnant Hours"),
+			"fieldtype": "Float",
+			"precision": 1,
+			"width": 80
+		},
+		{
+			"fieldname": "baby_hours_float",
+			"label": _("Baby Hours"),
 			"fieldtype": "Float",
 			"precision": 1,
 			"width": 80

@@ -281,5 +281,12 @@ def get_columns(filters, list_leave_type):
 			"precision": 2,
 			"width": 140
 		},
+		{
+			"fieldname": "total_baby_hours_float",
+			"label": _("Baby (total hours)"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 140
+		},
 	]	
 	return columns

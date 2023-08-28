@@ -113,6 +113,7 @@ def execute(filters=None):
 	total_full_normal_hours_float = 0
 	total_full_normal_hours_float_old = 0
 	total_full_normal_hours_float_pregnant = 0
+	total_full_normal_hours_float_baby = 0
 	for c_date in daterange(from_date,to_date):
 		if settings_days.get(c_date):
 			settings = settings_days[c_date]
@@ -131,7 +132,8 @@ def execute(filters=None):
 
 			total_full_normal_hours_float += settings[shift]["off_hours"]
 			total_full_normal_hours_float_old += settings["old_"+shift]["off_hours"]
-			total_full_normal_hours_float_pregnant += settings["pregnant_"+shift]["off_hours"]				
+			total_full_normal_hours_float_pregnant += settings["pregnant_"+shift]["off_hours"]
+			total_full_normal_hours_float_baby += settings["pregnant_"+shift]["off_hours"]			
 
 	#get list working Hours
 	list_working = frappe.db.sql("""SELECT s.employee, s.from_date, s.to_date, s.normal_hours, s.ot1_hours, s.ot2_hours,
@@ -162,6 +164,7 @@ def execute(filters=None):
 				working["relieving_date"] = d.relieving_date
 				working["breaks_float"] = 0
 				working["pregnant_hours_float"] = 0
+				working["baby_hours_float"] = 0
 				working["short_break_mins_float"] = 0
 
 				working["normal_hours_float"] = d.normal_hours
@@ -214,6 +217,8 @@ def execute(filters=None):
 		"ns_to_date" : filters.last_day,
 	}, as_dict=1, debug=0)
 
+	frappe.errprint(list_ns_leave)
+
 	leave_type_short_name_ns = "NS"
 	leave_type_ns = frappe.get_value("Leave Type", {"leave_type_short_name":leave_type_short_name_ns}, "name") or leave_type_short_name_ns
 	leave_type_ns_sat = leave_type_ns + "-"
@@ -236,6 +241,8 @@ def execute(filters=None):
 				leaves[key]["leave_type"] = leave_type_short_name_ns
 				leaves[key]["leave_type_short_name"] = leave_type_short_name_ns
 				leaves[key]["employee_type"] = d.employee_type
+	
+	frappe.errprint(leaves)
 
 	for d in list_leave:
 		for c_date in daterange(d.from_date, d.to_date):
@@ -280,6 +287,7 @@ def execute(filters=None):
 			data_sum[key]["total_total_hours_float"] = 0
 			data_sum[key]["total_breaks_float"] = 0
 			data_sum[key]["total_pregnant_hours_float"] = 0	
+			data_sum[key]["total_baby_hours_float"] = 0	
 			data_sum[key]["total_short_break_mins_float"] = 0	
 			data_sum[key]["total_short_break_hours_float"] = 0	
 			data_sum[key]["total_break_in_out_hours_float"] = 0
@@ -350,6 +358,9 @@ def execute(filters=None):
 
 		if flt(d.pregnant_hours_float) > 0:
 			data_sum[key]["total_pregnant_hours_float"] += d.pregnant_hours_float
+		
+		if flt(d.baby_hours_float) > 0:
+			data_sum[key]["total_baby_hours_float"] += d.baby_hours_float
 		
 		if flt(d.short_break_mins_float) > 0:
 			data_sum[key]["total_short_break_mins_float"] += d.short_break_mins_float
@@ -435,6 +446,7 @@ def execute(filters=None):
 			data_sum[key]["total_total_hours_float"] = 0
 			data_sum[key]["total_breaks_float"] = 0
 			data_sum[key]["total_pregnant_hours_float"] = 0	
+			data_sum[key]["total_baby_hours_float"] = 0	
 			data_sum[key]["total_short_break_mins_float"] = 0	
 			data_sum[key]["total_short_break_hours_float"] = 0	
 				
@@ -489,7 +501,10 @@ def execute(filters=None):
 		if data_sum[key]["employee_type"] == "Old":
 			data_sum[key][leave_type_short_name_total_hours] += settings["old_"+shift]["off_hours"]
 			data_sum[key]["all_leave_total_hours"] += settings["old_"+shift]["off_hours"]
-		elif data_sum[key]["employee_type"] == "Pregnant"  or data_sum[key]["employee_type"] == "Baby":
+		elif data_sum[key]["employee_type"] == "Pregnant":
+			data_sum[key][leave_type_short_name_total_hours] += settings["pregnant_"+shift]["off_hours"]
+			data_sum[key]["all_leave_total_hours"] += settings["pregnant_"+shift]["off_hours"]
+		elif data_sum[key]["employee_type"] == "Baby":
 			data_sum[key][leave_type_short_name_total_hours] += settings["pregnant_"+shift]["off_hours"]
 			data_sum[key]["all_leave_total_hours"] += settings["pregnant_"+shift]["off_hours"]
 		else:
@@ -570,9 +585,12 @@ def execute(filters=None):
 				if data_sum[key]["employee_type"] == "Old":
 					data_sum[key][leave_type_holiday_total_hours] += settings["old_"+shift]["off_hours"]
 					data_sum[key]["all_leave_total_hours"] += settings["old_"+shift]["off_hours"]
-				elif data_sum[key]["employee_type"] == "Pregnant" or data_sum[key]["employee_type"] == "Baby":
+				elif data_sum[key]["employee_type"] == "Pregnant":
 					data_sum[key][leave_type_holiday_total_hours] += settings["pregnant_"+shift]["off_hours"]
 					data_sum[key]["all_leave_total_hours"] += settings["pregnant_"+shift]["off_hours"]
+				elif data_sum[key]["employee_type"] == "Baby":
+					data_sum[key][leave_type_holiday_total_hours] += settings["baby_"+shift]["off_hours"]
+					data_sum[key]["all_leave_total_hours"] += settings["baby_"+shift]["off_hours"]
 				else:
 					data_sum[key][leave_type_holiday_total_hours] += settings[shift]["off_hours"]
 					data_sum[key]["all_leave_total_hours"] += settings[shift]["off_hours"]	
@@ -615,11 +633,16 @@ def execute(filters=None):
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float_old \
 				- data_sum[employee]["total_normal_hours_float"] \
 				- data_sum[employee]["all_leave_total_hours"]
-		elif data_sum[employee]["employee_type"] == "Pregnant" or data_sum[employee]["employee_type"] == "Baby":
+		elif data_sum[employee]["employee_type"] == "Pregnant":
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float_pregnant \
 				- data_sum[employee]["total_normal_hours_float"] \
 				- data_sum[employee]["all_leave_total_hours"] \
 				- data_sum[employee]["total_pregnant_hours_float"]
+		elif data_sum[employee]["employee_type"] == "Baby":
+			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float_baby \
+				- data_sum[employee]["total_normal_hours_float"] \
+				- data_sum[employee]["all_leave_total_hours"] \
+				- data_sum[employee]["total_baby_hours_float"]
 		else:
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float \
 				- data_sum[employee]["total_normal_hours_float"] \
