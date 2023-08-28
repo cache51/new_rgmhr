@@ -650,6 +650,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				if c_date >= pregnants[employee]["from_date"] and c_date <= pregnants[employee]["to_date"]:
 					is_pregnant = True
 			
+			is_baby = False
+			if babies.get(employee):
+				if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["to_date"]:
+					is_baby = True
+			
 			if is_pregnant:
 				shift = "pregnant_" + shift
 			
@@ -938,6 +943,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				if pregnants.get(employee):
 					if c_date >= pregnants[employee]["from_date"] and c_date <= pregnants[employee]["to_date"]:
 						is_pregnant = True
+
+				is_baby = False
+				if babies.get(employee):
+					if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["to_date"]:
+						is_baby = True
 				
 				if is_pregnant:
 					shift = "pregnant_" + shift

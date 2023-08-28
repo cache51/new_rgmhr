@@ -217,8 +217,6 @@ def execute(filters=None):
 		"ns_to_date" : filters.last_day,
 	}, as_dict=1, debug=0)
 
-	frappe.errprint(list_ns_leave)
-
 	leave_type_short_name_ns = "NS"
 	leave_type_ns = frappe.get_value("Leave Type", {"leave_type_short_name":leave_type_short_name_ns}, "name") or leave_type_short_name_ns
 	leave_type_ns_sat = leave_type_ns + "-"
@@ -241,8 +239,6 @@ def execute(filters=None):
 				leaves[key]["leave_type"] = leave_type_short_name_ns
 				leaves[key]["leave_type_short_name"] = leave_type_short_name_ns
 				leaves[key]["employee_type"] = d.employee_type
-	
-	frappe.errprint(leaves)
 
 	for d in list_leave:
 		for c_date in daterange(d.from_date, d.to_date):
