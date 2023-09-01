@@ -250,11 +250,12 @@ def get_settings(filters, checkin_settings):
 
 
 
-def get_result_as_list(data, filters, pregnants=None, olds=None):
+def get_result_as_list(data, filters, pregnants=None, olds=None):	
 
 	#get list Employee Pregnant
-	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date, p.type
+	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date, p.type, e.designation
 		FROM `tabEmployee Pregnant` p
+		JOIN `tabEmployee` e ON e.employee = p.employee
 		WHERE p.to_date >= %(first_day)s AND p.from_date <= %(last_day)s
 		GROUP BY p.employee
 	""", {
@@ -270,9 +271,15 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			"type": d.type,
 		})
 	
+	#get list Checkin Baby Designation
+	list_baby_designation = []
+	baby_designation = frappe.get_doc("VNReference List", {"name":"Checkin Baby Designation", "disabled" : 0})
+	if baby_designation:
+		list_baby_designation = [ d.reference_name for d in baby_designation.items]
+
 	babies = frappe._dict()
 	for d in list_pregnant:
-		if d.type == "Baby":
+		if d.type == "Baby" and d.designation in list_baby_designation:
 			babies[d.employee] = frappe._dict({
 				"from_date": d.from_date,
 				"to_date": d.to_date,
