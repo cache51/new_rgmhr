@@ -280,12 +280,16 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 	babies = frappe._dict()
 	for d in list_pregnant:
 		if d.type == "Baby" and d.designation in list_baby_designation:
+			baby_date = add_days(add_months(d.from_date,1),-1)
+			if baby_date > d.to_date:
+				baby_date =  d.to_date
 			babies[d.employee] = frappe._dict({
 				"from_date": d.from_date,
+				"baby_date": baby_date,
 				"to_date": d.to_date,
 				"type": d.type,
 			})
-	
+			
 	#get list Employee Old
 	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
 			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH), DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH)) as from_date
@@ -382,7 +386,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			
 		is_baby = False
 		if babies.get(employee):
-			if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["to_date"]:
+			if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 				is_baby = True
 
 		if is_pregnant:
@@ -659,7 +663,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			
 			is_baby = False
 			if babies.get(employee):
-				if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["to_date"]:
+				if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 					is_baby = True
 			
 			if is_pregnant:
@@ -953,7 +957,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 
 				is_baby = False
 				if babies.get(employee):
-					if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["to_date"]:
+					if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 						is_baby = True
 				
 				if is_pregnant:
