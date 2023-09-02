@@ -55,6 +55,9 @@ def get_settings(filters, checkin_settings):
 	settings_pregnant_weekday = None
 	settings_pregnant_saturday = None
 	settings_pregnant_sunday = None
+	settings_baby_weekday = None
+	settings_baby_saturday = None
+	settings_baby_sunday = None
 	settings_old_weekday = None
 	settings_old_saturday = None
 	settings_old_sunday = None
@@ -71,6 +74,12 @@ def get_settings(filters, checkin_settings):
 		settings_pregnant_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_saturday)
 	if checkin_settings.pregnant_sunday:
 		settings_pregnant_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.pregnant_sunday)
+	if checkin_settings.baby_weekday:
+		settings_baby_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.baby_weekday)
+	if checkin_settings.baby_saturday:
+		settings_baby_saturday = frappe.get_doc("Checkin Shift Type", checkin_settings.baby_saturday)
+	if checkin_settings.baby_sunday:
+		settings_baby_sunday = frappe.get_doc("Checkin Shift Type", checkin_settings.baby_sunday)
 	if checkin_settings.old_weekday:
 		settings_old_weekday = frappe.get_doc("Checkin Shift Type", checkin_settings.old_weekday)
 	if checkin_settings.old_saturday:
@@ -83,7 +92,11 @@ def get_settings(filters, checkin_settings):
 	settings["name"] = checkin_settings.name
 	settings["company"] = filters.company
 
-	for shift in ["weekday", "saturday", "sunday", "pregnant_weekday", "pregnant_saturday", "pregnant_sunday", "old_weekday", "old_saturday", "old_sunday"]:
+	for shift in [
+		"weekday", "saturday", "sunday", 
+		"pregnant_weekday", "pregnant_saturday", "pregnant_sunday", 
+		"baby_weekday", "baby_saturday", "baby_sunday", 
+		"old_weekday", "old_saturday", "old_sunday"]:
 		settings[shift] = frappe._dict()
 
 		if shift == "weekday":
@@ -98,6 +111,12 @@ def get_settings(filters, checkin_settings):
 			settings_shift = settings_pregnant_saturday
 		elif shift == "pregnant_sunday":
 			settings_shift = settings_pregnant_sunday
+		elif shift == "baby_weekday":
+			settings_shift = settings_baby_weekday
+		elif shift == "baby_saturday":
+			settings_shift = settings_baby_saturday
+		elif shift == "baby_sunday":
+			settings_shift = settings_baby_sunday
 		elif shift == "old_weekday":
 			settings_shift = settings_old_weekday
 		elif shift == "old_saturday":
@@ -388,17 +407,17 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		if babies.get(employee):
 			if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 				is_baby = True
-
-		if is_pregnant:
-			shift = "pregnant_" + shift
 		
-		# Check employee type
 		is_old = False
 		if olds.get(employee):
 			if c_date >= olds[employee]["from_date"]:
 				is_old = True
 
-		if is_old:
+		if is_baby:
+			shift = "baby_" + shift
+		elif is_pregnant:
+			shift = "pregnant_" + shift
+		elif is_old:
 			shift = "old_" + shift
 		
 		department = d.department
@@ -441,10 +460,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		else:
 			shift = "weekday"
 		
-		if is_pregnant:
+		if is_baby:
+			shift = "baby_" + shift
+		elif is_pregnant:
 			shift = "pregnant_" + shift
-		
-		if is_old:
+		elif is_old:
 			shift = "old_" + shift
 
 		#morning_duty_in
@@ -578,10 +598,13 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			key_data[key]["break_out_2_name"] = "--------"
 			key_data[key]["break_in_2_name"] = "--------"
 		
-		if is_pregnant:
-			key_data[key]["employee_type"] = pregnants[employee]["type"]
 		
-		if is_old:
+		
+		if is_baby:
+			key_data[key]["employee_type"] = babies[employee]["type"]
+		elif is_pregnant:
+			key_data[key]["employee_type"] = pregnants[employee]["type"]
+		elif is_old:
 			key_data[key]["employee_type"] = "Old"
 
 		# c_time = to_timedelta(d.c_time)
@@ -666,15 +689,16 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 					is_baby = True
 			
-			if is_pregnant:
-				shift = "pregnant_" + shift
-			
 			is_old = False
 			if olds.get(employee):
 				if c_date >= olds[employee]["from_date"]:
 					is_old = True
 			
-			if is_old:
+			if is_baby:
+				shift = "baby_" + shift
+			elif is_pregnant:
+				shift = "pregnant_" + shift
+			elif is_old:
 				shift = "old_" + shift
 
 			if settings_list.get((employee, c_date)):
@@ -959,16 +983,17 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				if babies.get(employee):
 					if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 						is_baby = True
-				
-				if is_pregnant:
-					shift = "pregnant_" + shift
-				
+
 				is_old = False
 				if olds.get(employee):
 					if c_date >= olds[employee]["from_date"]:
 						is_old = True
 				
-				if is_old:
+				if is_baby:
+					shift = "baby_" + shift
+				elif is_pregnant:
+					shift = "pregnant_" + shift
+				elif is_old:
 					shift = "old_" + shift
 				
 				if settings_list.get((employee, c_date)):
