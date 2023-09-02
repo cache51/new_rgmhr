@@ -18,6 +18,9 @@
   "pregnant_weekday",
   "pregnant_saturday",
   "pregnant_sunday",
+  "baby_weekday",
+  "baby_saturday",
+  "baby_sunday",
   "col_1",
   "old_weekday",
   "old_saturday",
@@ -146,11 +149,32 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Is Default"
+  },
+  {
+   "fieldname": "baby_weekday",
+   "fieldtype": "Link",
+   "label": "Baby Weekday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "baby_saturday",
+   "fieldtype": "Link",
+   "label": "Baby Saturday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "baby_sunday",
+   "fieldtype": "Link",
+   "label": "Baby Sunday",
+   "options": "Checkin Shift Type",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2021-12-22 11:29:18.051761",
+ "modified": "2023-09-02 11:18:22.337521",
  "modified_by": "Administrator",
  "module": "RGM VN",
  "name": "Checkin Settings",
