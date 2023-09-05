@@ -299,7 +299,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 	babies = frappe._dict()
 	for d in list_pregnant:
 		if d.type == "Baby" and d.designation in list_baby_designation:
-			baby_date = add_days(add_months(d.from_date,1),-1)
+			baby_date = add_days(add_months(d.from_date,12),-1)
 			if baby_date > d.to_date:
 				baby_date =  d.to_date
 			babies[d.employee] = frappe._dict({
