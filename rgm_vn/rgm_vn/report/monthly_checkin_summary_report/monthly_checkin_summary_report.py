@@ -133,7 +133,10 @@ def execute(filters=None):
 			total_full_normal_hours_float += settings[shift]["off_hours"]
 			total_full_normal_hours_float_old += settings["old_"+shift]["off_hours"]
 			total_full_normal_hours_float_pregnant += settings["pregnant_"+shift]["off_hours"]
-			total_full_normal_hours_float_baby += settings["baby_"+shift]["off_hours"]			
+			total_full_normal_hours_float_baby += settings["baby_"+shift]["off_hours"]
+
+	frappe.errprint(total_full_normal_hours_float_pregnant)	
+	frappe.errprint(total_full_normal_hours_float_baby)	
 
 	#get list working Hours
 	list_working = frappe.db.sql("""SELECT s.employee, s.from_date, s.to_date, s.normal_hours, s.ot1_hours, s.ot2_hours,
@@ -638,6 +641,7 @@ def execute(filters=None):
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float_baby \
 				- data_sum[employee]["total_normal_hours_float"] \
 				- data_sum[employee]["all_leave_total_hours"] \
+				- data_sum[employee]["total_pregnant_hours_float"] \
 				- data_sum[employee]["total_baby_hours_float"]
 		else:
 			data_sum[employee]["total_break_in_out_hours_float"] = total_full_normal_hours_float \
