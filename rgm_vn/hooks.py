@@ -10,6 +10,13 @@ app_icon = "octicon octicon-file-directory"
 app_color = "grey"
 app_email = "vinhnguyen.t090@gmail.com"
 app_license = "MIT"
+app_logo_url = "/assets/rgm_vn/images/rgm_logo.svg"
+email_brand_image = "assets/rgm_vn/images/rgm_logo.png"
+
+website_context = {
+	"favicon": 	"/assets/rgm_vn/images/rgm_logo.svg",
+	"splash_image": "/assets/rgm_vn/images/rgm_logo.svg"
+}
 
 jenv = {
 	"methods": [
