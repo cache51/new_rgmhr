@@ -27,6 +27,13 @@ frappe.query_reports['Available Annual Leave Report'] = {
 			options: 'Employee',
 		},
 		{
+			fieldname:'employee_status',
+			label: __('Employee Status'),
+			fieldtype: 'Select',
+			options: ["Active", "Inactive", "Suspended", "Left"],
+			default: 'Active'
+		},
+		{
 			fieldname:'department',
 			label: __('Department'),
 			fieldtype: 'Link',
