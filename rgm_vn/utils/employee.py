@@ -81,13 +81,15 @@ def get_list_old(last_day):
 			female = YEAR_OLDS_FEMALE[2035]
 
 	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
-			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH), DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH)) as from_date
+			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL %(female)s MONTH), DATE_ADD(e.date_of_birth, INTERVAL %(male)s MONTH) ) as from_date
 		FROM `tabEmployee` e
 		WHERE 
-			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH) <= %(last_day)s)
-			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH) <= %(last_day)s)
+			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL %(female)s MONTH) <= %(last_day)s)
+			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL %(male)s MONTH) <= %(last_day)s)
 	""", {
-		"last_day" : last_day
+		"last_day" : last_day,
+		"female" : female,
+		"male" : male
 	}, as_dict=1, debug=0)
 
 	olds = frappe._dict()
