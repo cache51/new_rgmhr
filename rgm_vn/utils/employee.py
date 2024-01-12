@@ -38,3 +38,64 @@ def rename(naming_series="R.#####"):
 		})
 	
 	print("Done")
+
+YEAR_OLDS_MALE = {
+	2024 : 61*12,
+	2025 : 61*12+3,
+	2026 : 61*12+6,
+	2027 : 61*12+9,
+	2028 : 62*12,
+}
+
+YEAR_OLDS_FEMALE = {
+	2024 : 56*12+4,
+	2025 : 56*12+8,
+	2026 : 57*12,
+	2027 : 57*12+4,
+	2028 : 57*12+8,
+	2029 : 58*12,
+	2030 : 58*12+4,
+	2031 : 58*12+8,
+	2032 : 59*12,
+	2033 : 59*12+4,
+	2034 : 59*12+8,
+	2035 : 60*12,
+}
+
+def get_list_old(last_day):
+	
+	year = cint(last_day.year)
+	
+	if year <= 2023:
+		male = 60*12+4
+		female = 55*12+4
+	else:
+		if year < 2028:
+			male = YEAR_OLDS_MALE[year]
+		else:
+			male = YEAR_OLDS_MALE[2028]
+		
+		if year < 2035:
+			female = YEAR_OLDS_FEMALE[year]
+		else:
+			female = YEAR_OLDS_FEMALE[2035]
+
+	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
+			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH), DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH)) as from_date
+		FROM `tabEmployee` e
+		WHERE 
+			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH) <= %(last_day)s)
+			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH) <= %(last_day)s)
+	""", {
+		"last_day" : last_day
+	}, as_dict=1, debug=0)
+
+	olds = frappe._dict()
+	for d in list_old:
+		olds[d.employee] = frappe._dict({
+			"gender": d.gender,
+			"date_of_birth": d.date_of_birth,
+			"from_date": getdate(d.from_date)
+		})
+
+	return olds

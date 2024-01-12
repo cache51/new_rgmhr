@@ -9,6 +9,7 @@ from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getd
 	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded, cint
 import math
 from datetime import timedelta
+from rgm_vn.utils.employee import get_list_old
 
 def execute(filters=None):
 	if not filters: filters = {}
@@ -310,23 +311,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 			})
 			
 	#get list Employee Old
-	list_old = frappe.db.sql("""SELECT e.employee, e.gender, e.date_of_birth, 
-			IF(e.gender="Female", DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH), DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH)) as from_date
-		FROM `tabEmployee` e
-		WHERE 
-			(e.gender="Female" AND DATE_ADD(e.date_of_birth, INTERVAL (55*12+4) MONTH) <= %(last_day)s)
-			OR (e.gender="Male" AND DATE_ADD(e.date_of_birth, INTERVAL (60*12+4) MONTH) <= %(last_day)s)
-	""", {
-		"last_day" : filters.last_day
-	}, as_dict=1, debug=0)
-
-	olds = frappe._dict()
-	for d in list_old:
-		olds[d.employee] = frappe._dict({
-			"gender": d.gender,
-			"date_of_birth": d.date_of_birth,
-			"from_date": getdate(d.from_date)
-		})
+	olds = 	get_list_old(filters.last_day)
 	
 	#get list Employee Internal Work History
 	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date, h.designation, h.department
