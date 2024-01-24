@@ -31,7 +31,7 @@ def get_result_as_list(data, filters):
 	for d in employee_Leave_policy_list:
 		if not annual_allocations.get(d.department):
 			annual_allocations[d.department] = frappe._dict()
-		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation
+		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation		
 		
 	unused_leaves_last_year = frappe._dict()
 
@@ -60,11 +60,19 @@ def get_result_as_list(data, filters):
 		list_item[key][month] += d.total_leave_days
 		list_item[key]["total_leave_days"] += d.total_leave_days
 		
-	for key in list_item:
-		
+	employees = get_employees(filters)
+
+	for employee in employees:
+		key = employee.employee		
 		annual_leave_days = None
 
-		item = list_item[key]
+		if list_item.get(key):
+			item = list_item[key]
+		else:
+			item = employee
+			
+		item.date_of_joining = item.date_of_joining if item.date_of_joining > filters["from_date"] else filters["from_date"]
+
 		# get annual_leave_days from annual_allocations
 		if annual_allocations.get(item.department):
 			if annual_allocations.get(item.department).get(item.employee_grade):
@@ -95,11 +103,32 @@ def get_result_as_list(data, filters):
 
 
 		for month in range(filters["from_date"].month, filters["to_date"].month+1):
-			row["month_{}".format(month)] = list_item[key].get(month) or 0
+			if list_item.get(key):
+				row["month_{}".format(month)] = list_item[key].get(month) or 0
+			else:
+				row["month_{}".format(month)] = 0
 		
 		result.append(row)
 	
 	return result
+
+def get_employees(filters):
+	conditions = get_conditions_employee(filters)
+
+	query = """SELECT e.name as employee, "" as from_date, 0 as total_leave_days,
+			e.employee_name, e.department, e.date_of_joining, e.grade as employee_grade,
+			ul.unused_leaves as unused_leaves_last_year
+		FROM `tabEmployee` e
+		LEFT JOIN `tabEmployee Unused Leaves` ul ON ul.employee = e.name and ul.year= %(last_year)s 
+	WHERE 1
+	{conditions}	
+	""".format(conditions = conditions)
+
+	data = frappe.db.sql(query,{
+        "last_year": filters.year - 1,
+    }, as_dict=1, debug=0)
+
+	return data
 
 def get_docs(filters):
 	conditions = get_conditions(filters)
@@ -232,5 +261,19 @@ def get_conditions(filters):
 	
 	if filters.get("to_date"):
 		conditions += " and la.to_date <= '%s'" % filters["to_date"]
+
+	return conditions
+
+def get_conditions_employee(filters):
+	conditions = ""
+
+	if filters.get("employee"):
+		conditions += " and la.employee = '%s'" % filters["employee"]
+	
+	if filters.get("employee_status"):
+		conditions += " and e.status = '%s'" % filters["employee_status"]
+
+	if filters.get("department"):
+		conditions += " and e.department = '%s'" % filters["department"]
 
 	return conditions
