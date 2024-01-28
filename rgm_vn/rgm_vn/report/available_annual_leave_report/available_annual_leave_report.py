@@ -33,17 +33,14 @@ def get_result_as_list(data, filters):
 			annual_allocations[d.department] = frappe._dict()
 		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation		
 		
-	unused_leaves_last_year = frappe._dict()
+	
 
 	result = []
 	list_item = frappe._dict()
 
 	for d in data:
 		key = d.employee
-		month = d.from_date.month
-		
-		if not unused_leaves_last_year.get(d.employee):
-			unused_leaves_last_year[d.employee] = d.unused_leaves_last_year
+		month = d.from_date.month		
 
 		if not list_item.get(key):
 			list_item[key] = frappe._dict()
@@ -90,7 +87,7 @@ def get_result_as_list(data, filters):
 			"employee_grade" : item.employee_grade,
 			"total_leave_days" : item.total_leave_days,
 			"unused_leaves" : 0,
-			"unused_leaves_last_year" : unused_leaves_last_year.get(item.employee) or 0,
+			"unused_leaves_last_year" : employee.unused_leaves_last_year or 0,
 			"real_annual_leave_days" : 0,
 			"date_of_joining": item.date_of_joining,
 			"end_to_date": filters["end_to_date"],
