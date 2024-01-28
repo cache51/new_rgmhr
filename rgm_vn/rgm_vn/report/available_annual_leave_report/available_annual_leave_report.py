@@ -245,7 +245,7 @@ def get_conditions(filters):
 		conditions += " and la.company = '%s'" % filters["company"]
 	
 	if filters.get("employee"):
-		conditions += " and la.employee = '%s'" % filters["employee"]
+		conditions += " and e.employee = '%s'" % filters["employee"]
 	
 	if filters.get("employee_status"):
 		conditions += " and e.status = '%s'" % filters["employee_status"]
