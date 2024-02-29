@@ -25,15 +25,67 @@ def execute(filters=None):
 
 def get_result_as_list(data, filters):
 
+	#filter by employee
+	condition_employee = ""
+	if filters.get("employee"): 
+		condition_employee = """ and e.employee = "{}" """.format(filters.get("employee"))
+
 	employee_Leave_policy_list = frappe.get_list("Employee Leave Policy", fields=['*'], as_list=0)
 	
 	annual_allocations = frappe._dict()
 	for d in employee_Leave_policy_list:
 		if not annual_allocations.get(d.department):
 			annual_allocations[d.department] = frappe._dict()
-		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation		
-		
+		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation
 	
+
+	leaves_RO = frappe._dict()
+	#get list RO, RO1 Leave
+	list_leave_RO = frappe.db.sql("""SELECT e.employee, e.from_date, e.to_date, e.leave_type, lt.leave_type_short_name, e.total_leave_days
+		FROM `tabLeave Application` e
+		JOIN `tabLeave Type` lt ON e.leave_type = lt.name and lt.leave_type_short_name IN ("RO", "RO1")
+		WHERE e.docstatus=1 and (from_date between %(from_date)s and %(to_date)s
+				or to_date between %(from_date)s and %(to_date)s
+				or (from_date < %(from_date)s and to_date > %(to_date)s)) {condition_employee}
+	""".format(condition_employee=condition_employee), {
+		"from_date" : filters["from_date"],
+		"to_date" : filters["end_to_date"],
+	}, as_dict=1, debug=0)
+
+	for d in list_leave_RO:
+		key = d.employee
+		if not key in leaves_RO:
+			leaves_RO[key] = frappe._dict()
+			leaves_RO[key]["employee"] = d.employee
+			leaves_RO[key]["leave_type"] = d.leave_type
+			leaves_RO[key]["leave_type_short_name"] = d.leave_type_short_name
+			leaves_RO[key]["total_leave_days"] = d.total_leave_days
+		else:
+			leaves_RO[key]["total_leave_days"] += d.total_leave_days
+	
+	leaves_OO = frappe._dict()
+	#get list O Leave
+	list_leave_OO = frappe.db.sql("""SELECT e.employee, e.from_date, e.to_date, e.leave_type, lt.leave_type_short_name, e.total_leave_days
+		FROM `tabLeave Application` e
+		JOIN `tabLeave Type` lt ON e.leave_type = lt.name and lt.leave_type_short_name IN ("Ô")
+		WHERE e.docstatus=1 and (from_date between %(from_date)s and %(to_date)s
+				or to_date between %(from_date)s and %(to_date)s
+				or (from_date < %(from_date)s and to_date > %(to_date)s)) {condition_employee}
+	""".format(condition_employee=condition_employee), {
+		"from_date" : filters["from_date"],
+		"to_date" : filters["end_to_date"],
+	}, as_dict=1, debug=0)
+
+	for d in list_leave_OO:
+		key = d.employee
+		if not key in leaves_OO:
+			leaves_OO[key] = frappe._dict()
+			leaves_OO[key]["employee"] = d.employee
+			leaves_OO[key]["leave_type"] = d.leave_type
+			leaves_OO[key]["leave_type_short_name"] = d.leave_type_short_name
+			leaves_OO[key]["total_leave_days"] = d.total_leave_days
+		else:
+			leaves_OO[key]["total_leave_days"] += d.total_leave_days
 
 	result = []
 	list_item = frappe._dict()
@@ -94,8 +146,16 @@ def get_result_as_list(data, filters):
 			"annual_leave_days": annual_leave_days
 		})
 
+		# not count leave RO and OO  
+		real_work_days = date_diff(row["end_to_date"],row["date_of_joining"])	
+		if leaves_RO.get(key) and leaves_RO[key]["total_leave_days"] > 30:
+			real_work_days = real_work_days - leaves_RO[key]["total_leave_days"]
 		
-		row["real_annual_leave_days"] = round(date_diff(row["end_to_date"],row["date_of_joining"])/365*row["annual_leave_days"],0)
+		if leaves_OO.get(key) and leaves_OO[key]["total_leave_days"] > 60:
+			real_work_days = real_work_days - leaves_RO[key]["total_leave_days"]
+
+		row["real_annual_leave_days"] = round(real_work_days/365*row["annual_leave_days"],0)	
+		
 		row["unused_leaves"] = row["unused_leaves_last_year"] + row["real_annual_leave_days"] - row["total_leave_days"]
 
 
