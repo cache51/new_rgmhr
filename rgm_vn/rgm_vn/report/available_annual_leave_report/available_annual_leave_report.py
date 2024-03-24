@@ -102,6 +102,7 @@ def get_result_as_list(data, filters):
 			list_item[key]["employee_grade"] = d.employee_grade
 			list_item[key]["total_leave_days"] = 0
 			list_item[key]["date_of_joining"] = d.date_of_joining if d.date_of_joining > filters["from_date"] else filters["from_date"]
+			list_item[key]["date_of_joining_real"] = d.date_of_joining_real
 		
 		if month not in list_item[key]:
 			list_item[key][month] = 0
@@ -142,6 +143,7 @@ def get_result_as_list(data, filters):
 			"unused_leaves_last_year" : employee.unused_leaves_last_year or 0,
 			"real_annual_leave_days" : 0,
 			"date_of_joining": item.date_of_joining,
+			"date_of_joining_real": item.date_of_joining_real,
 			"end_to_date": filters["end_to_date"],
 			"annual_leave_days": annual_leave_days
 		})
@@ -154,7 +156,12 @@ def get_result_as_list(data, filters):
 		if leaves_OO.get(key) and leaves_OO[key]["total_leave_days"] > 60:
 			real_work_days = real_work_days - leaves_RO[key]["total_leave_days"]
 
-		row["real_annual_leave_days"] = round(real_work_days/365*row["annual_leave_days"],0)	
+		row["real_annual_leave_days"] = round(real_work_days/365*row["annual_leave_days"],0)
+
+		#over 5 years add 1 day, 10 years add 2 days
+		no_work_5years = (date_diff(row["end_to_date"],row["date_of_joining_real"])//365)//5
+		if no_work_5years > 0:
+			row["real_annual_leave_days"] += no_work_5years
 		
 		row["unused_leaves"] = row["unused_leaves_last_year"] + row["real_annual_leave_days"] - row["total_leave_days"]
 
@@ -173,7 +180,7 @@ def get_employees(filters):
 	conditions = get_conditions_employee(filters)
 
 	query = """SELECT e.name as employee, "" as from_date, 0 as total_leave_days,
-			e.employee_name, e.department, e.date_of_joining, e.grade as employee_grade,
+			e.employee_name, e.department, e.date_of_joining as date_of_joining_real, e.date_of_joining, e.grade as employee_grade,
 			ul.unused_leaves as unused_leaves_last_year
 		FROM `tabEmployee` e
 		LEFT JOIN `tabEmployee Unused Leaves` ul ON ul.employee = e.name and ul.year= %(last_year)s 
@@ -191,7 +198,7 @@ def get_docs(filters):
 	conditions = get_conditions(filters)
 
 	query = """SELECT la.employee, la.from_date, la.total_leave_days,
-			e.employee_name, e.department, e.date_of_joining, e.grade as employee_grade,
+			e.employee_name, e.department, e.date_of_joining as date_of_joining_real, e.date_of_joining, e.grade as employee_grade,
 			ul.unused_leaves as unused_leaves_last_year
 		FROM `tabLeave Application` la
 		JOIN `tabEmployee` e ON e.name = la.employee
