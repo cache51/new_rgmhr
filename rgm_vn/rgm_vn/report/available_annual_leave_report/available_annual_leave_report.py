@@ -155,13 +155,16 @@ def get_result_as_list(data, filters):
 		
 		if leaves_OO.get(key) and leaves_OO[key]["total_leave_days"] > 60:
 			real_work_days = real_work_days - leaves_RO[key]["total_leave_days"]
+		
+		#over 5 years add 1 day, 10 years add 2 days
+		five_years_leave_days = (date_diff(row["end_to_date"],row["date_of_joining_real"])//365)//5
+		if five_years_leave_days > 0:
+			row["five_years_leave_days"] = five_years_leave_days
+			row["annual_leave_days"] += five_years_leave_days
 
 		row["real_annual_leave_days"] = round(real_work_days/365*row["annual_leave_days"],0)
 
-		#over 5 years add 1 day, 10 years add 2 days
-		no_work_5years = (date_diff(row["end_to_date"],row["date_of_joining_real"])//365)//5
-		if no_work_5years > 0:
-			row["real_annual_leave_days"] += no_work_5years
+		
 		
 		row["unused_leaves"] = row["unused_leaves_last_year"] + row["real_annual_leave_days"] - row["total_leave_days"]
 
@@ -293,6 +296,12 @@ def get_columns(filters):
 		{
 			"fieldname": "annual_leave_days",
 			"label": _("Phép cả năm"),
+			"fieldtype": "Data",
+			"width": 120
+		},
+		{
+			"fieldname": "five_years_leave_days",
+			"label": _("Phép 5 năm"),
 			"fieldtype": "Data",
 			"width": 120
 		},
