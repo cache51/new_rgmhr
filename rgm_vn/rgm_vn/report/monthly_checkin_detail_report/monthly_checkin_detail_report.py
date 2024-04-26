@@ -1485,7 +1485,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 									if c_date >= getdate("2023-03-01") and key_data[key].get("break_out_2_float") and key_data[key].get("break_in_2_float") \
 										and key_data[key]["break_out_2_float"] <= short_break_evening_from_float \
 										and key_data[key]["break_in_2_float"] >= short_break_evening_to_float:
-										short_break_morning_hours_float = 0
+										short_break_evening_hours_float = 0
 									else:
 										short_break_evening_hours_float = ((short_break_evening_to_float*60 - short_break_evening_from_float*60))
 										if short_break_evening_hours_float == 0.5:
