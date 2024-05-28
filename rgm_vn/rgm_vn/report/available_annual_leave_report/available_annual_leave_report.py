@@ -3,7 +3,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cstr, cint, getdate, get_last_day, date_diff
+from frappe.utils import cstr, cint, getdate, get_last_day, date_diff, add_days, add_years
 
 ANNUAL_LEAVE_DAYS = 14
 
@@ -159,6 +159,7 @@ def get_result_as_list(data, filters):
 		#over 5 years add 1 day, 10 years add 2 days
 		five_years_leave_days = (date_diff(row["end_to_date"],row["date_of_joining_real"])//365)//5
 		if five_years_leave_days > 0:
+			row["five_years_leave_date"] = add_days(row["date_of_joining_real"], 365*5)
 			row["five_years_leave_days"] = five_years_leave_days
 			row["annual_leave_days"] += five_years_leave_days
 
@@ -282,10 +283,16 @@ def get_columns(filters):
 			"width": 180
 		},
 		{
-			"fieldname": "date_of_joining",
-			"label": _("Ngày vào làm"),
+			"fieldname": "date_of_joining_real",
+			"label": _("Ngày gia nhập"),
 			"fieldtype": "Date",
 			"width": 120
+		},
+		{
+			"fieldname": "date_of_joining",
+			"label": _("Ngày bắt đầu tính F"),
+			"fieldtype": "Date",
+			"width": 150
 		},
 		{
 			"fieldname": "end_to_date",
@@ -298,6 +305,12 @@ def get_columns(filters):
 			"label": _("Phép cả năm"),
 			"fieldtype": "Data",
 			"width": 120
+		},
+		{
+			"fieldname": "five_years_leave_date",
+			"label": _("Thời gian dùng F thâm niên"),
+			"fieldtype": "Date",
+			"width": 150
 		},
 		{
 			"fieldname": "five_years_leave_days",
