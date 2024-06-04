@@ -103,6 +103,7 @@ def get_result_as_list(data, filters):
 			list_item[key]["total_leave_days"] = 0
 			list_item[key]["date_of_joining"] = d.date_of_joining if d.date_of_joining > filters["from_date"] else filters["from_date"]
 			list_item[key]["date_of_joining_real"] = d.date_of_joining_real
+			list_item[key]["relieving_date"] = d.relieving_date
 		
 		if month not in list_item[key]:
 			list_item[key][month] = 0
@@ -132,7 +133,7 @@ def get_result_as_list(data, filters):
 		
 		if not annual_leave_days:
 			annual_leave_days = ANNUAL_LEAVE_DAYS
-				
+
 		row = frappe._dict({
 			"employee" : item.employee,
 			"employee_name" : item.employee_name,
@@ -144,8 +145,10 @@ def get_result_as_list(data, filters):
 			"real_annual_leave_days" : 0,
 			"date_of_joining": item.date_of_joining,
 			"date_of_joining_real": item.date_of_joining_real,
-			"end_to_date": filters["end_to_date"],
-			"annual_leave_days": annual_leave_days
+			"end_to_date": item.relieving_date if item.relieving_date and item.relieving_date < filters["end_to_date"] else filters["end_to_date"],
+			"annual_leave_days": annual_leave_days,
+			"total_leave_days_RO" : leaves_RO[key]["total_leave_days"] if key in leaves_RO else 0,
+			"total_leave_days_OO" : leaves_OO[key]["total_leave_days"] if key in leaves_OO else 0
 		})
 
 		# not count leave RO and OO
@@ -187,7 +190,7 @@ def get_employees(filters):
 
 	query = """SELECT e.name as employee, "" as from_date, 0 as total_leave_days,
 			e.employee_name, e.department, e.date_of_joining as date_of_joining_real, e.date_of_joining, e.grade as employee_grade,
-			ul.unused_leaves as unused_leaves_last_year
+			ul.unused_leaves as unused_leaves_last_year, e.relieving_date
 		FROM `tabEmployee` e
 		LEFT JOIN `tabEmployee Unused Leaves` ul ON ul.employee = e.name and ul.year= %(last_year)s 
 	WHERE 1
@@ -205,7 +208,7 @@ def get_docs(filters):
 
 	query = """SELECT la.employee, la.from_date, la.total_leave_days,
 			e.employee_name, e.department, e.date_of_joining as date_of_joining_real, e.date_of_joining, e.grade as employee_grade,
-			ul.unused_leaves as unused_leaves_last_year
+			ul.unused_leaves as unused_leaves_last_year, e.relieving_date
 		FROM `tabLeave Application` la
 		JOIN `tabEmployee` e ON e.name = la.employee
 		LEFT JOIN `tabEmployee Unused Leaves` ul ON ul.employee = la.employee and ul.year= %(last_year)s 
@@ -320,6 +323,20 @@ def get_columns(filters):
 			"fieldtype": "Data",
 			"width": 120
 		},
+		{
+			"fieldname": "total_leave_days_RO",
+			"label": _("Nghỉ RO"),
+			"fieldtype": "Data",
+			"width": 120
+		},
+		{
+			"fieldname": "total_leave_days_OO",
+			"label": _("Nghỉ OO"),
+			"fieldtype": "Data",
+			"width": 120
+		},
+
+		
 
 	]
 
