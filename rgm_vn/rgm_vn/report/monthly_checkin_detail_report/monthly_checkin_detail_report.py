@@ -270,7 +270,29 @@ def get_settings(filters, checkin_settings):
 
 
 
-def get_result_as_list(data, filters, pregnants=None, olds=None):	
+def get_result_as_list(data, filters, pregnants=None, olds=None):
+
+	#get list Employee Internal Work History
+	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date, h.designation, h.department
+		FROM `tabEmployee Internal Work History` h
+		WHERE (h.to_date >= %(first_day)s OR  h.to_date IS NULL) AND h.from_date <= %(last_day)s
+		ORDER BY h.parent, h.from_date
+	""", {
+		"first_day" : filters.first_day,
+		"last_day" : filters.last_day,
+	}, as_dict=1, debug=0)
+
+	work_historys = frappe._dict()
+	for d in list_work_history:
+		work_history = frappe._dict({
+			"from_date": d.from_date,
+			"to_date": d.to_date,
+			"designation": d.designation,
+			"department": d.department,
+		})
+		if not work_historys.get(d.employee):
+			work_historys[d.employee] = []
+		work_historys[d.employee].append(work_history)
 
 	#get list Employee Pregnant
 	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date, p.type, e.designation
@@ -299,7 +321,8 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 
 	babies = frappe._dict()
 	for d in list_pregnant:
-		if d.type == "Baby" and d.designation in list_baby_designation:
+		# if d.type == "Baby" and d.designation in list_baby_designation:
+		if d.type == "Baby":
 			baby_date = add_days(add_months(d.from_date,12),-1)
 			if baby_date > d.to_date:
 				baby_date =  d.to_date
@@ -309,32 +332,10 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				"to_date": d.to_date,
 				"type": d.type,
 			})
-			
+
 	#get list Employee Old
 	olds = 	get_list_old(filters.last_day)
-	
-	#get list Employee Internal Work History
-	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date, h.designation, h.department
-		FROM `tabEmployee Internal Work History` h
-		WHERE (h.to_date >= %(first_day)s OR  h.to_date IS NULL) AND h.from_date <= %(last_day)s
-		ORDER BY h.parent, h.from_date
-	""", {
-		"first_day" : filters.first_day,
-		"last_day" : filters.last_day,
-	}, as_dict=1, debug=0)
 
-	work_historys = frappe._dict()
-	for d in list_work_history:
-		work_history = frappe._dict({
-			"from_date": d.from_date,
-			"to_date": d.to_date,
-			"designation": d.designation,
-			"department": d.department,
-		})
-		if not work_historys.get(d.employee):
-			work_historys[d.employee] = []
-		work_historys[d.employee].append(work_history)
-	
 	result = []
 
 	key_data = frappe._dict()
@@ -382,6 +383,13 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		else:
 			shift = "weekday"
 		
+		department, designation = get_department_designation(employee, d.department, d.designation, c_date, work_historys)
+		# department = d.department
+		# if work_historys.get(employee):
+		# 	for work_history in work_historys[employee]:
+		# 		if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
+		# 			department = work_history["department"]
+		
 		# Check employee type
 		is_pregnant = False
 		if pregnants.get(employee):
@@ -405,11 +413,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 		elif is_old:
 			shift = "old_" + shift
 		
-		department = d.department
-		if work_historys.get(employee):
-			for work_history in work_historys[employee]:
-				if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
-					department = work_history["department"]
+		
 			
 		settings = get_checkin_settings(checkin_settings, c_date, department)
 
@@ -931,8 +935,6 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 								key_data[key]["break_in_2"] = d.c_time
 								key_data[key]["break_in_2_float"] = d.c_time_float
 
-					# frappe.errprint(key_data[key]["all_checkin"])
-
 	for employee in employees:
 		for c_date in dates:
 
@@ -1374,6 +1376,20 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					key_data[key]["full_duty"] = key_data[key].get("full_duty") or ""
 					key_data[key]["ot_hours"] = key_data[key].get("ot_hours") or ""
 
+					e_department = key_data[key]["department"]
+					e_designation = key_data[key]["designation"]
+					department, designation = get_department_designation(employee, e_department, e_designation, c_date, work_historys)
+					key_data[key]["department"] = department
+					key_data[key]["designation"] = designation
+
+					# if work_historys.get(employee):
+					# 	for work_history in work_historys[employee]:
+					# 		if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
+					# 			designation = work_history["designation"]
+					# 			key_data[key]["designation"] = designation
+					# 			department = work_history["department"]
+					# 			key_data[key]["department"] = department
+
 					# Pregnant
 					if is_pregnant:
 						if key_data[key]["normal_hours_float"] >= 4.26:
@@ -1386,7 +1402,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 							key_data[key]["error"] = "@"
 					
 					# Baby
-					if is_baby:
+					if is_baby and designation in list_baby_designation:
 						if key_data[key]["normal_hours_float"] >= 4.26:
 							key_data[key]["baby_hours_float"] = 1
 						elif key_data[key]["normal_hours_float"] >= 3:
@@ -1418,17 +1434,6 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					if shift == "sunday":
 						check_short_break_mins_float = False
 					
-					designation = key_data[key]["designation"]
-
-					if work_historys.get(employee):
-						for work_history in work_historys[employee]:
-							if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
-								designation = work_history["designation"]
-								key_data[key]["designation"] = designation
-								department = work_history["department"]
-								key_data[key]["department"] = department
-								
-
 					if designation not in ["Bọ dây","thùa khuy","bartack/bọ","button/ đóng nút","Ironing/Ủi","Quấn nút","sewing assist/ phụ may","Sewing/May","Thread cut/ Cắt chỉ","LAY DAU NUT","LUON DAY","Hút bụi"]:
 						check_short_break_mins_float = False
 
@@ -1853,3 +1858,15 @@ def truncate(n, decimals=0):
 def daterange(start_date, end_date): 
     for n in range(int ((end_date - start_date).days)+1): 
         yield start_date + timedelta(n)
+
+def get_department_designation(employee, e_department, e_designation, c_date, work_historys):
+	department = e_department
+	designation = e_designation
+
+	if work_historys.get(employee):
+		for work_history in work_historys[employee]:
+			if c_date >= getdate(work_history["from_date"]) and (not work_history["to_date"] or c_date <= getdate(work_history["to_date"])):
+				department = work_history["department"]
+				designation = work_history["designation"]
+	
+	return department, designation
