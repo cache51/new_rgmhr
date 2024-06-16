@@ -397,7 +397,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				is_pregnant = True
 			
 		is_baby = False
-		if babies.get(employee):
+		if babies.get(employee) and designation in list_baby_designation:
 			if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 				is_baby = True
 		
@@ -666,6 +666,8 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				shift = "sunday"
 			else:
 				shift = "weekday"
+
+			department, designation = get_department_designation(employee, key_data[key]["department"],  key_data[key]["designation"], c_date, work_historys)
 			
 			# Check employee type
 			is_pregnant = False
@@ -674,7 +676,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					is_pregnant = True
 			
 			is_baby = False
-			if babies.get(employee):
+			if babies.get(employee) and designation in list_baby_designation:
 				if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 					is_baby = True
 			
@@ -958,8 +960,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 					shift = "sunday"
 				else:
 					shift = "weekday"
-
 				
+				
+
+				department, designation = get_department_designation(employee, key_data[key]["department"], key_data[key]["designation"], c_date, work_historys)
+
 				# Check employee type
 				is_pregnant = False
 				if pregnants.get(employee):
@@ -967,7 +972,7 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 						is_pregnant = True
 
 				is_baby = False
-				if babies.get(employee):
+				if babies.get(employee) and designation in list_baby_designation:
 					if c_date >= babies[employee]["from_date"] and c_date <= babies[employee]["baby_date"]:
 						is_baby = True
 
