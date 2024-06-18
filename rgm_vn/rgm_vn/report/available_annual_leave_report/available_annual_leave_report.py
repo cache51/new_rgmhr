@@ -3,7 +3,8 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cstr, cint, getdate, get_last_day, date_diff, add_days, add_years
+from frappe.utils import cstr, cint, getdate, get_last_day, date_diff, add_days, add_years, get_year_ending
+from rgm_vn.utils.employee import get_work_historys
 
 ANNUAL_LEAVE_DAYS = 14
 
@@ -15,6 +16,7 @@ def execute(filters=None):
 	filters.from_date = f"{filters.year}-01-01"
 	filters["from_date"] = getdate(filters["from_date"])
 	filters["end_to_date"] = get_last_day(filters["to_date"])
+	filters["end_year_date"] = get_year_ending(filters["to_date"])
 	
 
 	columns = get_columns(filters)
@@ -22,22 +24,17 @@ def execute(filters=None):
 	data2 = get_result_as_list(data, filters)
 
 	return columns, data2
-
+	
 def get_result_as_list(data, filters):
+
+	work_historys = get_work_historys (filters["from_date"], filters["end_to_date"])
 
 	#filter by employee
 	condition_employee = ""
 	if filters.get("employee"): 
 		condition_employee = """ and e.employee = "{}" """.format(filters.get("employee"))
 
-	employee_Leave_policy_list = frappe.get_list("Employee Leave Policy", fields=['*'], as_list=0)
-	
-	annual_allocations = frappe._dict()
-	for d in employee_Leave_policy_list:
-		if not annual_allocations.get(d.department):
-			annual_allocations[d.department] = frappe._dict()
-		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation
-	
+	annual_allocations = get_annual_allocations()
 
 	leaves_RO = frappe._dict()
 	#get list RO, RO1 Leave
@@ -115,7 +112,6 @@ def get_result_as_list(data, filters):
 
 	for employee in employees:
 		key = employee.employee		
-		annual_leave_days = None
 
 		if list_item.get(key):
 			item = list_item[key]
@@ -123,16 +119,8 @@ def get_result_as_list(data, filters):
 			item = employee
 			
 		item.date_of_joining = item.date_of_joining if item.date_of_joining > filters["from_date"] else filters["from_date"]
-
 		# get annual_leave_days from annual_allocations
-		if annual_allocations.get(item.department):
-			if annual_allocations.get(item.department).get(item.employee_grade):
-				annual_leave_days = annual_allocations.get(item.department).get(item.employee_grade)
-			else:
-				annual_leave_days = annual_allocations.get(item.department).get("None")
-		
-		if not annual_leave_days:
-			annual_leave_days = ANNUAL_LEAVE_DAYS
+		annual_leave_days = get_annual_leave_days(annual_allocations, item, filters["from_date"], filters["end_year_date"], work_historys)
 
 		row = frappe._dict({
 			"employee" : item.employee,
@@ -331,13 +319,10 @@ def get_columns(filters):
 		},
 		{
 			"fieldname": "total_leave_days_OO",
-			"label": _("Nghỉ OO"),
+			"label": _("Nghỉ Ố"),
 			"fieldtype": "Data",
 			"width": 120
 		},
-
-		
-
 	]
 
 	return columns
@@ -382,3 +367,49 @@ def get_conditions_employee(filters):
 		conditions += " and e.department = '%s'" % filters["department"]
 
 	return conditions
+
+def get_annual_allocations():
+	employee_Leave_policy_list = frappe.get_list("Employee Leave Policy", fields=['*'], as_list=0)
+	annual_allocations = frappe._dict()
+	for d in employee_Leave_policy_list:
+		if not annual_allocations.get(d.department):
+			annual_allocations[d.department] = frappe._dict()
+		annual_allocations[d.department][d.employee_grade or "None"] = d.annual_allocation
+	return annual_allocations
+
+def get_annual_leave_days(annual_allocations, employee, from_date, to_date, work_historys):
+	total_annual_leave_days = 0
+
+	departments  = []
+
+	frappe.errprint(annual_allocations)
+
+	if work_historys.get(employee.employee):
+		frappe.errprint(employee.employee)
+		for work_history in work_historys[employee.employee]:
+			department = frappe._dict({
+				"from_date": work_history.from_date if getdate(work_history.from_date) > getdate(from_date) else from_date,
+				"to_date": work_history.to_date if getdate(work_history.to_date) < getdate(to_date) and work_history.to_date else to_date,
+				"designation": work_history.designation,
+				"department": work_history.department,
+				"total_days" : 0 
+			})
+			department.total_days = date_diff(department.to_date,department.from_date) + 1
+
+			# get annual_leave_days from annual_allocations
+			if annual_allocations.get(department["department"]):
+				if annual_allocations.get(department["department"]).get(employee.employee_grade):
+					annual_leave_days = annual_allocations.get(department["department"]).get(employee.employee_grade)
+				else:
+					annual_leave_days = annual_allocations.get(department["department"]).get("None")
+			
+			if not annual_leave_days:
+				annual_leave_days = ANNUAL_LEAVE_DAYS
+
+			department.annual_leave_days = annual_leave_days * department.total_days / 365
+
+			total_annual_leave_days += department.annual_leave_days
+
+			departments.append(department)	
+	
+	return round(total_annual_leave_days)
