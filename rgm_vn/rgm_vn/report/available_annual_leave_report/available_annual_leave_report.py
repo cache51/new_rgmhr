@@ -24,10 +24,11 @@ def execute(filters=None):
 	data2 = get_result_as_list(data, filters)
 
 	return columns, data2
+
 	
 def get_result_as_list(data, filters):
 
-	work_historys = get_work_historys (filters["from_date"], filters["end_to_date"])
+	work_historys = get_work_historys (filters["from_date"], filters["end_year_date"])
 
 	#filter by employee
 	condition_employee = ""
@@ -382,10 +383,7 @@ def get_annual_leave_days(annual_allocations, employee, from_date, to_date, work
 
 	departments  = []
 
-	frappe.errprint(annual_allocations)
-
 	if work_historys.get(employee.employee):
-		frappe.errprint(employee.employee)
 		for work_history in work_historys[employee.employee]:
 			department = frappe._dict({
 				"from_date": work_history.from_date if getdate(work_history.from_date) > getdate(from_date) else from_date,
