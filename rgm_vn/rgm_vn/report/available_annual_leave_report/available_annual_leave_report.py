@@ -409,5 +409,16 @@ def get_annual_leave_days(annual_allocations, employee, from_date, to_date, work
 			total_annual_leave_days += department.annual_leave_days
 
 			departments.append(department)	
+	else:
+		if annual_allocations.get(employee.department):
+			if annual_allocations.get(employee.department).get(employee.employee_grade):
+				annual_leave_days = annual_allocations.get(employee.department).get(employee.employee_grade)
+			else:
+				annual_leave_days = annual_allocations.get(employee.department).get("None")
+		
+		if not annual_leave_days:
+			annual_leave_days = ANNUAL_LEAVE_DAYS
+		
+		total_annual_leave_days = annual_leave_days
 	
 	return round(total_annual_leave_days)
