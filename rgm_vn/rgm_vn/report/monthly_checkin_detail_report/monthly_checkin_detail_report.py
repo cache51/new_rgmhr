@@ -9,7 +9,7 @@ from frappe.utils import get_first_day, get_last_day, add_to_date, nowdate, getd
 	formatdate, to_timedelta, cstr, time_diff, time_diff_in_hours, rounded, cint
 import math
 from datetime import timedelta
-from rgm_vn.utils.employee import get_list_old
+from rgm_vn.utils.employee import get_list_old, get_work_historys
 
 def execute(filters=None):
 	if not filters: filters = {}
@@ -272,27 +272,7 @@ def get_settings(filters, checkin_settings):
 
 def get_result_as_list(data, filters, pregnants=None, olds=None):
 
-	#get list Employee Internal Work History
-	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date, h.designation, h.department
-		FROM `tabEmployee Internal Work History` h
-		WHERE (h.to_date >= %(first_day)s OR  h.to_date IS NULL) AND h.from_date <= %(last_day)s
-		ORDER BY h.parent, h.from_date
-	""", {
-		"first_day" : filters.first_day,
-		"last_day" : filters.last_day,
-	}, as_dict=1, debug=0)
-
-	work_historys = frappe._dict()
-	for d in list_work_history:
-		work_history = frappe._dict({
-			"from_date": d.from_date,
-			"to_date": d.to_date,
-			"designation": d.designation,
-			"department": d.department,
-		})
-		if not work_historys.get(d.employee):
-			work_historys[d.employee] = []
-		work_historys[d.employee].append(work_history)
+	work_historys = get_work_historys (filters.first_day, filters.last_day)
 
 	#get list Employee Pregnant
 	list_pregnant = frappe.db.sql("""SELECT p.employee, p.from_date, p.to_date, p.type, e.designation
@@ -666,8 +646,11 @@ def get_result_as_list(data, filters, pregnants=None, olds=None):
 				shift = "sunday"
 			else:
 				shift = "weekday"
-
-			department, designation = get_department_designation(employee, key_data[key]["department"],  key_data[key]["designation"], c_date, work_historys)
+			
+			if key_data.get(key):
+				department, designation = get_department_designation(employee, key_data[key]["department"], key_data[key]["designation"] or None, c_date, work_historys)
+			else:
+				department, designation = frappe.get_value("Employee", employee, ["department", "designation"])
 			
 			# Check employee type
 			is_pregnant = False
@@ -1867,6 +1850,12 @@ def daterange(start_date, end_date):
 def get_department_designation(employee, e_department, e_designation, c_date, work_historys):
 	department = e_department
 	designation = e_designation
+
+	if not department:
+		department = frappe.get_value("Employee", employee, "department")
+	
+	if not designation:
+		designation = frappe.get_value("Employee", employee, "designation")
 
 	if work_historys.get(employee):
 		for work_history in work_historys[employee]:
