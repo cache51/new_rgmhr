@@ -1,0 +1,58 @@
+{
+ "actions": [],
+ "creation": "2024-06-20 09:22:42.259407",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "contract_no",
+  "contract_type",
+  "from_date",
+  "to_date"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "contract_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Contract No",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "contract_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Type of Contract",
+   "options": "Employee Contract Type",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From Date",
+   "oldfieldname": "from_date",
+   "oldfieldtype": "Date"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "oldfieldname": "to_date",
+   "oldfieldtype": "Date"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2024-06-20 11:04:24.174928",
+ "modified_by": "Administrator",
+ "module": "RGM VN",
+ "name": "VNEmployee Contract History",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

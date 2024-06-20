@@ -108,6 +108,9 @@ doctype_js = {
 # Hook on document methods and events
 
 doc_events = {
+    "Employee": {
+		"validate": "rgm_vn.utils.employee.validate"
+	},
 	"Employee Checkin": {
 		"validate": "rgm_vn.utils.employee_checkin.validate"
 	}

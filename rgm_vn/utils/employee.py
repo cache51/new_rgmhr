@@ -3,6 +3,23 @@ import json
 from frappe import _, msgprint, throw
 from frappe.utils import cstr, nowdate, cint, add_days, getdate
 
+def validate(doc, method):
+	#get last history
+	last_contract_history = None
+	for contract_history in doc.contract_history:
+		if not last_contract_history:
+			last_contract_history = contract_history
+		else:
+			if getdate(contract_history.from_date) > getdate(last_contract_history.from_date):
+				last_contract_history = contract_history
+	
+	if last_contract_history:
+		doc.contract_no = last_contract_history.contract_no
+		doc.contract_type = last_contract_history.contract_type
+		doc.probation_time_from = last_contract_history.from_date
+		doc.probation_time_to = last_contract_history.to_date
+
+
 def rename(naming_series="R.#####"):
 
 	like_name = None
