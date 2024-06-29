@@ -310,6 +310,8 @@ def execute(filters=None):
 			data_sum[key]["total_create_product_ot1_hours"] = 0
 			data_sum[key]["total_actual_create_product_ot_hours"] = 0
 		
+		data_sum[key]["department"] = d.department
+		
 		if d.employee_type:
 			data_sum[key]["employee_type"] = d.employee_type
 		
