@@ -122,7 +122,8 @@ def get_list_old(last_day):
 
 def get_work_historys(first_day, last_day):
 	#get list Employee Internal Work History
-	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date, h.designation, h.department
+	list_work_history = frappe.db.sql("""SELECT h.parent as employee, h.from_date, COALESCE(h.to_date, %(last_day)s) as to_date,
+			h.designation, h.department, h.grade
 		FROM `tabEmployee Internal Work History` h
 		WHERE (h.to_date >= %(first_day)s OR  h.to_date IS NULL) AND h.from_date <= %(last_day)s
 		ORDER BY h.parent, h.from_date
@@ -138,6 +139,7 @@ def get_work_historys(first_day, last_day):
 			"to_date": d.to_date,
 			"designation": d.designation,
 			"department": d.department,
+			"grade": d.grade,
 		})
 		if not work_historys.get(d.employee):
 			work_historys[d.employee] = []

@@ -390,6 +390,7 @@ def get_annual_leave_days(annual_allocations, employee, from_date, to_date, work
 				"to_date": work_history.to_date if getdate(work_history.to_date) < getdate(to_date) and work_history.to_date else to_date,
 				"designation": work_history.designation,
 				"department": work_history.department,
+				"grade": work_history.grade,
 				"total_days" : 0 
 			})
 			department.total_days = date_diff(department.to_date,department.from_date) + 1
@@ -397,8 +398,8 @@ def get_annual_leave_days(annual_allocations, employee, from_date, to_date, work
 			# get annual_leave_days from annual_allocations
 			annual_leave_days = None
 			if annual_allocations.get(department["department"]):
-				if annual_allocations.get(department["department"]).get(employee.employee_grade):
-					annual_leave_days = annual_allocations.get(department["department"]).get(employee.employee_grade)
+				if annual_allocations.get(department["department"]).get(department["grade"]):
+					annual_leave_days = annual_allocations.get(department["department"]).get(department["grade"])
 				else:
 					annual_leave_days = annual_allocations.get(department["department"]).get("None")
 			
