@@ -158,7 +158,8 @@ def get_result_as_list(data, filters):
 			row["five_years_leave_days"] = five_years_leave_days
 			five_years_leave_days_count = round(real_work_days/365*five_years_leave_days,0)
 			row["annual_leave_days"] += five_years_leave_days_count
-			row["five_years_leave_date"] =  add_days(row["date_of_joining"], (0.5 * (365+not_count_work_days) / five_years_leave_days)) 
+			# 0.5 => round to 1 this time employee can get leave
+			row["five_years_leave_date"] =  add_days(row["date_of_joining_real"].replace(year=filters.year), (0.5 * (365+not_count_work_days) / five_years_leave_days)) 
 
 		row["real_annual_leave_days"] = round(real_work_days/365*row["annual_leave_days"],0)
 		row["unused_leaves"] = row["unused_leaves_last_year"] + row["real_annual_leave_days"] - row["total_leave_days"]
@@ -380,6 +381,7 @@ def get_annual_allocations():
 
 def get_annual_leave_days(annual_allocations, employee, from_date, to_date, work_historys):
 	total_annual_leave_days = 0
+	annual_leave_days = None
 
 	departments  = []
 
