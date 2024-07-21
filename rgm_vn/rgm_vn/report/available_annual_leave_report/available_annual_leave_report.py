@@ -142,7 +142,8 @@ def get_result_as_list(data, filters):
 
 		# not count leave RO and OO
 		not_count_work_days = 0
-		real_work_days = date_diff(row["end_to_date"],row["date_of_joining"])	
+		work_days = date_diff(row["end_to_date"],row["date_of_joining"])
+		real_work_days = work_days
 		if leaves_RO.get(key) and leaves_RO[key]["total_leave_days"] > 30:
 			real_work_days = real_work_days - leaves_RO[key]["total_leave_days"]
 			not_count_work_days += leaves_RO[key]["total_leave_days"] 
@@ -156,11 +157,11 @@ def get_result_as_list(data, filters):
 		five_years_leave_days = (date_diff(row["end_to_date"],row["date_of_joining_real"])//365)//5
 		if five_years_leave_days > 0:
 			row["five_years_leave_days"] = five_years_leave_days
-			five_years_leave_days_count = round(real_work_days/365*five_years_leave_days,0)
+			five_years_leave_days_count = round(work_days/365*five_years_leave_days,0)
 			row["annual_leave_days"] += five_years_leave_days_count
 			# 0.5 => round to 1 this time employee can get leave
-			row["five_years_leave_date"] =  add_days(row["date_of_joining_real"].replace(year=filters.year), (0.5 * (365+not_count_work_days) / five_years_leave_days)+1) 
-
+			row["five_years_leave_date"] =  add_days(row["date_of_joining_real"].replace(year=filters.year), (0.5 * 365 / five_years_leave_days)+1) 
+			
 		row["real_annual_leave_days"] = round(real_work_days/365*row["annual_leave_days"],0)
 		row["unused_leaves"] = row["unused_leaves_last_year"] + row["real_annual_leave_days"] - row["total_leave_days"]
 
