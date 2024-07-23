@@ -18,6 +18,21 @@ def validate(doc, method):
 		doc.contract_type = last_contract_history.contract_type
 		doc.probation_time_from = last_contract_history.from_date
 		doc.probation_time_to = last_contract_history.to_date
+	
+	# Get last Internal Work History
+	last_internal_work_history = None
+	for internal_work_history in doc.internal_work_history:
+		if not last_internal_work_history:
+			last_internal_work_history = internal_work_history
+		else:
+			if getdate(internal_work_history.from_date) > getdate(last_internal_work_history.from_date):
+				last_internal_work_history = internal_work_history
+	
+	if last_internal_work_history:
+		doc.branch = last_internal_work_history.branch
+		doc.department = last_internal_work_history.department
+		doc.designation = last_internal_work_history.designation
+		doc.grade = last_internal_work_history.grade
 
 
 def rename(naming_series="R.#####"):
