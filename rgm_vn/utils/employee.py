@@ -5,14 +5,7 @@ from frappe.utils import cstr, nowdate, cint, add_days, getdate
 
 def validate(doc, method):
 	#get last history
-	last_contract_history = None
-	for contract_history in doc.contract_history:
-		if not last_contract_history:
-			last_contract_history = contract_history
-		else:
-			if getdate(contract_history.from_date) > getdate(last_contract_history.from_date):
-				last_contract_history = contract_history
-	
+	last_contract_history = get_last_contract_history(doc)
 	if last_contract_history:
 		doc.contract_no = last_contract_history.contract_no
 		doc.contract_type = last_contract_history.contract_type
@@ -20,14 +13,7 @@ def validate(doc, method):
 		doc.probation_time_to = last_contract_history.to_date
 	
 	# Get last Internal Work History
-	last_internal_work_history = None
-	for internal_work_history in doc.internal_work_history:
-		if not last_internal_work_history:
-			last_internal_work_history = internal_work_history
-		else:
-			if getdate(internal_work_history.from_date) > getdate(last_internal_work_history.from_date):
-				last_internal_work_history = internal_work_history
-	
+	last_internal_work_history = get_last_internal_work_history(doc)
 	if last_internal_work_history:
 		doc.branch = last_internal_work_history.branch
 		doc.department = last_internal_work_history.department
@@ -161,3 +147,23 @@ def get_work_historys(first_day, last_day):
 		work_historys[d.employee].append(work_history)
 	
 	return work_historys
+
+def get_last_internal_work_history(doc):
+	last_internal_work_history = None
+	for internal_work_history in doc.internal_work_history:
+		if not last_internal_work_history:
+			last_internal_work_history = internal_work_history
+		else:
+			if getdate(internal_work_history.from_date) > getdate(last_internal_work_history.from_date):
+				last_internal_work_history = internal_work_history
+	
+	return last_internal_work_history
+
+def get_last_contract_history(doc):
+	last_contract_history = None
+	for contract_history in doc.contract_history:
+		if not last_contract_history:
+			last_contract_history = contract_history
+		else:
+			if getdate(contract_history.from_date) > getdate(last_contract_history.from_date):
+				last_contract_history = contract_history
