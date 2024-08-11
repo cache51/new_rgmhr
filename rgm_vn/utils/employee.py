@@ -1,7 +1,7 @@
 import frappe
 import json
 from frappe import _, msgprint, throw
-from frappe.utils import cstr, nowdate, cint, add_days, getdate
+from frappe.utils import cstr, nowdate, cint, add_days, getdate, now_datetime
 
 def validate(doc, method):
 	#get last history
@@ -167,3 +167,45 @@ def get_last_contract_history(doc):
 		else:
 			if getdate(contract_history.from_date) > getdate(last_contract_history.from_date):
 				last_contract_history = contract_history
+
+def update_date_of_birth_notification():
+	year = cstr(now_datetime().year)
+	holiday_list = "{0} VN Holidays".format(year)
+
+	frappe.db.sql("""
+		UPDATE `tabEmployee`
+		SET date_of_birth_notification = STR_TO_DATE(CONCAT(YEAR(CURDATE()), DATE_FORMAT(date_of_birth, '-%m-%d')), '%Y-%m-%d')
+		WHERE date_of_birth_notification is NULL
+			   """)
+	
+	#get holidays
+	holidays = []
+
+	# holiday_list_doc = frappe.get_doc("Holiday List", holiday_list)
+	# holidays = [d.holiday_date for d in holiday_list_doc.holidays]
+
+	if holiday_list:
+		holidays = [cstr(d.holiday_date) for d in frappe.db.sql("""select holiday_date from `tabHoliday` h1, `tabHoliday List` h2
+			where h1.parent = h2.name and h2.name = %s""", (holiday_list), as_dict=1, debug=0)]
+	
+	# Loop to get employees with birthdays on holidays and update them
+	while True:
+		birthday_holidays = frappe.get_all("Employee",
+			filters={"date_of_birth_notification": ["in", holidays]},
+			fields=["name", "date_of_birth_notification"]
+		)
+
+		if not birthday_holidays:
+			break
+
+		for employee in birthday_holidays:
+			print(employee.name)
+			print(employee.date_of_birth_notification)
+			frappe.db.sql("""
+				UPDATE `tabEmployee` e
+				SET e.date_of_birth_notification = e.date_of_birth_notification - INTERVAL 1 DAY
+				WHERE e.name = %s
+					   """,(employee.name))
+				 
+def get_employees_who_are_born_today():
+	pass
