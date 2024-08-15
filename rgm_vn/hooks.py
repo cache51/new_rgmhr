@@ -119,23 +119,11 @@ doc_events = {
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"rgm_vn.tasks.all"
-# 	],
-# 	"daily": [
-# 		"rgm_vn.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"rgm_vn.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"rgm_vn.tasks.weekly"
-# 	]
-# 	"monthly": [
-# 		"rgm_vn.tasks.monthly"
-# 	]
-# }
+scheduler_events = {
+	"daily": [
+		"rgm_vn.utils.employee.send_happy_birthday",
+	],
+}
 
 # Testing
 # -------
