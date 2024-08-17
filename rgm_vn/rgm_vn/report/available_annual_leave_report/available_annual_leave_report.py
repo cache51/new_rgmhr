@@ -162,7 +162,7 @@ def get_result_as_list(data, filters):
 			five_years_leave_days_count = five_years_leave_days
 			
 			# 0.5 => round to 1 this time employee can get leave
-			row["five_years_leave_date"] =  add_days(add_years(row["date_of_joining_real"], 5*five_years_leave_days), (0.5 * 365 / five_years_leave_days)+1) 
+			row["five_years_leave_date"] =  add_days(add_years(row["date_of_joining_real"], 5), (0.5 * 365 / five_years_leave_days)+1) 
 			
 			if row["end_to_date"] >= row["five_years_leave_date"]:
 				row["annual_leave_days"] += five_years_leave_days_count
