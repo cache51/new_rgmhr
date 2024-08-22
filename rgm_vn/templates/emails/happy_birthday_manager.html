@@ -17,7 +17,7 @@ Danh sách công nhân viên có sinh nhật vào hôm nay. 附件是今天生�
     </tr>
     {% for employee in employees %}
     <tr>
-        <td>{{forloop.counter}}</td>
+        <td>{{loop.index}}</td>
         <td>
             {{employee.name}}
         </td>
