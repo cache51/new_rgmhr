@@ -222,55 +222,59 @@ def get_employees_having_an_event_today(event_type):
 
 	# Set column based on event type
 	if event_type == 'birthday':
-		condition_column = 'date_of_birth_notification'
+		condition_column = 'e.date_of_birth_notification'
 	elif event_type == 'work_anniversary':
-		condition_column = 'date_of_joining'
+		condition_column = 'e.date_of_joining'
 	else:
 		return
 
+	print(today())
 	employees_born_today = frappe.db.sql(f"""
-			SELECT `prefered_email`, `company`, `company_email`, `user_id`, `employee_name` AS 'name', `image`, `date_of_joining`
-			FROM `tabEmployee`
+			SELECT e.prefered_email, e.department, e.company_email, e.user_id, 
+				e.name, e.employee_name, e.image, e.date_of_joining
+			FROM `tabEmployee` as e
 			WHERE {condition_column} = %(today)s
 			AND
-				`status` = 'Active'
+				e.status = 'Active'
 		""", dict(today=today(), condition_column=condition_column), as_dict=1)
 
 	grouped_employees = defaultdict(lambda: [])
 
 	for employee_doc in employees_born_today:
-		grouped_employees[employee_doc.get('company')].append(employee_doc)
+		grouped_employees[employee_doc.get('department')].append(employee_doc)
 
 	return grouped_employees
 
 def send_happy_birthdays():
 	employees_born_today = get_employees_who_are_born_today()
 
-	for company, birthday_persons in employees_born_today.items():
-		if len(birthday_persons) > 1:
-			# special email for people sharing birthdays
-			for person in birthday_persons:
-				person_email = person["prefered_email"]
-				employee_name = person["name"]
-				# others = [d for d in birthday_persons if d != person]
-				# reminder_text, message = get_happy_birthday_text_and_message(others)
+	for department, birthday_persons in employees_born_today.items():
+		# special email for people sharing birthdays
+		for person in birthday_persons:
+			person_email = person["prefered_email"]
+			employee_name = person["employee_name"]
+			send_happy_birthday(person_email, employee_name)
+		
+		# send to department manager
+		send_happy_birthday_manager(department, birthday_persons)
 
-				send_happy_birthday(person_email, employee_name)
+def send_happy_birthday_manager(department, employees):
+	department_manager = frappe.get_value("Department", department, "department_manager") or None
+	print("send_happy_birthday_manager")
+	print(department_manager)
+	print(employees)
 
-# def get_happy_birthday_text_and_message(birthday_persons):
-# 	if len(birthday_persons) == 1:
-# 		birthday_person_text = birthday_persons[0]['name']
-# 	else:
-# 		# converts ["Jim", "Rim", "Dim"] to Jim, Rim & Dim
-# 		person_names = [d['name'] for d in birthday_persons]
-# 		birthday_person_text = comma_sep(person_names, frappe._("{0} & {1}"), False)
-
-# 	reminder_text = _("Today is {0}'s birthday 🎉").format(birthday_person_text)
-# 	message = _("A friendly reminder of an important date for our team.")
-# 	message += "<br>"
-# 	message += _("Everyone, let’s congratulate {0} on their birthday.").format(birthday_person_text)
-
-# 	return reminder_text, message
+	recipients = ["vinhbk2000@gmail.com", "dungpt@rgmdn.com", "yang@rgmdn.com"]
+	frappe.sendmail(
+		recipients=recipients,
+		subject=_("Employee Birthday List - {0}").format(today()),
+		template="happy_birthday_manager",
+		args=dict(
+			department = department,
+			employees= employees,
+		),
+		header=_("Employee Birthday List")
+	)
 
 def send_happy_birthday(recipients, employee_name):
 	print("send_happy_birthday")
