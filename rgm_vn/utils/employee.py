@@ -264,16 +264,16 @@ def send_happy_birthday_manager(department, employees):
 	print(department_manager)
 	print(employees)
 
-	recipients = ["vinhbk2000@gmail.com", "dungpt@rgmdn.com", "yang@rgmdn.com"]
+	recipients = ["vinhbk2000@gmail.com", "dungpt@rgmdn.com", "yang@rgmdn.com", "thuhien@rgmdn.com"]
 	frappe.sendmail(
 		recipients=recipients,
-		subject=_("Employee Birthday List - {0}").format(today()),
+		subject=_("DANH SÁCH SINH NHẬT CB-CNV / Employee Birthday List - {0}").format(today()),
 		template="happy_birthday_manager",
 		args=dict(
 			department = department,
 			employees= employees,
 		),
-		header=_("Employee Birthday List")
+		header=_("DANH SÁCH SINH NHẬT CB-CNV <br> Employee Birthday List")
 	)
 
 def send_happy_birthday(recipients, employee_name):
