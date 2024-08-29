@@ -1,4 +1,47 @@
 <div>
+    Kính gửi anh/chị quản lý bộ phận, {{department}}<br>
+    尊敬： 各部门主管！<br>
+    Phòng HCNS kính gửi anh/ chị Danh sách công nhân viên có sinh nhật vào hôm nay.<br>
+    附件是今天生日的人员名单.<br>
+
+    <br>
+    <table width="100%" border="1">
+        <tr>
+            <th width="20%">
+                STT<br>序号
+            </th>
+            <th width="40%">
+                Mã nhân viên<br>工号
+            </th>
+            <th width="40%">
+                Họ tên<br>姓名
+            </th>
+        </tr>
+        {% for employee in employees %}
+        <tr>
+            <td>{{loop.index}}</td>
+            <td>
+                {{employee.name}}
+            </td>
+            <td>
+                {{employee.employee_name}}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br><br>
+
+    Công ty xin gửi lời cám ơn vì đã gia nhập làm việc, gắn bó và góp phần vào sự phát triển của công ty.<br>
+    公司衷心感谢您的加入，为了公司发展贡献<br>
+    Mỗi công nhân viên có tên trong danh sách trên sẽ nhận được 01 phiếu ăn trưa đặc biệt từ phòng hành chính nhân sự và sử dụng tại nhà ăn công ty vào thứ 6 tuần này (nếu sinh nhật vào ngày thứ 7 và chủ nhật thì sử dụng phiếu vào thứ 6 tuần sau)<br>
+    上述名单的每位人员，工人将从人事部得到特别的午餐券并在本周五中午在餐厅用餐（若生日在星期六和星期天就在下周用午餐劵）<br>
+    Anh/chị vui lòng thông tin đến công nhân viên thuộc bộ phận mình quản lý.<br>
+    麻烦各部门主管通知到本部门的人员.<br>
+    Xin cảm ơn. 感谢！<br>
+</div>
+
+
+
 <b>Kính gửi anh/chị quản lý bộ phận, {{department}}</b><br>
 <b>尊敬： 各部门主管！</b><br>
 Danh sách công nhân viên có sinh nhật vào hôm nay. 附件是今天生日的人员名单.<br>
