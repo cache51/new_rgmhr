@@ -121,7 +121,7 @@ doc_events = {
 
 scheduler_events = {
 	"daily": [
-		"rgm_vn.utils.employee.send_happy_birthday",
+		"rgm_vn.utils.employee.send_happy_birthdays",
 	],
 }
 

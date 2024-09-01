@@ -260,11 +260,14 @@ def send_happy_birthdays():
 
 def send_happy_birthday_manager(department, employees):
 	department_manager = frappe.get_value("Department", department, "department_manager") or None
-	print("send_happy_birthday_manager")
-	print(department_manager)
-	print(employees)
 
-	recipients = ["vinhbk2000@gmail.com", "dungpt@rgmdn.com", "yang@rgmdn.com", "thuhien@rgmdn.com"]
+	print(department_manager)
+
+	if department_manager:
+		recipients = [department_manager, "dungpt@rgmdn.com", "vinhbk2000@gmail.com"]
+	else:
+		recipients = ["dungpt@rgmdn.com", "vinhbk2000@gmail.com"]
+
 	frappe.sendmail(
 		recipients=recipients,
 		subject=_("DANH SÁCH SINH NHẬT CB-CNV / Employee Birthday List - {0}").format(today()),
@@ -276,11 +279,15 @@ def send_happy_birthday_manager(department, employees):
 		header=_("DANH SÁCH SINH NHẬT CB-CNV <br> Employee Birthday List")
 	)
 
-def send_happy_birthday(recipients, employee_name):
-	print("send_happy_birthday")
-	print(recipients)
-	print(employee_name)
-	recipients = ["vinhbk2000@gmail.com", "dungpt@rgmdn.com"]
+def send_happy_birthday(person_email, employee_name):
+	
+	print(person_email)
+
+	if person_email:
+		recipients = [person_email, "dungpt@rgmdn.com", "vinhbk2000@gmail.com"]
+	else:
+		recipients = ["dungpt@rgmdn.com", "vinhbk2000@gmail.com"]
+
 	frappe.sendmail(
 		recipients=recipients,
 		subject=_("Happy Birthday to You"),
